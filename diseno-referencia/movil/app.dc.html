@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0D0D0D}::-webkit-scrollbar{width:0;height:0}a{color:#FF6B1A}a:hover{color:#F2F2F2}</style>
+</helmet>
+<div ref="{{ rootRef }}" style="width:390px;height:844px;background:#0D0D0D;color:#F2F2F2;font-family:'Barlow',system-ui,sans-serif;font-size:15px;position:relative;overflow:hidden;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased">
+
+<div style="height:36px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-weight:600;font-size:14px"><span>9:41</span><span style="width:22px;height:11px;border:1.5px solid #BFBFBF;border-radius:3px;display:block"></span></div>
+
+<sc-if value="{{ isRootTop }}" hint-placeholder-val="{{ true }}">
+<header style="height:60px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid #262626">
+<div style="min-width:0;flex:1"><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em;color:#8F8F8F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ topSub }}</div><h1 style="margin:3px 0 0;font:700 26px/1 'Barlow Condensed',sans-serif;letter-spacing:.01em">{{ topTitle }}</h1></div>
+<div role="status" aria-label="Sincronizado a las 9:41" style="flex:none;display:flex;align-items:center;gap:7px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;color:#BFBFBF"><span style="width:8px;height:8px;border-radius:50%;background:#3FB950;display:block"></span>SINC. 9:41</div>
+</header>
+</sc-if>
+
+<sc-if value="{{ isSubTop }}" hint-placeholder-val="{{ false }}">
+<header style="height:60px;flex:none;display:flex;align-items:center;gap:4px;padding:0 8px;border-bottom:1px solid #262626">
+<button aria-label="{{ backLabel }}" onClick="{{ onBack }}" style="width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;background:transparent;border:none;color:#F2F2F2;border-radius:8px;cursor:pointer">
+<sc-if value="{{ isTask }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></sc-if>
+<sc-if value="{{ notTask }}" hint-placeholder-val="{{ true }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"></path></svg></sc-if>
+</button>
+<div style="min-width:0;flex:1"><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em;color:#8F8F8F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ topSub }}</div><h1 style="margin:3px 0 0;font:700 24px/1 'Barlow Condensed',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ topTitle }}</h1></div>
+</header>
+</sc-if>
+
+<main ref="{{ mainRef }}" style="flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 16px 24px;position:relative;scrollbar-width:none">
+
+<!-- INICIO -->
+<sc-if value="{{ isInicio }}" hint-placeholder-val="{{ true }}">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<button onClick="{{ goTaller }}" style="text-align:left;background:#262626;border:1px solid #595959;border-radius:10px;padding:14px;color:#F2F2F2;font-family:'Barlow',sans-serif;cursor:pointer;min-height:96px">
+<div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;color:#BFBFBF">EN TALLER</div>
+<div style="display:flex;align-items:baseline;gap:8px;margin-top:4px"><span style="font:700 40px/1 'Barlow Condensed',sans-serif">{{ kTaller }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#FF6B1A">+1 HOY</span></div>
+<div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;color:#8F8F8F;margin-top:6px">VER LISTA ›</div>
+</button>
+<button onClick="{{ goFuera }}" style="text-align:left;background:#262626;border:1px solid #595959;border-radius:10px;padding:14px;color:#F2F2F2;font-family:'Barlow',sans-serif;cursor:pointer;min-height:96px">
+<div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;color:#BFBFBF">FUERA DEL TALLER</div>
+<div style="font:700 40px/1 'Barlow Condensed',sans-serif;color:#BFBFBF;margin-top:4px">{{ kFuera }}</div>
+<div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;color:#8F8F8F;margin-top:6px">VER LISTA ›</div>
+</button>
+</div>
+<h2 style="font:700 18px/1.2 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:24px 0 10px">Alertas de entrega</h2>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<sc-for list="{{ alertCards }}" as="a" hint-placeholder-count="4">
+<button onClick="{{ a.onTap }}" style="text-align:left;background:#262626;border:1px solid {{ a.border }};border-radius:10px;padding:14px 14px 12px;color:#F2F2F2;font-family:'Barlow',sans-serif;cursor:pointer;display:flex;flex-direction:column;min-height:120px">
+<div style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:50%;background:{{ a.dot }};display:block;flex:none"></span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;color:#BFBFBF;text-transform:uppercase">{{ a.label }}</span></div>
+<div style="font:700 40px/1 'Barlow Condensed',sans-serif;color:{{ a.color }};margin:8px 0 4px">{{ a.n }}</div>
+<div style="font-size:13px;color:#BFBFBF;line-height:1.35">{{ a.desc }}</div>
+</button>
+</sc-for>
+</div>
+<section style="background:#262626;border:1px solid #595959;border-radius:10px;margin-top:24px;overflow:hidden">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #595959"><h2 style="margin:0;font:700 17px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase">Movimientos recientes</h2><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8F8F8F">24 H</span></div>
+<sc-for list="{{ movs }}" as="m" hint-placeholder-count="5">
+<button onClick="{{ m.onTap }}" style="width:100%;text-align:left;display:flex;gap:12px;align-items:flex-start;padding:12px 16px;min-height:60px;background:transparent;border:none;border-bottom:1px solid #333333;color:#F2F2F2;font-family:'Barlow',sans-serif;cursor:pointer">
+<span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#8F8F8F;width:42px;flex:none;padding-top:2px">{{ m.hora }}</span>
+<span style="flex:1;min-width:0"><span style="display:block;font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;letter-spacing:.06em">{{ m.placa }}</span><span style="display:block;font-size:14px;color:#BFBFBF;line-height:1.4;margin-top:2px">{{ m.texto }}</span></span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8F8F8F" stroke-width="2" stroke-linecap="round" style="flex:none;margin-top:4px"><path d="m9 18 6-6-6-6"></path></svg>
+</button>
+</sc-for>
+<button onClick="{{ toggleMovs }}" style="width:100%;height:48px;background:transparent;border:none;color:#FF6B1A;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer">{{ movsBtn }}</button>
+</section>
+<section style="background:#262626;border:1px solid #595959;border-radius:10px;margin-top:12px;overflow:hidden">
+<button onClick="{{ toggleCarga }}" aria-expanded="{{ cargaOpen }}" style="width:100%;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;background:transparent;border:none;color:#F2F2F2;cursor:pointer">
+<span style="font:700 17px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase">Carga por etapa</span>
+<span style="display:flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:#BFBFBF">{{ cargaTop }}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="transform:{{ cargaRot }}"><path d="m6 9 6 6 6-6"></path></svg></span>
+</button>
+<sc-if value="{{ cargaOpen }}" hint-placeholder-val="{{ false }}">
+<div style="padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px">
+<sc-for list="{{ carga }}" as="c" hint-placeholder-count="7">
+<div><div style="display:flex;justify-content:space-between;font-size:14px;color:#BFBFBF;margin-bottom:5px"><span>{{ c.etapa }}</span><span style="font-family:'IBM Plex Mono',monospace;font-weight:600;color:#F2F2F2">{{ c.n }}</span></div><div style="height:8px;background:#0D0D0D;border-radius:4px;overflow:hidden"><div style="height:8px;border-radius:4px;width:{{ c.w }};background:{{ c.color }}"></div></div></div>
+</sc-for>
+</div>
+</sc-if>
+</section>
+</sc-if>
+
+<!-- AVISOS -->
+<sc-if value="{{ isAvisos }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none">
+<sc-for list="{{ avisoTabs }}" as="t" hint-placeholder-count="6">
+<button onClick="{{ t.onTap }}" aria-pressed="{{ t.active }}" style="flex:none;height:40px;display:flex;align-items:center;gap:8px;padding:0 14px;border-radius:20px;border:1px solid {{ t.border }};background:{{ t.bg }};color:#F2F2F2;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;cursor:pointer"><span style="width:8px;height:8px;border-radius:50%;background:{{ t.dot }};display:block"></span>{{ t.label }} · {{ t.n }}</button>
+</sc-for>
+</div>
+<div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;color:#8F8F8F;margin:14px 0 10px">{{ avisosCount }}</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{ avisosList }}" as="o" hint-placeholder-count="3">
+<article style="background:#262626;border:1px solid #333333;border-left:4px solid {{ o.bar }};border-radius:10px;overflow:hidden">
+<button onClick="{{ o.onTap }}" style="width:100%;text-align:left;background:transparent;border:none;color:#F2F2F2;padding:14px 14px 10px;font-family:'Barlow',sans-serif;cursor:pointer">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;font-size:18px;font-weight:600;letter-spacing:.06em">{{ o.placa }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#8F8F8F">{{ o.num }}</span></div>
+<div style="font-size:15px;font-weight:600;color:{{ o.color }};margin-top:6px">{{ o.hito }}</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+<div><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;color:#8F8F8F">SINIESTRO</div><div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#BFBFBF;margin-top:2px">{{ o.sin }}</div></div>
+<div><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;color:#8F8F8F">ENTREGA EST.</div><div style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:#BFBFBF;margin-top:2px">{{ o.entrega }}</div></div>
+</div>
+</button>
+<div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid #333333;padding:0 6px 0 14px">
+<span style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;color:#BFBFBF">{{ o.dias }}</span>
+<button role="switch" aria-checked="{{ o.visto }}" onClick="{{ o.onToggle }}" style="height:48px;display:flex;align-items:center;gap:10px;padding:0 8px;background:transparent;border:none;color:#BFBFBF;font:600 13px 'Barlow Condensed',sans-serif;letter-spacing:.08em;cursor:pointer">VISTO<span style="width:42px;height:24px;border-radius:12px;border:1px solid {{ o.swBorder }};background:{{ o.swBg }};display:flex;align-items:center;justify-content:{{ o.swJustify }};padding:0 3px;box-sizing:border-box"><span style="width:16px;height:16px;border-radius:50%;background:{{ o.swDot }};display:block"></span></span></button>
+</div>
+</article>
+</sc-for>
+</div>
+</sc-if>
+
+<!-- TABLERO -->
+<sc-if value="{{ isTablero }}" hint-placeholder-val="{{ false }}">
+<div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;color:{{ dragHintColor }};margin-bottom:10px;display:flex;align-items:center;gap:8px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 9l-3 3 3 3"></path><path d="M9 5l3-3 3 3"></path><path d="M15 19l-3 3-3-3"></path><path d="M19 9l3 3-3 3"></path><path d="M2 12h20"></path><path d="M12 2v20"></path></svg>{{ dragHint }}</div>
+<div style="display:flex;gap:6px;overflow-x:auto;margin:0 -16px 10px;padding:0 16px 2px;scrollbar-width:none">
+<sc-for list="{{ board }}" as="c" hint-placeholder-count="6">
+<button data-col="{{ c.nombre }}" onClick="{{ c.onChip }}" aria-label="Ir a {{ c.nombre }}" style="flex:none;height:44px;display:flex;align-items:center;gap:7px;padding:0 12px;border-radius:22px;border:1px solid {{ c.chipBorder }};background:{{ c.chipBg }};color:{{ c.chipFg }};opacity:{{ c.chipOpacity }};font:600 13px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;cursor:pointer;transition:background .15s,border-color .15s">{{ c.short }}<span style="font-family:'IBM Plex Mono',monospace;font-size:12px">{{ c.n }}</span></button>
+</sc-for>
+</div>
+<div ref="{{ boardRef }}" onScroll="{{ onBoardScroll }}" style="display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:{{ snapType }};scroll-padding:0 16px;margin:0 -16px;padding:0 16px;height:520px;scrollbar-width:none">
+<sc-for list="{{ board }}" as="c" hint-placeholder-count="2">
+<section data-col="{{ c.nombre }}" aria-label="Etapa {{ c.nombre }}" style="flex:none;width:300px;height:100%;scroll-snap-align:start;display:flex;flex-direction:column;background:{{ c.bg }};border:{{ c.borderW }} {{ c.borderStyle }} {{ c.border }};border-radius:10px;box-sizing:border-box;transition:background .15s,border-color .15s">
+<div style="padding:12px 14px;border-bottom:1px solid {{ c.headLine }};display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex:none">
+<div><div style="font:700 16px/1.2 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase">{{ c.nombre }}</div><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;color:{{ c.notaColor }};margin-top:4px;min-height:14px">{{ c.nota }}</div></div>
+<span style="font:600 14px 'IBM Plex Mono',monospace;color:#BFBFBF">{{ c.n }}</span>
+</div>
+<div style="flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:9px;scrollbar-width:none">
+<sc-if value="{{ c.showDrop }}" hint-placeholder-val="{{ false }}"><div style="flex:none;height:64px;border:2px dashed #FF6B1A;border-radius:8px;display:flex;align-items:center;justify-content:center;font:700 14px 'Barlow Condensed',sans-serif;letter-spacing:.08em;color:#FF6B1A;background:rgba(255,107,26,.06)">SOLTAR AQUÍ</div></sc-if>
+<sc-if value="{{ c.showPending }}" hint-placeholder-val="{{ false }}"><div style="flex:none;border:1px dashed #FF6B1A;border-radius:8px;padding:10px 12px;background:#2b2119"><div style="font:600 16px 'IBM Plex Mono',monospace;letter-spacing:.06em">{{ c.pendingPlaca }}</div><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;color:#FF6B1A;margin-top:4px">PENDIENTE DE CONFIRMAR</div></div></sc-if>
+<sc-for list="{{ c.cards }}" as="o" hint-placeholder-count="2">
+<div style="flex:none;position:relative;opacity:{{ o.opacity }};transition:opacity .15s">
+<button onPointerDown="{{ o.onDown }}" onClick="{{ o.onKey }}" onContextMenu="{{ preventMenu }}" aria-label="{{ o.placa }}, {{ o.veh }}. Mantén presionada para mover" style="width:100%;text-align:left;background:#0D0D0D;border:1px solid {{ o.cardBorder }};border-left:4px solid {{ o.bar }};border-radius:8px;padding:12px 52px 12px 12px;color:#F2F2F2;font-family:'Barlow',sans-serif;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation">
+<div style="display:flex;align-items:baseline;gap:8px"><span style="font:600 17px 'IBM Plex Mono',monospace;letter-spacing:.06em">{{ o.placa }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8F8F8F">{{ o.num }}</span></div>
+<div style="font-size:14px;margin-top:5px">{{ o.veh }}</div>
+<div style="font-size:13px;color:#BFBFBF;margin-top:1px">{{ o.cli }}</div>
+<div style="display:flex;justify-content:space-between;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid #262626"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;color:{{ o.color }}">{{ o.diasTxt }}</span><span style="font-size:12px;color:#BFBFBF">{{ o.tec }}</span></div>
+</button>
+<sc-if value="{{ o.movible }}" hint-placeholder-val="{{ true }}"><button onClick="{{ o.onMover }}" aria-label="Mover {{ o.placa }} de etapa" style="position:absolute;top:4px;right:4px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:transparent;border:none;color:#8F8F8F;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg></button></sc-if>
+</div>
+</sc-for>
+<sc-if value="{{ c.empty }}" hint-placeholder-val="{{ false }}"><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;color:#8F8F8F;padding:4px 2px">{{ c.emptyTxt }}</div></sc-if>
+</div>
+</section>
+</sc-for>
+</div>
+</sc-if>
+
+<!-- BUSCAR -->
+<sc-if value="{{ isBuscar }}" hint-placeholder-val="{{ false }}">
+<form onSubmit="{{ onBuscar }}" style="display:flex;flex-direction:column;gap:10px">
+<label for="m-placa" style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;color:#BFBFBF">PLACA DEL VEHÍCULO</label>
+<input id="m-placa" value="{{ q }}" onChange="{{ onQ }}" placeholder="ABC123" autocomplete="off" autocapitalize="characters" style="width:100%;box-sizing:border-box;height:60px;background:#262626;border:1px solid #595959;border-radius:10px;color:#F2F2F2;padding:0 16px;font:600 24px 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase">
+<button type="submit" disabled="{{ qDisabled }}" style="height:52px;border:none;border-radius:8px;background:#FF6B1A;color:#0D0D0D;font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;opacity:{{ qOpacity }}">Buscar</button>
+</form>
+<sc-if value="{{ qHint }}" hint-placeholder-val="{{ true }}"><p style="font-size:14px;color:#BFBFBF;line-height:1.5;margin:14px 0 0">Escribe la placa completa (6 caracteres). Prueba con <button onClick="{{ demoPlaca }}" style="background:none;border:none;padding:0;color:#FF6B1A;font:600 14px 'IBM Plex Mono',monospace;cursor:pointer;min-height:24px">ABC123</button>.</p></sc-if>
+<sc-if value="{{ qFound }}" hint-placeholder-val="{{ false }}">
+<section style="background:#262626;border:1px solid #595959;border-radius:10px;padding:16px;margin-top:20px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span style="font:600 26px 'IBM Plex Mono',monospace;letter-spacing:.06em">{{ qo.placa }}</span><span style="border:1px solid currentColor;color:{{ qo.color }};border-radius:20px;padding:4px 10px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap">{{ qo.etapaTxt }}</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px">
+<div><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;color:#8F8F8F">VEHÍCULO</div><div style="font-size:15px;font-weight:600;margin-top:3px">{{ qo.veh }}</div></div>
+<div><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;color:#8F8F8F">ORDEN</div><div style="font-size:15px;font-weight:600;margin-top:3px">{{ qo.num }}</div></div>
+<div><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;color:#8F8F8F">CLIENTE</div><div style="font-size:15px;font-weight:600;margin-top:3px">{{ qo.cli }}</div></div>
+<div><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;color:#8F8F8F">EN ETAPA</div><div style="font-size:15px;font-weight:600;margin-top:3px">{{ qo.diasTxt }}</div></div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px">
+<button onClick="{{ qVal }}" style="height:48px;border:1px solid #595959;border-radius:8px;background:transparent;color:#F2F2F2;font:600 15px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer">Valoración</button>
+<button onClick="{{ qOpen }}" style="height:48px;border:none;border-radius:8px;background:#FF6B1A;color:#0D0D0D;font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer">Abrir ficha</button>
+</div>
+</section>
+</sc-if>
+<sc-if value="{{ qNotFound }}" hint-placeholder-val="{{ false }}">
+<section style="border:1px dashed #595959;border-radius:10px;padding:20px 16px;margin-top:20px">
+<div style="font:700 21px 'Barlow Condensed',sans-serif">Sin resultados</div>
+<p style="font-size:14px;color:#BFBFBF;line-height:1.5;margin:6px 0 16px">No existe una orden activa para <b style="font-family:'IBM Plex Mono',monospace;color:#F2F2F2">{{ q }}</b>. Verifica la placa o crea la orden.</p>
+<button onClick="{{ qCrear }}" style="width:100%;height:48px;border:none;border-radius:8px;background:#FF6B1A;color:#0D0D0D;font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer">Crear orden con {{ q }}</button>
+</section>
+</sc-if>
+</sc-if>
+
+<!-- VALORACION LISTA -->
+<sc-if value="{{ isValoracion }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none">
+<sc-for list="{{ valTabs }}" as="t" hint-placeholder-count="3">
+<button onClick="{{ t.onTap }}" aria-pressed="{{ t.active }}" style="flex:none;height:40px;display:flex;align-items:center;gap:8px;padding:0 14px;border-radius:20px;border:1px solid {{ t.border }};background:{{ t.bg }};color:{{ t.fg }};font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;cursor:pointer">{{ t.label }}<span style="font-family:'IBM Plex Mono',monospace;font-size:12px">{{ t.n }}</span></button>
+</sc-for>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px;margin-top:14px">
+<sc-for list="{{ valList }}" as="v" hint-placeholder-count="4">
+<article style="background:#262626;border:1px solid #595959;border-radius:10px;overflow:hidden">
+<div style="padding:14px 14px 12px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="font:600 18px 'IBM Plex Mono',monospace;letter-spacing:.06em">{{ v.placa }}</span><span style="border:1px solid currentColor;color:{{ v.color }};border-radius:20px;padding:3px 10px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;white-space:nowrap">{{ v.tag }}</span></div>
+<div style="font-size:15px;margin-top:6px">{{ v.veh }}</div>
+<div style="display:flex;justify-content:space-between;gap:8px;margin-top:3px;font-size:14px;color:#BFBFBF"><span>{{ v.cli }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#8F8F8F">{{ v.num }}</span></div>
+<sc-if value="{{ v.hasMeta }}" hint-placeholder-val="{{ false }}"><div style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#BFBFBF;margin-top:8px">{{ v.meta }}</div></sc-if>
+</div>
+<button onClick="{{ v.onTap }}" style="width:100%;height:48px;border:none;border-top:1px solid #333333;background:transparent;color:#FF6B1A;font:700 14px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer">{{ v.cta }}</button>
+</article>
+</sc-for>
+</div>
+</sc-if>
+
+<!-- FICHA -->
+<sc-if value="{{ isFicha }}" hint-placeholder-val="{{ false }}">
+<div style="font-size:15px;color:#BFBFBF;line-height:1.4">{{ fo.veh }} · {{ fo.cli }}</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+<span style="border:1px solid currentColor;color:{{ fo.color }};border-radius:20px;padding:4px 10px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase">{{ fo.etapaTxt }}</span>
+<span style="border:1px solid #595959;color:#BFBFBF;border-radius:20px;padding:4px 10px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em">ENTREGA {{ fo.entrega }}</span>
+</div>
+<div role="tablist" style="position:sticky;top:-16px;z-index:3;background:#0D0D0D;display:flex;overflow-x:auto;scrollbar-width:none;margin:14px -16px 0;padding:0 8px;border-bottom:1px solid #333333">
+<sc-for list="{{ fichaTabs }}" as="t" hint-placeholder-count="5">
+<button role="tab" aria-selected="{{ t.active }}" onClick="{{ t.onTap }}" style="flex:none;height:48px;padding:0 12px;background:transparent;border:none;border-bottom:2px solid {{ t.border }};color:{{ t.fg }};font:600 15px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;border-radius:0">{{ t.label }}</button>
+</sc-for>
+</div>
+
+<sc-if value="{{ tabRep }}" hint-placeholder-val="{{ true }}">
+<section style="background:#262626;border:1px solid #595959;border-radius:10px;margin-top:16px">
+<sc-for list="{{ fechas }}" as="f" hint-placeholder-count="3">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;min-height:64px;border-bottom:1px solid #333333">
+<div><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;color:#8F8F8F">{{ f.label }}</div><div style="font:600 16px 'IBM Plex Mono',monospace;margin-top:3px">{{ f.valor }}</div></div>
+<span style="display:flex;align-items:center;gap:5px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;color:#BFBFBF"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>REGISTRADA</span>
+</div>
+</sc-for>
+</section>
+<h2 style="font:700 18px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:24px 0 12px">Proceso de reparación</h2>
+<ol style="list-style:none;margin:0;padding:0">
+<sc-for list="{{ timeline }}" as="e" hint-placeholder-count="6">
+<li style="display:flex;gap:12px">
+<div style="width:20px;flex:none;display:flex;flex-direction:column;align-items:center"><span style="width:14px;height:14px;border-radius:50%;margin-top:17px;background:{{ e.dotBg }};border:2px solid {{ e.dot }};box-sizing:border-box;flex:none"></span><span style="flex:1;width:2px;background:{{ e.rail }};margin-top:2px"></span></div>
+<div style="flex:1;min-width:0;padding-bottom:8px">
+<sc-if value="{{ e.isCurrent }}" hint-placeholder-val="{{ false }}">
+<div style="background:#2b2119;border:1px solid #FF6B1A;border-radius:10px;padding:12px 14px">
+<div style="display:flex;justify-content:space-between;gap:8px"><span style="font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase">{{ e.nombre }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;color:#FF6B1A">EN CURSO</span></div>
+<div style="font-size:14px;color:#F2F2F2;margin-top:6px">{{ e.tecnico }}</div>
+<div style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:{{ e.diasColor }};margin-top:4px">{{ e.sub }}</div>
+</div>
+</sc-if>
+<sc-if value="{{ e.isDone }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px">
+<div><div style="font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase">{{ e.nombre }}</div><div style="font-size:13px;color:#BFBFBF;margin-top:2px">{{ e.sub }}</div></div>
+<button onClick="{{ e.onObs }}" aria-label="Observación de {{ e.nombre }}" style="width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;background:transparent;border:1px solid #595959;border-radius:8px;color:#BFBFBF;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg></button>
+</div>
+</sc-if>
+<sc-if value="{{ e.isPending }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ e.onCambiar }}" disabled="{{ e.noMove }}" style="width:100%;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:transparent;border:none;padding:0;color:#BFBFBF;cursor:pointer;text-align:left">
+<span><span style="display:block;font:600 15px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase">{{ e.nombre }}</span><span style="display:block;font-size:13px;color:#8F8F8F;margin-top:2px">{{ e.sub }}</span></span>
+<span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;color:#FF6B1A;white-space:nowrap">{{ e.cta }}</span>
+</button>
+</sc-if>
+</div>
+</li>
+</sc-for>
+</ol>
+</sc-if>
+
+<sc-if value="{{ tabInfo }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:12px;margin-top:16px">
+<sc-for list="{{ infoBlocks }}" as="b" hint-placeholder-count="4">
+<section style="background:#262626;border:1px solid #595959;border-radius:10px">
+<h3 style="margin:0;padding:12px 14px;border-bottom:1px solid #595959;font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase">{{ b.titulo }}</h3>
+<dl style="margin:0;padding:2px 14px 6px">
+<sc-for list="{{ b.filas }}" as="r" hint-placeholder-count="4">
+<div style="display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid #333333"><dt style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;color:#8F8F8F;text-transform:uppercase;padding-top:2px">{{ r.k }}</dt><dd style="margin:0;font-size:15px;text-align:right">{{ r.v }}</dd></div>
+</sc-for>
+</dl>
+</section>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ tabVal }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ valEmpty }}" hint-placeholder-val="{{ false }}">
+<div style="border:1px dashed #595959;border-radius:10px;padding:24px 16px;margin-top:16px">
+<div style="font:700 20px 'Barlow Condensed',sans-serif">Sin hoja de valoración</div>
+<p style="font-size:14px;color:#BFBFBF;line-height:1.5;margin:6px 0 16px">Esta orden todavía no tiene piezas valoradas.</p>
+<button onClick="{{ goHoja }}" style="width:100%;height:48px;border:none;border-radius:8px;background:#FF6B1A;color:#0D0D0D;font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer">Crear hoja</button>
+</div>
+</sc-if>
+<sc-if value="{{ valHas }}" hint-placeholder-val="{{ true }}">
+<section style="background:#262626;border:1px solid {{ cesviBorder }};border-radius:10px;padding:14px;margin-top:16px">
+<div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;color:{{ cesviColor }}">{{ cesviLabel }}</div>
+<div style="font:700 20px 'Barlow Condensed',sans-serif;margin-top:6px">CESVI Colombia</div>
+<p style="font-size:14px;color:#BFBFBF;line-height:1.5;margin:6px 0 0">{{ cesviHelp }}</p>
+<sc-if value="{{ cesviPend }}" hint-placeholder-val="{{ true }}"><button onClick="{{ marcarCesvi }}" style="width:100%;height:48px;margin-top:14px;border:none;border-radius:8px;background:#FF6B1A;color:#0D0D0D;font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer">Marcar como cargada a CESVI</button></sc-if>
+</section>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
+<button style="height:48px;border:1px solid #595959;border-radius:8px;background:transparent;color:#F2F2F2;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer">Ver hoja (PDF)</button>
+<button style="height:48px;border:1px solid #595959;border-radius:8px;background:transparent;color:#F2F2F2;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer">Descargar PDF</button>
+<button style="height:48px;border:1px solid #595959;border-radius:8px;background:transparent;color:#F2F2F2;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer">ZIP fotos ({{ valFotos }})</button>
+<button onClick="{{ goHoja }}" style="height:48px;border:1px solid #595959;border-radius:8px;background:transparent;color:#F2F2F2;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer">Editar hoja</button>
+</div>
+<section style="background:#262626;border:1px solid #595959;border-radius:10px;margin-top:12px;overflow:hidden">
+<div style="display:flex;justify-content:space-between;align-items:baseline;padding:12px 14px;border-bottom:1px solid #595959"><span style="font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase">Piezas</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#BFBFBF">{{ valPiezasTxt }}</span></div>
+<sc-for list="{{ valBloques }}" as="b" hint-placeholder-count="3">
+<div style="padding:8px 14px;background:#0D0D0D;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em;color:#FF6B1A">{{ b.titulo }}</div>
+<sc-for list="{{ b.items }}" as="p" hint-placeholder-count="2"><div style="display:flex;justify-content:space-between;gap:10px;padding:11px 14px;border-bottom:1px solid #333333;font-size:15px"><span>{{ p.pieza }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#BFBFBF;white-space:nowrap">{{ p.det }}</span></div></sc-for>
+<sc-if value="{{ b.vacio }}" hint-placeholder-val="{{ false }}"><div style="padding:10px 14px;font-size:14px;color:#8F8F8F">{{ b.vacioTxt }}</div></sc-if>
+</sc-for>
+</section>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{ tabObs }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ obsEmpty }}" hint-placeholder-val="{{ false }}"><div style="border:1px dashed #595959;border-radius:10px;padding:24px 16px;margin-top:16px;font-size:14px;color:#BFBFBF">Esta orden aún no tiene observaciones.</div></sc-if>
+<div style="display:flex;flex-direction:column;margin-top:8px">
+<sc-for list="{{ obsList }}" as="o" hint-placeholder-count="3">
+<article style="padding:14px 0;border-bottom:1px solid #333333">
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:15px;font-weight:600">{{ o.autor }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8F8F8F">{{ o.fecha }}</span></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;color:#BFBFBF;border:1px solid #595959;border-radius:4px;padding:2px 6px;text-transform:uppercase">{{ o.etapa }}</span><sc-if value="{{ o.cliente }}" hint-placeholder-val="{{ false }}"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;color:#0D0D0D;background:#FF6B1A;border-radius:4px;padding:3px 6px">ENVIADA AL CLIENTE</span></sc-if></div>
+<p style="font-size:15px;line-height:1.5;margin:8px 0 0">{{ o.texto }}</p>
+<sc-if value="{{ o.hasFotos }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:6px;margin-top:10px"><sc-for list="{{ o.fotos }}" as="f" hint-placeholder-count="2"><div style="width:56px;height:56px;border-radius:6px;border:1px solid #595959;background:repeating-linear-gradient(135deg,#1a1a1a 0 6px,#222 6px 12px)"></div></sc-for></div></sc-if>
+</article>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ tabFotos }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ fotosEmpty }}" hint-placeholder-val="{{ false }}"><div style="border:1px dashed #595959;border-radius:10px;padding:24px 16px;margin-top:16px;font-size:14px;color:#BFBFBF">Esta orden aún no tiene fotografías.</div></sc-if>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px">
+<sc-for list="{{ galeria }}" as="g" hint-placeholder-count="4">
+<button style="padding:0;background:#262626;border:1px solid #595959;border-radius:8px;overflow:hidden;text-align:left;color:#F2F2F2;cursor:pointer">
+<div style="aspect-ratio:4/3;background:repeating-linear-gradient(135deg,#1a1a1a 0 8px,#222 8px 16px);display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:10px;color:#8F8F8F">FOTO</div>
+<div style="padding:8px 10px"><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#FF6B1A;letter-spacing:.06em;text-transform:uppercase">{{ g.origen }}</div><div style="font-size:13px;margin-top:2px">{{ g.autor }}</div><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8F8F8F;margin-top:2px">{{ g.fecha }}</div></div>
+</button>
+</sc-for>
+</div>
+</sc-if>
+</sc-if>
+
+<!-- NUEVA ORDEN -->
+<sc-if value="{{ isNueva }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ nvCreada }}" hint-placeholder-val="{{ false }}">
+<div style="background:#262626;border:1px solid #3FB950;border-radius:10px;padding:20px 16px">
+<div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;color:#3FB950">ORDEN CREADA</div>
+<div style="font:700 24px 'Barlow Condensed',sans-serif;margin-top:8px">Orden N.º 2494 creada · estado ACTIVA</div>
+<p style="font-size:14px;color:#BFBFBF;line-height:1.5;margin:8px 0 18px">Las fechas de ingreso y los días estimados se marcan después desde la pestaña Reparación.</p>
+<div style="display:flex;flex-direction:column;gap:8px"><button onClick="{{ nvVerFicha }}" style="height:52px;border:none;border-radius:8px;background:#FF6B1A;color:#0D0D0D;font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer">Ver ficha</button><button onClick="{{ nvReset }}" style="height:48px;border:1px solid #595959;border-radius:8px;background:transparent;color:#F2F2F2;font:600 15px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer">Crear otra</button></div>
+</div>
+</sc-if>
+<sc-if value="{{ nvForm }}" hint-placeholder-val="{{ true }}">
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px" aria-hidden="true"><sc-for list="{{ nvSteps }}" as="s" hint-placeholder-count="4"><span style="height:4px;border-radius:2px;background:{{ s.bg }}"></span></sc-for></div>
+<div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;color:#FF6B1A;margin-top:12px">PASO {{ nvPaso }} DE 4</div>
+<div style="font:700 24px 'Barlow Condensed',sans-serif;margin-top:4px">{{ nvTitulo }}</div>
+<p style="font-size:14px;color:#BFBFBF;line-height:1.5;margin:4px 0 0">{{ nvAyuda }}</p>
+<label for="nv-placa" style="display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;color:#BFBFBF;margin:18px 0 6px">PLACA DEL VEHÍCULO</label>
+<input id="nv-placa" value="{{ nvPlaca }}" onChange="{{ onNvPlaca }}" placeholder="ABC123" autocomplete="off" style="width:100%;box-sizing:border-box;height:56px;background:#0D0D0D;border:1px solid #595959;border-radius:8px;color:#F2F2F2;padding:0 14px;font:600 22px 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase">
+<sc-if value="{{ nvFound }}" hint-placeholder-val="{{ false }}">
+<div style="background:#0D0D0D;border:1px solid #FF6B1A;border-radius:10px;padding:14px;margin-top:14px">
+<div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;color:#FF6B1A">VEHÍCULO ENCONTRADO</div>
+<div style="font-size:16px;font-weight:600;margin-top:6px">{{ nvVeh }}</div>
+<div style="font-size:14px;color:#BFBFBF;margin-top:2px">Propietario: {{ nvProp }}</div>
+<div style="font-size:15px;font-weight:600;margin-top:14px">¿Es quien trae el vehículo?</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+<button onClick="{{ nvSi }}" aria-pressed="{{ nvSiOn }}" style="height:48px;border-radius:8px;border:1px solid {{ nvSiB }};background:{{ nvSiBg }};color:{{ nvSiFg }};font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.08em;cursor:pointer">SÍ</button>
+<button onClick="{{ nvNo }}" aria-pressed="{{ nvNoOn }}" style="height:48px;border-radius:8px;border:1px solid {{ nvNoB }};background:{{ nvNoBg }};color:{{ nvNoFg }};font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.08em;cursor:pointer">NO</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ nvNew }}" hint-placeholder-val="{{ false }}"><div style="border:1px solid #595959;border-radius:8px;padding:12px 14px;margin-top:14px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;color:#BFBFBF">PLACA NO REGISTRADA · SE CREARÁ EL VEHÍCULO</div></sc-if>
+<sc-if value="{{ nvPideDoc }}" hint-placeholder-val="{{ false }}">
+<label for="nv-doc" style="display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;color:#BFBFBF;margin:16px 0 6px">DOCUMENTO DE QUIEN TRAE EL VEHÍCULO</label>
+<input id="nv-doc" inputmode="numeric" value="{{ nvDoc }}" onChange="{{ onNvDoc }}" placeholder="1032456789" style="width:100%;box-sizing:border-box;height:48px;background:#0D0D0D;border:1px solid #595959;border-radius:8px;color:#F2F2F2;padding:0 14px;font:500 17px 'IBM Plex Mono',monospace;letter-spacing:.06em">
+<div style="font-size:13px;color:#BFBFBF;margin-top:6px">{{ nvDocEstado }}</div>
+</sc-if>
+<sc-if value="{{ nvPideCliente }}" hint-placeholder-val="{{ false }}">
+<div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;color:#8F8F8F;border-bottom:1px solid #595959;padding-bottom:8px;margin:20px 0 12px">DATOS DEL CLIENTE NUEVO</div>
+<div style="display:flex;flex-direction:column;gap:12px">
+<div><label for="nv-nom" style="display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;color:#BFBFBF;margin-bottom:6px">NOMBRE COMPLETO</label><input id="nv-nom" value="{{ nvNombre }}" onChange="{{ onNvNombre }}" autocomplete="name" placeholder="Diana Carolina Rojas" style="width:100%;box-sizing:border-box;height:48px;background:#0D0D0D;border:1px solid #595959;border-radius:8px;color:#F2F2F2;padding:0 14px;font:500 16px 'Barlow',sans-serif"></div>
+<div><label for="nv-cel" style="display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;color:#BFBFBF;margin-bottom:6px">CELULAR</label><input id="nv-cel" type="tel" inputmode="tel" placeholder="310 445 2210" style="width:100%;box-sizing:border-box;height:48px;background:#0D0D0D;border:1px solid #595959;border-radius:8px;color:#F2F2F2;padding:0 14px;font:500 16px 'Barlow',sans-serif"></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<div><label for="nv-marca" style="display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;color:#BFBFBF;margin-bottom:6px">MARCA</label><input id="nv-marca" placeholder="Chevrolet" style="width:100%;box-sizing:border-box;height:48px;background:#0D0D0D;border:1px solid #595959;border-radius:8px;color:#F2F2F2;padding:0 14px;font:500 16px 'Barlow',sans-serif"></div>
+<div><label for="nv-modelo" style="display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;color:#BFBFBF;margin-bottom:6px">MODELO</label><input id="nv-modelo" placeholder="Onix" style="width:100%;box-sizing:border-box;height:48px;background:#0D0D0D;border:1px solid #595959;border-radius:8px;color:#F2F2F2;padding:0 14px;font:500 16px 'Barlow',sans-serif"></div>
+</div>
+</div>
+</sc-if>
+</sc-if>
+</sc-if>
+
+<!-- HOJA -->
+<sc-if value="{{ isHoja }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="border:1px solid currentColor;color:#F2777B;border-radius:20px;padding:3px 10px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em">{{ hojaTag }}</span><span style="font-size:14px;color:#BFBFBF">{{ ho.veh }} · {{ ho.num }}</span></div>
+<label for="h-desc" style="display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;color:#BFBFBF;margin:18px 0 6px">DESCRIPCIÓN GENERAL DEL DAÑO</label>
+<textarea id="h-desc" rows="3" placeholder="Impacto lateral izquierdo a baja velocidad…" style="width:100%;box-sizing:border-box;background:#0D0D0D;border:1px solid #595959;border-radius:8px;color:#F2F2F2;padding:12px 14px;font:500 16px/1.4 'Barlow',sans-serif;resize:vertical"></textarea>
+<section style="background:#262626;border:1px solid #595959;border-radius:10px;margin-top:16px;overflow:hidden">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 6px 6px 14px;border-bottom:1px solid #595959"><span style="font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase">Piezas · {{ piezasN }}</span><button onClick="{{ openPieza }}" style="height:44px;display:flex;align-items:center;gap:6px;padding:0 12px;background:transparent;border:none;color:#FF6B1A;font:700 14px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>Agregar pieza</button></div>
+<sc-for list="{{ hojaBloques }}" as="b" hint-placeholder-count="3">
+<div style="padding:8px 14px;background:#0D0D0D;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em;color:#FF6B1A">{{ b.titulo }}</div>
+<sc-for list="{{ b.items }}" as="p" hint-placeholder-count="1">
+<div style="padding:10px 6px 10px 14px;border-bottom:1px solid #333333">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div style="min-width:0;padding-top:4px"><div style="font-size:15px">{{ p.pieza }}</div><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8F8F8F;margin-top:3px">{{ p.grav }}</div></div>
+<button onClick="{{ p.onDel }}" aria-label="Quitar {{ p.pieza }}" style="width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;background:transparent;border:none;color:#BFBFBF;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path></svg></button></div>
+<div style="display:flex;align-items:center;gap:0;margin-top:6px;border:1px solid #595959;border-radius:8px;width:max-content;overflow:hidden" role="group" aria-label="Cantidad de {{ p.pieza }}">
+<button onClick="{{ p.onMenos }}" aria-label="Restar" style="width:44px;height:40px;background:transparent;border:none;color:#F2F2F2;font:600 20px 'IBM Plex Mono',monospace;cursor:pointer">−</button>
+<span style="min-width:40px;text-align:center;font:600 16px 'IBM Plex Mono',monospace">{{ p.cant }}</span>
+<button onClick="{{ p.onMas }}" aria-label="Sumar" style="width:44px;height:40px;background:transparent;border:none;color:#F2F2F2;font:600 20px 'IBM Plex Mono',monospace;cursor:pointer">+</button>
+</div>
+</div>
+</sc-for>
+<sc-if value="{{ b.vacio }}" hint-placeholder-val="{{ false }}"><div style="padding:10px 14px;font-size:14px;color:#8F8F8F">{{ b.vacioTxt }}</div></sc-if>
+</sc-for>
+</section>
+<section style="background:#262626;border:1px solid #595959;border-radius:10px;margin-top:12px;padding:14px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase">Fotografías</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#BFBFBF">{{ hojaFotosTxt }}</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
+<button onClick="{{ addHojaFoto }}" style="height:56px;border:1px solid #FF6B1A;border-radius:8px;background:#2b2119;color:#F2F2F2;font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF6B1A" stroke-width="2" stroke-linecap="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3Z"></path><circle cx="12" cy="13" r="3"></circle></svg>Tomar foto</button>
+<button onClick="{{ addHojaFoto }}" style="height:56px;border:1px solid #595959;border-radius:8px;background:transparent;color:#F2F2F2;font:600 15px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"></path></svg>Galería</button>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px">
+<sc-for list="{{ hojaFotos }}" as="f" hint-placeholder-count="3">
+<div style="position:relative;aspect-ratio:1;border-radius:6px;border:1px solid #595959;background:repeating-linear-gradient(135deg,#1a1a1a 0 6px,#222 6px 12px);display:flex;align-items:flex-end;padding:6px;box-sizing:border-box;font-family:'IBM Plex Mono',monospace;font-size:10px;color:#8F8F8F">{{ f.label }}
+<button onClick="{{ f.onDel }}" aria-label="Quitar {{ f.label }}" style="position:absolute;top:0;right:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:transparent;border:none;cursor:pointer"><span style="width:26px;height:26px;border-radius:50%;background:rgba(13,13,13,.8);border:1px solid #595959;display:flex;align-items:center;justify-content:center;color:#F2F2F2"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></span></button>
+</div>
+</sc-for>
+</div>
+</section>
+</sc-if>
+</main>
+
+<!-- BARRAS DE ACCIÓN -->
+<sc-if value="{{ barFicha }}" hint-placeholder-val="{{ false }}">
+<div style="flex:none;display:grid;grid-template-columns:1fr 1.4fr;gap:8px;padding:8px 16px;border-top:1px solid #262626;background:#0D0D0D">
+<button onClick="{{ openObs }}" style="height:52px;border:1px solid #595959;border-radius:8px;background:transparent;color:#F2F2F2;font:600 15px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>Observación</button>
+<button onClick="{{ openMoverFicha }}" disabled="{{ fichaNoMove }}" style="height:52px;border:none;border-radius:8px;background:#FF6B1A;color:#0D0D0D;font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;opacity:{{ fichaMoveOpacity }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>Cambiar etapa</button>
+</div>
+</sc-if>
+<sc-if value="{{ barNueva }}" hint-placeholder-val="{{ false }}">
+<div style="flex:none;padding:10px 16px 18px;border-top:1px solid #262626;background:#0D0D0D">
+<div style="font-size:13px;color:#BFBFBF;margin-bottom:8px;line-height:1.4">{{ nvFooter }}</div>
+<button onClick="{{ nvCrear }}" disabled="{{ nvNoListo }}" style="width:100%;height:52px;border:none;border-radius:8px;background:#FF6B1A;color:#0D0D0D;font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;opacity:{{ nvOpacity }}">Crear orden</button>
+</div>
+</sc-if>
+<sc-if value="{{ barHoja }}" hint-placeholder-val="{{ false }}">
+<div style="flex:none;padding:10px 16px 18px;border-top:1px solid #262626;background:#0D0D0D">
+<div style="font-size:13px;color:#BFBFBF;margin-bottom:8px;line-height:1.4">{{ hojaNota }}</div>
+<button onClick="{{ guardarHoja }}" disabled="{{ hojaNoSave }}" style="width:100%;height:52px;border:none;border-radius:8px;background:#FF6B1A;color:#0D0D0D;font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;opacity:{{ hojaOpacity }}">Guardar valoración</button>
+</div>
+</sc-if>
+
+<!-- BOTTOM NAV -->
+<sc-if value="{{ showNav }}" hint-placeholder-val="{{ true }}">
+<nav aria-label="Módulos" style="height:76px;flex:none;display:flex;border-top:1px solid #262626;background:#0D0D0D;padding:0 4px 12px">
+<button onClick="{{ navInicio }}" aria-current="{{ curInicio }}" style="flex:1;position:relative;background:none;border:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:{{ cInicio }};font:600 12px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer"><span style="position:relative;display:flex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg><span style="position:absolute;top:-5px;right:-9px;min-width:18px;height:18px;border-radius:9px;background:#E5484D;color:#F2F2F2;font:600 11px/18px 'IBM Plex Mono',monospace;text-align:center">{{ kCrit }}</span></span>Alertas</button>
+<button onClick="{{ navTablero }}" aria-current="{{ curTablero }}" style="flex:1;background:none;border:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:{{ cTablero }};font:600 12px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M8 7v7"></path><path d="M12 7v4"></path><path d="M16 7v9"></path></svg>Tablero</button>
+<button onClick="{{ navBuscar }}" aria-current="{{ curBuscar }}" style="flex:1;background:none;border:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:{{ cBuscar }};font:600 12px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer"><span style="width:56px;height:32px;border-radius:16px;background:#FF6B1A;color:#0D0D0D;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg></span>Placa</button>
+<button onClick="{{ navVal }}" aria-current="{{ curVal }}" style="flex:1;background:none;border:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:{{ cVal }};font:600 12px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="M12 11h4"></path><path d="M12 16h4"></path><path d="M8 11h.01"></path><path d="M8 16h.01"></path></svg>Valoración</button>
+<button onClick="{{ navMas }}" aria-expanded="{{ masOpen }}" style="flex:1;background:none;border:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:{{ cMas }};font:600 12px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>Más</button>
+</nav>
+</sc-if>
+
+<!-- GHOST -->
+<sc-if value="{{ hasGhost }}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position:absolute;left:{{ ghostX }};top:{{ ghostY }};width:260px;z-index:40;pointer-events:none;transform:translate(-50%,-40%) rotate(3deg);background:#0D0D0D;border:1px solid #FF6B1A;border-left:4px solid {{ ghost.bar }};border-radius:8px;padding:12px;box-shadow:0 18px 40px rgba(0,0,0,.65)">
+<div style="display:flex;align-items:baseline;gap:8px"><span style="font:600 17px 'IBM Plex Mono',monospace;letter-spacing:.06em">{{ ghost.placa }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8F8F8F">{{ ghost.num }}</span></div>
+<div style="font-size:14px;margin-top:5px">{{ ghost.veh }}</div>
+<div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;color:{{ ghost.overColor }};margin-top:8px">{{ ghost.overTxt }}</div>
+</div>
+</sc-if>
+
+<!-- TOAST -->
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position:absolute;left:16px;right:16px;bottom:{{ toastBottom }};z-index:30;display:flex;align-items:center;gap:10px;background:#262626;border:1px solid #3FB950;border-radius:10px;padding:14px 16px;box-shadow:0 12px 32px rgba(0,0,0,.5);font-size:15px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3FB950" stroke-width="2.4" stroke-linecap="round"><path d="M20 6 9 17l-5-5"></path></svg>{{ toast }}</div>
+</sc-if>
+
+<!-- SHEETS -->
+<sc-if value="{{ hasSheet }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closeSheet }}" style="position:absolute;inset:0;background:rgba(0,0,0,.65);z-index:20"></div>
+<div role="dialog" aria-modal="true" aria-labelledby="sheet-title" style="position:absolute;left:0;right:0;bottom:0;z-index:21;max-height:90%;display:flex;flex-direction:column;background:#262626;border-top:1px solid #595959;border-radius:16px 16px 0 0;box-shadow:0 -20px 60px rgba(0,0,0,.6)">
+<div style="display:flex;justify-content:center;padding-top:8px"><span style="width:36px;height:4px;border-radius:2px;background:#595959"></span></div>
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:8px 8px 12px 16px;border-bottom:1px solid #333333">
+<div style="min-width:0;padding-top:6px"><div id="sheet-title" style="font:700 22px/1.1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.02em">{{ sheetTitle }}</div><div style="font-size:14px;color:#BFBFBF;margin-top:4px;line-height:1.4">{{ sheetSub }}</div></div>
+<button onClick="{{ closeSheet }}" aria-label="Cerrar" style="width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;background:transparent;border:none;color:#BFBFBF;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+</div>
+<div style="overflow-y:auto;padding:12px 16px 16px;flex:1">
+
+<sc-if value="{{ sMas }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ goNueva }}" style="width:100%;height:56px;border:none;border-radius:8px;background:#FF6B1A;color:#0D0D0D;font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>Nueva orden</button>
+<div style="margin-top:12px;display:flex;flex-direction:column">
+<button style="min-height:56px;display:flex;align-items:center;justify-content:space-between;background:transparent;border:none;border-bottom:1px solid #333333;color:#F2F2F2;padding:0 4px;font:600 16px 'Barlow Condensed',sans-serif;letter-spacing:.07em;text-transform:uppercase;cursor:pointer">Técnicos<span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;color:#8F8F8F">SOLO LECTURA ›</span></button>
+<div aria-disabled="true" style="min-height:56px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #333333;color:#8F8F8F;padding:0 4px;font:600 16px 'Barlow Condensed',sans-serif;letter-spacing:.07em;text-transform:uppercase">Clientes<span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em">PRÓXIMO</span></div>
+</div>
+<div style="background:#0D0D0D;border-radius:10px;padding:14px;margin-top:14px">
+<div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em;color:#8F8F8F">SESIÓN ACTIVA</div>
+<div style="font-size:16px;font-weight:600;margin-top:6px">Laura Beltrán Niño</div>
+<div style="font-size:14px;color:#BFBFBF;margin-top:2px">lbeltran@servimacromotor.co</div>
+<span style="display:inline-block;margin-top:10px;background:#FF6B1A;color:#0D0D0D;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;padding:4px 8px;border-radius:6px">ASESOR</span>
+</div>
+<button style="width:100%;height:48px;margin-top:12px;border:1px solid #E5484D;border-radius:8px;background:transparent;color:#F2777B;font:600 15px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path></svg>Cerrar sesión</button>
+</sc-if>
+
+<sc-if value="{{ sMover }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column">
+<sc-for list="{{ destinos }}" as="d" hint-placeholder-count="6">
+<button onClick="{{ d.onTap }}" disabled="{{ d.locked }}" style="min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:transparent;border:none;border-bottom:1px solid #333333;padding:0 4px;color:{{ d.fg }};text-align:left;cursor:pointer">
+<span><span style="display:block;font:600 16px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase">{{ d.nombre }}</span><span style="display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;color:#8F8F8F;margin-top:2px">{{ d.nota }}</span></span>
+<sc-if value="{{ d.locked }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8F8F8F" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></sc-if>
+<sc-if value="{{ d.open }}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF6B1A" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6"></path></svg></sc-if>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ sEtapa }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ eReqTec }}" hint-placeholder-val="{{ true }}">
+<div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;color:#BFBFBF;margin-bottom:8px" id="tec-label">TÉCNICO RESPONSABLE · OBLIGATORIO</div>
+<div role="radiogroup" aria-labelledby="tec-label" style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{ tecs }}" as="t" hint-placeholder-count="2">
+<button role="radio" aria-checked="{{ t.sel }}" onClick="{{ t.onTap }}" style="min-height:56px;display:flex;align-items:center;gap:12px;padding:0 14px;border-radius:8px;border:1px solid {{ t.border }};background:{{ t.bg }};color:#F2F2F2;text-align:left;cursor:pointer">
+<span style="width:20px;height:20px;border-radius:50%;border:2px solid {{ t.border }};display:flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box"><span style="width:10px;height:10px;border-radius:50%;background:{{ t.dot }}"></span></span>
+<span><span style="display:block;font-size:15px;font-weight:600">{{ t.nombre }}</span><span style="display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;color:#BFBFBF;margin-top:2px">{{ t.sub }}</span></span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ eAviso }}" hint-placeholder-val="{{ false }}"><div style="background:#0D0D0D;border:1px solid #595959;border-radius:8px;padding:12px 14px;font-size:14px;color:#BFBFBF;line-height:1.45">{{ eAvisoTxt }}</div></sc-if>
+<label for="e-nota" style="display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;color:#BFBFBF;margin:16px 0 6px">NOTA · OPCIONAL</label>
+<textarea id="e-nota" rows="3" maxlength="500" value="{{ nota }}" onChange="{{ onNota }}" placeholder="Novedad del cambio de etapa" style="width:100%;box-sizing:border-box;background:#0D0D0D;border:1px solid #595959;border-radius:8px;color:#F2F2F2;padding:12px 14px;font:500 16px/1.4 'Barlow',sans-serif;resize:none"></textarea>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+<button onClick="{{ addFoto }}" style="height:48px;border:1px dashed #595959;border-radius:8px;background:transparent;color:#F2F2F2;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3Z"></path><circle cx="12" cy="13" r="3"></circle></svg>Tomar foto</button>
+<button onClick="{{ addFoto }}" style="height:48px;border:1px dashed #595959;border-radius:8px;background:transparent;color:#F2F2F2;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"></path></svg>Galería</button>
+</div>
+<div style="font-size:12px;color:#8F8F8F;margin-top:6px">JPEG/PNG · máx. 10 MB c/u</div>
+<sc-if value="{{ hasFotos }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><sc-for list="{{ fotosSel }}" as="f" hint-placeholder-count="1"><div style="width:56px;height:56px;border-radius:6px;border:1px solid #595959;background:repeating-linear-gradient(135deg,#1a1a1a 0 6px,#222 6px 12px)"></div></sc-for></div></sc-if>
+<sc-if value="{{ fotosSinNota }}" hint-placeholder-val="{{ false }}"><div role="alert" style="font-size:13px;color:#FF6B1A;margin-top:8px">Para adjuntar fotos escribe una nota.</div></sc-if>
+<button role="switch" aria-checked="{{ notificar }}" onClick="{{ toggleNotif }}" style="width:100%;min-height:56px;margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:transparent;border:none;border-top:1px solid #333333;padding:0;color:#F2F2F2;font:500 15px 'Barlow',sans-serif;text-align:left;cursor:pointer">Notificar al cliente por WhatsApp<span style="width:48px;height:28px;flex:none;border-radius:14px;border:1px solid {{ nfBorder }};background:{{ nfBg }};display:flex;align-items:center;justify-content:{{ nfJustify }};padding:0 3px;box-sizing:border-box"><span style="width:20px;height:20px;border-radius:50%;background:{{ nfDot }}"></span></span></button>
+</sc-if>
+
+<sc-if value="{{ sObs }}" hint-placeholder-val="{{ false }}">
+<div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;color:#BFBFBF;margin-bottom:8px">ETAPA</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{ obsOpts }}" as="o" hint-placeholder-count="4"><button onClick="{{ o.onTap }}" aria-pressed="{{ o.sel }}" style="height:44px;padding:0 14px;border-radius:22px;border:1px solid {{ o.border }};background:{{ o.bg }};color:{{ o.fg }};font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer">{{ o.label }}</button></sc-for>
+</div>
+<label for="o-texto" style="display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;color:#BFBFBF;margin:16px 0 6px">OBSERVACIÓN</label>
+<textarea id="o-texto" rows="4" maxlength="500" value="{{ obsTexto }}" onChange="{{ onObsTexto }}" placeholder="Detalle para el cliente o para el taller" style="width:100%;box-sizing:border-box;background:#0D0D0D;border:1px solid #595959;border-radius:8px;color:#F2F2F2;padding:12px 14px;font:500 16px/1.4 'Barlow',sans-serif;resize:none"></textarea>
+<div style="display:flex;justify-content:flex-end;font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8F8F8F;margin-top:4px">{{ obsCount }}/500</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">
+<button onClick="{{ addFoto }}" style="height:48px;border:1px dashed #595959;border-radius:8px;background:transparent;color:#F2F2F2;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer">Tomar foto</button>
+<button onClick="{{ addFoto }}" style="height:48px;border:1px dashed #595959;border-radius:8px;background:transparent;color:#F2F2F2;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer">Galería</button>
+</div>
+<sc-if value="{{ hasFotos }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><sc-for list="{{ fotosSel }}" as="f" hint-placeholder-count="1"><div style="width:56px;height:56px;border-radius:6px;border:1px solid #595959;background:repeating-linear-gradient(135deg,#1a1a1a 0 6px,#222 6px 12px)"></div></sc-for></div></sc-if>
+<button role="switch" aria-checked="{{ obsNotif }}" onClick="{{ toggleObsNotif }}" style="width:100%;min-height:56px;margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:transparent;border:none;border-top:1px solid #333333;padding:0;color:#F2F2F2;font:500 15px 'Barlow',sans-serif;text-align:left;cursor:pointer">Notificar al cliente por WhatsApp<span style="width:48px;height:28px;flex:none;border-radius:14px;border:1px solid {{ onBorder }};background:{{ onBg }};display:flex;align-items:center;justify-content:{{ onJustify }};padding:0 3px;box-sizing:border-box"><span style="width:20px;height:20px;border-radius:50%;background:{{ onDot }}"></span></span></button>
+</sc-if>
+
+<sc-if value="{{ sPieza }}" hint-placeholder-val="{{ false }}">
+<label for="p-nom" style="display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;color:#BFBFBF;margin-bottom:6px">NOMBRE DE LA PIEZA</label>
+<input id="p-nom" value="{{ pNombre }}" onChange="{{ onPNombre }}" placeholder="Guardabarros delantero izquierdo" style="width:100%;box-sizing:border-box;height:48px;background:#0D0D0D;border:1px solid #595959;border-radius:8px;color:#F2F2F2;padding:0 14px;font:500 16px 'Barlow',sans-serif">
+<div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;color:#BFBFBF;margin:16px 0 6px">ACCIÓN</div>
+<div role="group" aria-label="Acción sobre la pieza" style="display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #595959;border-radius:8px;overflow:hidden">
+<sc-for list="{{ acciones }}" as="a" hint-placeholder-count="3"><button onClick="{{ a.onTap }}" aria-pressed="{{ a.sel }}" style="height:48px;border:none;background:{{ a.bg }};color:{{ a.fg }};font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:.07em;cursor:pointer">{{ a.label }}</button></sc-for>
+</div>
+<sc-if value="{{ pLlevaGrav }}" hint-placeholder-val="{{ true }}">
+<div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;color:#BFBFBF;margin:16px 0 6px">GRAVEDAD</div>
+<div role="group" aria-label="Gravedad" style="display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #595959;border-radius:8px;overflow:hidden">
+<sc-for list="{{ gravs }}" as="g" hint-placeholder-count="3"><button onClick="{{ g.onTap }}" aria-pressed="{{ g.sel }}" style="height:48px;border:none;background:{{ g.bg }};color:{{ g.fg }};font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:.07em;cursor:pointer">{{ g.label }}</button></sc-for>
+</div>
+</sc-if>
+<div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;color:#BFBFBF;margin:16px 0 6px">CANTIDAD</div>
+<div style="display:flex;align-items:center;border:1px solid #595959;border-radius:8px;width:max-content;overflow:hidden">
+<button onClick="{{ pMenos }}" aria-label="Restar" style="width:52px;height:48px;background:transparent;border:none;color:#F2F2F2;font:600 22px 'IBM Plex Mono',monospace;cursor:pointer">−</button>
+<span style="min-width:48px;text-align:center;font:600 18px 'IBM Plex Mono',monospace">{{ pCant }}</span>
+<button onClick="{{ pMas }}" aria-label="Sumar" style="width:52px;height:48px;background:transparent;border:none;color:#F2F2F2;font:600 22px 'IBM Plex Mono',monospace;cursor:pointer">+</button>
+</div>
+</sc-if>
+</div>
+
+<sc-if value="{{ sheetHasFooter }}" hint-placeholder-val="{{ false }}">
+<div style="flex:none;display:grid;grid-template-columns:1fr 1.5fr;gap:8px;padding:10px 16px 18px;border-top:1px solid #333333">
+<button onClick="{{ closeSheet }}" style="height:52px;border:1px solid #595959;border-radius:8px;background:transparent;color:#BFBFBF;font:600 15px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer">Cancelar</button>
+<button onClick="{{ sheetSave }}" disabled="{{ sheetNoSave }}" style="height:52px;border:none;border-radius:8px;background:#FF6B1A;color:#0D0D0D;font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;opacity:{{ sheetSaveOpacity }}">{{ sheetSaveLabel }}</button>
+</div>
+</sc-if>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:844},&quot;screen&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;inicio&quot;,&quot;avisos&quot;,&quot;tablero&quot;,&quot;buscar&quot;,&quot;valoracion&quot;,&quot;ficha&quot;,&quot;nueva&quot;,&quot;hoja&quot;],&quot;default&quot;:&quot;inicio&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;sheet&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;&quot;,&quot;mas&quot;,&quot;mover&quot;,&quot;etapa&quot;,&quot;obs&quot;,&quot;pieza&quot;],&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;tab&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;rep&quot;,&quot;info&quot;,&quot;val&quot;,&quot;obs&quot;,&quot;fotos&quot;],&quot;default&quot;:&quot;rep&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;fichaId&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:2481,&quot;tsType&quot;:&quot;number&quot;},&quot;destino&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;aviso&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;critico&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;q&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;nvPlaca&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+const ETAPAS = [
+  { n: 'Desarme', esp: 'ARMADOR' }, { n: 'Latonería', esp: 'LATONERO' }, { n: 'Bancada', esp: null },
+  { n: 'Electromecánica', esp: 'MECANICO' }, { n: 'Alistamiento de superficies', esp: 'ALISTADOR' },
+  { n: 'Pintura', esp: 'PINTOR' }, { n: 'Armado', esp: 'ARMADOR' }, { n: 'Control de calidad', esp: 'CONTROL_CALIDAD' },
+  { n: 'Listo para entregar', esp: null },
+];
+const ESP = { ARMADOR: 'Armador', LATONERO: 'Latonero', MECANICO: 'Mecánico', ALISTADOR: 'Alistador', PINTOR: 'Pintor', CONTROL_CALIDAD: 'Control de calidad' };
+const TEC = { LATONERO: ['Jhon Fredy Quintero', 'Fredy Alonso Castaño'], PINTOR: ['Wilmer Cárdenas Ruiz'], ARMADOR: ['Édison Mosquera', 'Álvaro Peñaloza'], MECANICO: ['Néstor Julián Ávila'], ALISTADOR: ['Yeison Rodríguez'], CONTROL_CALIDAD: ['Carlos Mario Betancur'] };
+const FECHAS = ['13 nov', '14 nov', '15 nov', '16 nov', '17 nov', '18 nov', '19 nov', '20 nov', '21 nov'];
+const O = (id, placa, veh, cli, etapa, dias, tec, alerta, taller, est, entrega, tipos, val) => ({ id, placa, veh, cli, etapa, dias, tec, alerta, taller, est, entrega, tipos, val, sin: '1563' + String(id * 37).padStart(6, '0') });
+const ORD = [
+  O(2481, 'ABC123', 'Mazda CX-5 2021', 'Diana Carolina Rojas', 'Latonería', 6, 'Jhon Fredy Quintero', 'critico', 9, 15, '07/12/2026', ['critico', 'taller'], 'pend'),
+  O(2466, 'LDV847', 'Suzuki Swift 2019', 'Rosa Elvira Cuadros', 'Bancada', 7, null, 'critico', 16, 12, '18/11/2026', ['critico', 'vencido', 'taller'], 'sin'),
+  O(2470, 'FDR774', 'Nissan Versa 2018', 'Martha Lucía Guzmán', 'Control de calidad', 3, 'Carlos Mario Betancur', 'critico', 17, 20, '25/11/2026', ['critico', 'proximo', 'taller'], 'cesvi'),
+  O(2478, 'GHT418', 'Chevrolet Onix 2022', 'Óscar Iván Mahecha', 'Pintura', 3, 'Wilmer Cárdenas Ruiz', 'vencido', 14, 12, '20/11/2026', ['vencido', 'taller'], 'cesvi'),
+  O(2475, 'CVX620', 'Renault Duster 2019', 'Luz Marina Pardo', 'Armado', 2, 'Álvaro Peñaloza', 'proximo', 10, 12, '24/11/2026', ['proximo', 'taller'], 'cesvi'),
+  O(2462, 'PTZ693', 'Mazda 3 2020', 'Fabián Andrés Torres', 'Listo para entregar', 1, null, 'proximo', 13, 15, '24/11/2026', ['proximo', 'taller'], 'sin'),
+  O(2479, 'HSN205', 'Chevrolet Tracker 2021', 'Julián Esteban Gómez', 'Alistamiento de superficies', 1, 'Yeison Rodríguez', 'proximo', 9, 12, '25/11/2026', ['proximo', 'taller'], 'pend'),
+  O(2483, 'JRS330', 'Volkswagen Gol 2017', 'Hernán Darío Ospina', 'Electromecánica', 4, 'Néstor Julián Ávila', 'proximo', 8, 11, '25/11/2026', ['proximo', 'taller'], 'sin'),
+  O(2487, 'MTQ551', 'Toyota Hilux 2020', 'Gustavo Adolfo Herrera', 'Desarme', 1, 'Édison Mosquera', 'normal', 2, 14, '04/12/2026', ['proceso', 'taller'], 'sin'),
+  O(2485, 'WQA486', 'Renault Logan 2021', 'Camilo Ernesto Duque', 'Latonería', 2, 'Fredy Alonso Castaño', 'normal', 5, 14, '01/12/2026', ['proceso', 'taller'], 'sin'),
+  O(2489, 'KLP902', 'Kia Picanto 2023', 'Andrés Felipe Suárez', 'Asignado', 1, null, 'normal', 1, 10, '01/12/2026', ['proceso', 'taller'], 'sin'),
+  O(2491, 'BQW118', 'Ford Escape 2022', 'Claudia Patricia León', 'Asignado', 0, null, 'normal', 0, null, '—', ['proceso', 'taller'], 'sin'),
+  O(2455, 'RNC012', 'Hyundai Tucson 2018', 'Sandra Milena Acuña', 'Entregado', 2, null, 'completado', 20, 18, '20/11/2026', ['fuera'], 'sin'),
+  O(2492, 'NPQ447', 'Kia Sportage 2024', 'Paola Andrea Ríos', null, null, null, 'normal', null, null, '—', ['fuera'], 'sin'),
+  O(2493, 'TYU908', 'Toyota Corolla 2016', 'Mauricio Lozano Vega', null, null, null, 'normal', null, null, '—', ['fuera'], 'sin'),
+];
+const VALMETA = { 2481: [4, 10], 2479: [2, 6], 2475: [3, 8], 2478: [6, 12], 2470: [2, 7] };
+const OBS0 = [
+  { autor: 'Laura Beltrán Niño', fecha: '21/11 · 13:41', etapa: 'Latonería', cliente: true, texto: 'Se detectó daño adicional en el travesaño frontal. Se solicita ampliación a la aseguradora.', n: 3 },
+  { autor: 'Mónica Salazar', fecha: '20/11 · 13:41', etapa: 'Latonería', cliente: false, texto: 'Enderezado de guardabarros terminado, pendiente masillado.', n: 2 },
+  { autor: 'Andrés Villalba', fecha: '16/11 · 03:41', etapa: 'Desarme', cliente: true, texto: 'Vehículo desarmado y valorado. Se confirma entrega estimada.', n: 4 },
+  { autor: 'Laura Beltrán Niño', fecha: '14/11 · 09:41', etapa: 'Desarme', cliente: false, texto: 'Ingreso al taller registrado. Cliente entrega vehículo con 1/4 de tanque.', n: 0 },
+];
+const MOVS = [
+  ['09:17', 2475, 'CVX620', 'Pasó de Pintura a Armado · cliente notificado por WhatsApp'],
+  ['08:47', 2491, 'BQW118', 'Orden creada por Laura Beltrán Niño · queda en Asignado'],
+  ['08:23', 2481, 'ABC123', 'Valoración actualizada · 4 piezas, 10 fotos'],
+  ['06:53', 2466, 'LDV847', 'Observación en Bancada: se solicita autorización de aseguradora'],
+  ['06:17', 2462, 'PTZ693', 'Pasó de Control de calidad a Listo para entregar'],
+  ['05:35', 2479, 'HSN205', 'Pasó de Electromecánica a Alistamiento de superficies · técnico Yeison Rodríguez'],
+  ['04:29', 2485, 'WQA486', 'Observación en Latonería: repuesto de farola en tránsito'],
+  ['00:05', 2483, 'JRS330', 'Días estimados de entrega marcados · 11 días'],
+  ['20:23', 2487, 'MTQ551', 'Ingreso al taller registrado por Mónica Salazar'],
+  ['18:41', 2478, 'GHT418', 'Observación en Pintura: primera mano aplicada'],
+];
+const AV = [
+  { id: 'critico', label: 'Críticos', titulo: 'Órdenes críticas', dot: '#E5484D', desc: 'Exceden el límite de días de su etapa', color: '#F2777B', danger: true },
+  { id: 'vencido', label: 'Vencidos', titulo: 'Órdenes vencidas', dot: '#E5484D', desc: 'Fecha de entrega ya superada', color: '#F2777B' },
+  { id: 'proximo', label: 'Próximos', titulo: 'Próximas a vencer', dot: '#FF6B1A', desc: 'Entrega en 3 días o menos', color: '#FF6B1A' },
+  { id: 'proceso', label: 'En proceso', titulo: 'Órdenes en proceso', dot: '#BFBFBF', desc: 'Activas dentro del plazo', color: '#BFBFBF' },
+  { id: 'taller', label: 'En taller', titulo: 'Vehículos en taller', dot: '#F2F2F2' },
+  { id: 'fuera', label: 'Fuera', titulo: 'Fuera del taller', dot: '#8F8F8F' },
+];
+const COLS = ['Asignado', ...ETAPAS.map((e) => e.n), 'Entregado'];
+const colNota = (n) => (n === 'Asignado' ? 'SIN TÉCNICO' : n === 'Bancada' ? 'NO PIDE TÉCNICO' : n === 'Entregado' ? 'SALE DEL TALLER' : '');
+const alertaText = (a) => (a === 'critico' || a === 'vencido' ? '#F2777B' : a === 'proximo' ? '#FF6B1A' : a === 'completado' ? '#3FB950' : '#BFBFBF');
+const alertaBar = (a) => (a === 'critico' || a === 'vencido' ? '#E5484D' : a === 'proximo' ? '#FF6B1A' : a === 'completado' ? '#3FB950' : '#595959');
+const dias = (n) => (n === 1 ? '1 DÍA' : `${n} DÍAS`);
+const sw = (on) => ({ border: on ? '#FF6B1A' : '#595959', bg: on ? '#FF6B1A' : '#0D0D0D', just: on ? 'flex-end' : 'flex-start', dot: on ? '#0D0D0D' : '#8F8F8F' });
+const chip = (on) => ({ border: on ? '#FF6B1A' : '#595959', bg: on ? '#FF6B1A' : 'transparent', fg: on ? '#0D0D0D' : '#F2F2F2' });
+
+class Component extends DCLogic {
+  state = {
+    screen: this.props.screen || 'inicio', prev: 'inicio', sheet: this.props.sheet || null,
+    tab: this.props.tab || 'rep', fichaId: Number(this.props.fichaId) || 2481, ctxId: Number(this.props.fichaId) || 2481,
+    aviso: this.props.aviso || 'critico', col: 'Latonería', valF: 'sin', vistos: { 2466: true }, cargaOpen: false, movsAll: false,
+    q: this.props.q || '', buscado: !!this.props.q,
+    destino: this.props.destino || null, tecnico: null, nota: '', fotosN: 0, notificar: true,
+    obsEtapa: 'Latonería', obsTexto: '', obsNotif: false,
+    piezas: [{ id: 1, pieza: 'Capó', accion: 'SUSTITUIR', grav: null, cant: 1 }, { id: 2, pieza: 'Guardabarros delantero derecho', accion: 'REPARAR', grav: 'MEDIA', cant: 1 }],
+    hojaFotos: 3, pNombre: '', pCant: 1, pAccion: 'REPARAR', pGrav: 'LEVE',
+    nvPlaca: this.props.nvPlaca || '', nvTrae: null, nvDoc: '', nvNombre: '', nvCreada: false,
+    orders: ORD.map((o) => ({ ...o })), cesvi: false, drag: null, pending: null, boardIdx: 0, obs: OBS0.slice(), toast: '',
+  };
+  mainRef = React.createRef();
+  rootRef = React.createRef();
+  boardRef = React.createRef();
+  componentDidMount() {
+    this.onTouchMove = (e) => { if (this.drag) e.preventDefault(); };
+    document.addEventListener('touchmove', this.onTouchMove, { passive: false });
+  }
+  scale() { const r = this.rootRef.current; return r ? r.getBoundingClientRect().width / 390 || 1 : 1; }
+  bloqueada(col, o) {
+    const ci = COLS.indexOf(col), oi = COLS.indexOf(o.etapa);
+    if (ci === 0 || ci === oi) return true;
+    return ci !== 10 && ci < oi;
+  }
+  pressStart(o, e) {
+    if (e.button && e.button !== 0) return;
+    this.endPress();
+    this.press = { id: o.id, x: e.clientX, y: e.clientY, moved: false };
+    if (o.etapa !== 'Entregado') this.pressTimer = setTimeout(() => this.beginDrag(), 320);
+    window.addEventListener('pointermove', this.pm);
+    window.addEventListener('pointerup', this.pu);
+    window.addEventListener('pointercancel', this.pc);
+  }
+  beginDrag() {
+    if (!this.press) return;
+    this.drag = true;
+    if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
+    this.lastX = this.press.x; this.lastY = this.press.y;
+    this.loop();
+  }
+  pm = (e) => {
+    if (!this.press) return;
+    if (!this.drag) {
+      if (Math.hypot(e.clientX - this.press.x, e.clientY - this.press.y) > 8) { this.press.moved = true; clearTimeout(this.pressTimer); }
+      return;
+    }
+    this.lastX = e.clientX; this.lastY = e.clientY;
+  };
+  loop = () => {
+    if (!this.drag) return;
+    const sc = this.scale(), b = this.boardRef.current, root = this.rootRef.current;
+    if (b) {
+      const br = b.getBoundingClientRect(), edge = 48 * sc;
+      if (this.lastX > br.right - edge) b.scrollLeft += 9;
+      else if (this.lastX < br.left + edge) b.scrollLeft -= 9;
+    }
+    const el = document.elementFromPoint(this.lastX, this.lastY);
+    const colEl = el && el.closest ? el.closest('[data-col]') : null;
+    const rr = root.getBoundingClientRect();
+    this.setState({ drag: { id: this.press.id, x: (this.lastX - rr.left) / sc, y: (this.lastY - rr.top) / sc, over: colEl ? colEl.getAttribute('data-col') : null } });
+    this.raf = requestAnimationFrame(this.loop);
+  };
+  pu = () => {
+    const p = this.press, wasDrag = this.drag, over = this.state.drag && this.state.drag.over;
+    this.endPress();
+    if (!p) return;
+    if (wasDrag) {
+      const o = this.ord(p.id);
+      this.setState({ drag: null });
+      if (over && !this.bloqueada(over, o)) { this.setState({ ctxId: o.id, pending: { id: o.id, col: over } }); this.pickDestino(over); }
+    } else if (!p.moved) this.openFicha(p.id);
+  };
+  pc = () => { this.endPress(); this.setState({ drag: null }); };
+  endPress() {
+    clearTimeout(this.pressTimer); cancelAnimationFrame(this.raf);
+    this.drag = false; this.press = null;
+    window.removeEventListener('pointermove', this.pm); window.removeEventListener('pointerup', this.pu); window.removeEventListener('pointercancel', this.pc);
+  }
+  scrollToCol(i) { const b = this.boardRef.current; if (b) b.scrollTo({ left: i * 310, behavior: 'smooth' }); }
+  componentDidUpdate() {
+    const k = this.state.screen + '|' + this.state.tab;
+    if (k !== this._lastKey) { const first = this._lastKey === undefined; this._lastKey = k; if (!first && this.mainRef.current) this.mainRef.current.scrollTop = 0; }
+  }
+  componentWillUnmount() { clearTimeout(this.tt); this.endPress(); document.removeEventListener('touchmove', this.onTouchMove); }
+  showToast(msg) { clearTimeout(this.tt); this.setState({ toast: msg }); this.tt = setTimeout(() => this.setState({ toast: '' }), 3200); }
+  go(screen, extra) { this.setState((s) => ({ screen, prev: s.screen === screen ? s.prev : s.screen, sheet: null, ...(extra || {}) })); }
+  ord(id) { return this.state.orders.find((o) => o.id === id) || this.state.orders[0]; }
+  openFicha(id, tab) { this.go('ficha', { fichaId: id, ctxId: id, tab: tab || 'rep' }); }
+  openMover(id) { this.setState({ ctxId: id, sheet: 'mover' }); }
+  pickDestino(n) { this.setState({ destino: n, sheet: 'etapa', tecnico: null, nota: '', fotosN: 0, notificar: true }); }
+
+  renderVals() {
+    const s = this.state;
+    const sc = s.screen;
+    const orders = s.orders;
+    const count = (t) => orders.filter((o) => o.tipos.includes(t)).length;
+    const root = ['inicio', 'tablero', 'buscar', 'valoracion'].includes(sc);
+    const task = sc === 'nueva' || sc === 'hoja';
+    const fo = this.ord(s.fichaId);
+    const ctx = this.ord(s.ctxId);
+    const etIdx = (o) => (o.etapa === 'Entregado' ? 9 : ETAPAS.findIndex((e) => e.n === o.etapa));
+    const etapaTxt = (o) => (o.etapa ? (o.etapa === 'Entregado' ? 'ENTREGADO' : `${o.etapa} · ${dias(o.dias)}`) : 'SIN INGRESO AL TALLER');
+    const avDef = AV.find((a) => a.id === s.aviso);
+    const titles = {
+      inicio: ['PANEL OPERATIVO · 22 NOV', 'Alertas'], tablero: ['TABLERO DE ETAPAS', 'Tablero'], buscar: ['FICHA DE LA ORDEN', 'Buscar placa'],
+      valoracion: ['HOJA DE PIEZAS · CESVI', 'Valoración'], avisos: ['LISTA DE AVISOS', avDef.titulo],
+      ficha: [`N.º ${fo.id} · FICHA`, fo.placa], nueva: ['CLIENTE, VEHÍCULO Y ORDEN', 'Nueva orden'], hoja: ['HOJA DE VALORACIÓN', `Hoja · ${ctx.placa}`],
+    };
+    const navC = (on) => (on ? '#FF6B1A' : '#BFBFBF');
+
+    // Inicio
+    const alertCards = AV.slice(0, 4).map((a) => ({ label: a.label, n: count(a.id), desc: a.desc, color: a.color, dot: a.dot, border: a.danger ? '#E5484D' : '#595959', onTap: () => this.go('avisos', { aviso: a.id }) }));
+    const movs = (s.movsAll ? MOVS : MOVS.slice(0, 5)).map(([hora, id, placa, texto]) => ({ hora, placa, texto, onTap: () => this.openFicha(id) }));
+    const cargaMap = {};
+    orders.forEach((o) => { if (o.etapa && ETAPAS.some((e) => e.n === o.etapa)) cargaMap[o.etapa] = (cargaMap[o.etapa] || 0) + 1; });
+    const cargaArr = ['Latonería', 'Pintura', 'Desarme', 'Electromecánica', 'Armado', 'Control de calidad', 'Alistamiento de superficies'].map((e) => ({ etapa: e, n: cargaMap[e] || 0 }));
+    const cMax = Math.max(1, ...cargaArr.map((c) => c.n));
+    const top = cargaArr.find((c) => c.n === cMax);
+    const carga = cargaArr.map((c) => ({ ...c, w: `${Math.round((c.n / cMax) * 100)}%`, color: c === top ? '#FF6B1A' : '#BFBFBF' }));
+
+    // Avisos
+    const avisoTabs = AV.map((a) => { const on = a.id === s.aviso; return { label: a.label, n: count(a.id), dot: a.dot, active: on, border: on ? '#FF6B1A' : '#595959', bg: on ? '#2b2119' : 'transparent', onTap: () => this.setState({ aviso: a.id }) }; });
+    const avisosList = orders.filter((o) => o.tipos.includes(s.aviso)).map((o) => {
+      const v = !!s.vistos[o.id]; const w = sw(v);
+      return { placa: o.placa, num: `N.º ${o.id}`, hito: o.etapa || 'Sin ingreso al taller', color: alertaText(o.alerta), bar: alertaBar(o.alerta), sin: o.sin, entrega: o.entrega || '—', dias: o.taller != null ? `${dias(o.taller)} EN TALLER` : 'SIN INGRESO', visto: v, swBorder: w.border, swBg: w.bg, swJustify: w.just, swDot: w.dot, onTap: () => this.openFicha(o.id), onToggle: () => this.setState((st) => ({ vistos: { ...st.vistos, [o.id]: !st.vistos[o.id] } })) };
+    });
+
+    // Tablero tipo Trello
+    const dragO = s.drag ? this.ord(s.drag.id) : null;
+    const SHORT = { 'Alistamiento de superficies': 'Alistamiento', 'Control de calidad': 'Calidad', 'Listo para entregar': 'Listo', 'Electromecánica': 'Electromec.' };
+    const board = COLS.map((n, i) => {
+      const cards = orders.filter((o) => o.etapa === n);
+      const blocked = dragO ? this.bloqueada(n, dragO) : false;
+      const origin = dragO && dragO.etapa === n;
+      const over = !!(dragO && s.drag.over === n);
+      const valid = dragO && !blocked;
+      const pend = s.pending && s.pending.col === n;
+      const chipOn = dragO ? over && valid : i === s.boardIdx;
+      return {
+        nombre: n, short: SHORT[n] || n, n: cards.length,
+        nota: dragO ? (origin ? 'ETAPA ACTUAL' : blocked ? 'BLOQUEADA · YA VISITADA' : 'DISPONIBLE') : colNota(n),
+        notaColor: dragO ? (origin ? '#BFBFBF' : blocked ? '#8F8F8F' : '#FF6B1A') : '#8F8F8F',
+        bg: blocked && !origin ? '#141414' : over && valid ? '#2b2119' : '#262626',
+        border: valid ? '#FF6B1A' : blocked ? '#333333' : '#595959', borderW: over && valid ? '2px' : '1px', borderStyle: valid && !over ? 'dashed' : 'solid',
+        headLine: blocked && !origin ? '#262626' : '#595959',
+        chipBorder: dragO ? (valid ? '#FF6B1A' : '#333333') : chipOn ? '#FF6B1A' : '#595959',
+        chipBg: chipOn ? '#FF6B1A' : 'transparent', chipFg: chipOn ? '#0D0D0D' : '#F2F2F2', chipOpacity: dragO && blocked ? 0.4 : 1,
+        onChip: () => this.scrollToCol(i),
+        showDrop: over && valid, showPending: !!pend, pendingPlaca: pend ? this.ord(s.pending.id).placa : '',
+        empty: !cards.length && !(over && valid) && !pend, emptyTxt: blocked && !origin ? 'BLOQUEADA' : 'SIN ÓRDENES',
+        cards: cards.map((o) => {
+          const ent = o.etapa === 'Entregado';
+          const lifted = (dragO && dragO.id === o.id) || (s.pending && s.pending.id === o.id);
+          return { placa: o.placa, num: `N.º ${o.id}`, veh: o.veh, cli: o.cli, diasTxt: ent ? 'ENTREGADO 20 NOV' : dias(o.dias), color: alertaText(o.alerta), bar: alertaBar(o.alerta),
+            tec: o.tec || (o.etapa === 'Bancada' || o.etapa === 'Listo para entregar' ? 'No requiere técnico' : ent ? '' : 'Sin técnico'), movible: !ent,
+            opacity: lifted ? 0.3 : 1, cardBorder: lifted ? '#FF6B1A' : '#595959',
+            onDown: (e) => this.pressStart(o, e), onKey: (e) => { if (e.detail === 0) this.openFicha(o.id); }, onMover: () => this.openMover(o.id) };
+        }),
+      };
+    });
+    const overBlocked = dragO && s.drag.over ? this.bloqueada(s.drag.over, dragO) : false;
+    const ghost = dragO ? { placa: dragO.placa, num: `N.º ${dragO.id}`, veh: dragO.veh, bar: alertaBar(dragO.alerta),
+      overTxt: !s.drag.over ? 'SUELTA EN UNA ETAPA' : overBlocked ? `${s.drag.over.toUpperCase()} · BLOQUEADA` : `→ ${s.drag.over.toUpperCase()}`,
+      overColor: !s.drag.over ? '#BFBFBF' : overBlocked ? '#F2777B' : '#FF6B1A' } : {};
+
+    // Buscar
+    const qo = orders.find((o) => o.placa === s.q);
+    const qoV = qo ? { placa: qo.placa, veh: qo.veh, cli: qo.cli, num: `N.º ${qo.id}`, etapaTxt: etapaTxt(qo), color: alertaText(qo.alerta), diasTxt: qo.dias != null ? dias(qo.dias).toLowerCase() : '—' } : {};
+
+    // Valoración
+    const VT = [['sin', 'Sin valorar', 'SIN VALORAR', '#F2777B'], ['pend', 'Pendiente CESVI', 'PENDIENTE CESVI', '#FF6B1A'], ['cesvi', 'En CESVI', 'EN CESVI', '#3FB950']];
+    const valState = (o) => (o.id === 2481 && s.cesvi ? 'cesvi' : o.val);
+    const valTabs = VT.map(([id, label]) => { const on = id === s.valF; const c = chip(on); return { label, n: orders.filter((o) => valState(o) === id).length, active: on, border: c.border, bg: c.bg, fg: c.fg, onTap: () => this.setState({ valF: id }) }; });
+    const valList = orders.filter((o) => valState(o) === s.valF).map((o) => {
+      const t = VT.find((x) => x[0] === valState(o)); const m = VALMETA[o.id];
+      return { placa: o.placa, veh: o.veh, cli: o.cli, num: `N.º ${o.id}`, tag: t[2], color: t[3], hasMeta: !!m, meta: m ? `${m[0]} PIEZAS · ${m[1]} FOTOS` : '', cta: o.val === 'sin' ? 'Crear hoja →' : 'Abrir hoja →', onTap: () => (o.val === 'sin' ? this.go('hoja', { ctxId: o.id }) : this.openFicha(o.id, 'val')) };
+    });
+
+    // Ficha
+    const TABS = [['rep', 'Reparación'], ['info', 'Información'], ['val', 'Valoración'], ['obs', 'Observaciones'], ['fotos', 'Fotos']];
+    const fichaTabs = TABS.map(([id, label]) => { const on = id === s.tab; return { label, active: on, border: on ? '#FF6B1A' : 'transparent', fg: on ? '#F2F2F2' : '#BFBFBF', onTap: () => this.setState({ tab: id }) }; });
+    const fi = etIdx(fo);
+    const enTaller = fo.etapa != null;
+    const entregada = fo.etapa === 'Entregado';
+    const timeline = ETAPAS.map((e, i) => {
+      const done = i < fi; const cur = i === fi;
+      const tecTxt = !e.esp ? 'No requiere técnico' : cur ? (fo.tec || 'Sin asignar') : done ? TEC[e.esp][0] : ESP[e.esp];
+      return {
+        nombre: e.n, isDone: done, isCurrent: cur, isPending: !done && !cur,
+        dot: done ? '#3FB950' : cur ? '#FF6B1A' : '#595959', dotBg: done ? '#3FB950' : cur ? '#FF6B1A' : '#0D0D0D', rail: done ? '#3FB950' : '#333333',
+        tecnico: tecTxt, sub: done ? `Completada · ${FECHAS[i]} · ${tecTxt}` : cur ? `${dias(fo.dias)} en la etapa · desde ${FECHAS[i]}` : tecTxt,
+        diasColor: alertaText(fo.alerta), cta: enTaller && !entregada ? 'MOVER AQUÍ ›' : '', noMove: !enTaller || entregada,
+        onCambiar: () => { this.setState({ ctxId: fo.id }); this.pickDestino(e.n); }, onObs: () => this.setState({ sheet: 'obs', obsEtapa: e.n, obsTexto: '', fotosN: 0 }),
+      };
+    });
+    timeline.push({ nombre: 'Entregado', isDone: entregada, isCurrent: false, isPending: !entregada, dot: entregada ? '#3FB950' : '#595959', dotBg: entregada ? '#3FB950' : '#0D0D0D', rail: 'transparent', tecnico: '', sub: entregada ? 'Entregada · 20 nov' : 'Fecha de entrega · sale del taller', cta: enTaller && !entregada ? 'REGISTRAR ›' : '', noMove: !enTaller || entregada, diasColor: '#BFBFBF', onCambiar: () => { this.setState({ ctxId: fo.id }); this.pickDestino('Entregado'); }, onObs: () => this.setState({ sheet: 'obs', obsEtapa: 'Entrega' }) });
+    const fechas = [
+      { label: 'INGRESO A COTIZAR', valor: '11 nov 2026' },
+      { label: 'INGRESO AL TALLER', valor: enTaller ? '13 nov 2026' : '—' },
+      { label: 'DÍAS ESTIMADOS', valor: fo.est ? `${fo.est} días · ${fo.entrega}` : '—' },
+    ];
+    const is81 = fo.id === 2481;
+    const infoBlocks = [
+      { titulo: 'Vehículo', filas: [{ k: 'Placa', v: fo.placa }, { k: 'Marca / modelo', v: fo.veh.replace(/ \d{4}$/, '') }, { k: 'Año', v: fo.veh.slice(-4) }, { k: 'Color', v: is81 ? 'Gris meteoro' : '—' }] },
+      { titulo: 'Cliente', filas: [{ k: 'Nombre', v: fo.cli }, { k: 'Documento', v: is81 ? 'CC 1032456789' : '—' }, { k: 'Celular', v: is81 ? '310 445 2210' : '—' }, { k: 'Correo', v: is81 ? 'diana.rojas@correo.com' : '—' }] },
+      { titulo: 'Etapa actual', filas: [{ k: 'Etapa', v: fo.etapa || 'Sin ingreso al taller' }, { k: 'Técnico', v: fo.tec || 'Sin asignar' }, { k: 'Asesor', v: 'Laura Beltrán Niño' }, { k: 'Días aquí', v: fo.dias != null ? dias(fo.dias).toLowerCase() : '—' }] },
+      { titulo: 'Entrega', filas: [{ k: 'Fecha estimada', v: fo.entrega || '—' }, { k: 'Días estimados', v: fo.est ? String(fo.est) : '—' }, { k: 'Días en taller', v: fo.taller != null ? dias(fo.taller).toLowerCase() : '—' }, { k: 'Ubicación', v: enTaller && !entregada ? 'En taller' : 'Fuera del taller' }] },
+    ];
+    const fv = valState(fo);
+    const meta = VALMETA[fo.id] || [0, 0];
+    const BLQ = is81 ? [
+      { titulo: 'SUSTITUIR', items: [{ pieza: 'Capó', det: 'SUSTITUIR' }, { pieza: 'Farola derecha', det: 'SUSTITUIR' }] },
+      { titulo: 'REPARAR', items: [{ pieza: 'Absorbedor frontal', det: 'REPARAR · LEVE' }, { pieza: 'Guardabarros delantero derecho', det: 'REPARAR · MEDIA' }] },
+      { titulo: 'PINTAR', items: [] },
+    ] : [];
+    const valBloques = BLQ.map((b) => ({ ...b, vacio: !b.items.length, vacioTxt: 'Ninguna pieza por pintar' }));
+    const obsList = (is81 ? s.obs : []).map((o) => ({ ...o, hasFotos: o.n > 0, fotos: Array.from({ length: o.n }, (_, i) => i) }));
+    const galeria = is81 ? [
+      ['Valoración', 'Laura Beltrán Niño', '12/11/2026'], ['Valoración', 'Laura Beltrán Niño', '12/11/2026'], ['Desarme', 'Andrés Villalba', '16/11/2026'], ['Desarme', 'Andrés Villalba', '16/11/2026'],
+      ['Latonería', 'Mónica Salazar', '20/11/2026'], ['Latonería', 'Laura Beltrán Niño', '21/11/2026'],
+    ].map(([origen, autor, fecha]) => ({ origen, autor, fecha })) : [];
+
+    // Mover / etapa sheet
+    const ci = etIdx(ctx);
+    const destinos = [...ETAPAS, { n: 'Entregado', esp: null }].map((e, i) => {
+      const locked = i < 9 && i <= ci;
+      return { nombre: e.n, locked, open: !locked, fg: locked ? '#8F8F8F' : '#F2F2F2', nota: i === ci ? 'ETAPA ACTUAL' : locked ? 'YA VISITADA · BLOQUEADA' : e.n === 'Entregado' ? 'SALE DEL TALLER' : e.esp ? `TÉCNICO ${ESP[e.esp].toUpperCase()}` : 'NO PIDE TÉCNICO', onTap: () => this.pickDestino(e.n) };
+    });
+    const dEt = ETAPAS.find((e) => e.n === s.destino);
+    const reqTec = !!(dEt && dEt.esp);
+    const enCurso = (n) => orders.filter((o) => o.tec === n).length;
+    const tecs = reqTec ? TEC[dEt.esp].map((n) => { const on = s.tecnico === n; return { nombre: n, sub: `${enCurso(n)} EN CURSO · ${ESP[dEt.esp].toUpperCase()}`, sel: on, border: on ? '#FF6B1A' : '#595959', bg: on ? '#2b2119' : '#0D0D0D', dot: on ? '#FF6B1A' : 'transparent', onTap: () => this.setState({ tecnico: n }) }; }) : [];
+    const fotosSinNota = s.fotosN > 0 && !s.nota.trim();
+    const etapaOk = (!reqTec || !!s.tecnico) && !fotosSinNota;
+    const nf = sw(s.notificar); const onf = sw(s.obsNotif);
+    const obsOptsN = ['Ingreso a cotizar', 'Ingreso al taller', ...ETAPAS.slice(0, Math.max(fi + 1, 0)).map((e) => e.n)];
+    const obsOpts = obsOptsN.map((n) => { const on = n === s.obsEtapa; const c = chip(on); return { label: n, sel: on, border: c.border, bg: c.bg, fg: c.fg, onTap: () => this.setState({ obsEtapa: n }) }; });
+    const obsOk = !!s.obsTexto.trim();
+
+    // Hoja
+    const BL = [['SUSTITUIR', 'Ninguna pieza por sustituir'], ['REPARAR', 'Ninguna pieza por reparar'], ['PINTAR', 'Ninguna pieza por pintar']];
+    const setP = (id, fn) => this.setState((st) => ({ piezas: st.piezas.map((p) => (p.id === id ? fn(p) : p)) }));
+    const hojaBloques = BL.map(([acc, vac]) => {
+      const items = s.piezas.filter((p) => p.accion === acc).map((p) => ({ pieza: p.pieza, cant: p.cant, grav: p.grav ? `GRAVEDAD ${p.grav}` : 'SIN GRAVEDAD', onDel: () => this.setState((st) => ({ piezas: st.piezas.filter((x) => x.id !== p.id) })), onMenos: () => setP(p.id, (x) => ({ ...x, cant: Math.max(1, x.cant - 1) })), onMas: () => setP(p.id, (x) => ({ ...x, cant: Math.min(999, x.cant + 1) })) }));
+      return { titulo: acc, items, vacio: !items.length, vacioTxt: vac };
+    });
+    const llevaGrav = s.pAccion !== 'SUSTITUIR';
+    const seg = (on) => ({ bg: on ? '#FF6B1A' : 'transparent', fg: on ? '#0D0D0D' : '#F2F2F2' });
+    const acciones = ['REPARAR', 'SUSTITUIR', 'PINTAR'].map((a) => ({ label: a, sel: a === s.pAccion, ...seg(a === s.pAccion), onTap: () => this.setState({ pAccion: a }) }));
+    const gravs = ['LEVE', 'MEDIA', 'GRAVE'].map((g) => ({ label: g, sel: g === s.pGrav, ...seg(g === s.pGrav), onTap: () => this.setState({ pGrav: g }) }));
+    const piezaOk = !!s.pNombre.trim();
+
+    // Nueva orden
+    const nvP = s.nvPlaca;
+    const nvComp = nvP.length === 6;
+    const nvO = nvComp ? orders.find((o) => o.placa === nvP) : null;
+    const nvFound = nvComp && !!nvO;
+    const nvNew = nvComp && !nvO;
+    const pideDoc = (nvFound && s.nvTrae === 'no') || nvNew;
+    const docOk = /^\d{6,10}$/.test(s.nvDoc);
+    const pideCli = pideDoc && docOk;
+    const nvListo = (nvFound && s.nvTrae === 'si') || (pideCli && !!s.nvNombre.trim());
+    let paso = 1, tit = 'Placa del vehículo', ay = 'Escribe la placa completa (6 caracteres); la búsqueda se dispara sola.';
+    if (nvFound && !s.nvTrae) { paso = 2; tit = 'Confirmar quién trae el vehículo'; ay = 'El vehículo ya existe. Confirma si el propietario registrado es quien lo trae.'; }
+    else if (pideDoc && !docOk) { paso = 2; tit = 'Documento de quien trae el vehículo'; ay = 'Escribe la cédula (6 a 10 dígitos); al completarla se busca el cliente.'; }
+    else if (nvListo) { paso = 4; tit = 'Todo listo'; ay = 'Revisa los datos y crea la orden.'; }
+    else if (pideCli) { paso = 3; tit = 'Registrar cliente y vehículo'; ay = 'Solo se piden los campos que el sistema todavía no tiene.'; }
+    const yes = s.nvTrae === 'si', no = s.nvTrae === 'no';
+
+    // Sheet meta
+    const SHEETS = {
+      mas: ['Más opciones', 'Servimacromotor · GRC Colisión'],
+      mover: [`Mover ${ctx.placa}`, `Desde ${ctx.etapa || 'Asignado'} · elige la etapa destino`],
+      etapa: [s.destino === 'Entregado' ? `Registrar entrega · ${ctx.placa}` : `${ctx.placa} → ${s.destino || ''}`, `Desde ${ctx.etapa || 'Asignado'} · queda en el historial de la orden`],
+      obs: ['Nueva observación', `${fo.placa} · ${fo.veh}`],
+      pieza: ['Agregar pieza', `Hoja de valoración · ${ctx.placa}`],
+    };
+    const sh = SHEETS[s.sheet] || ['', ''];
+    const footer = s.sheet === 'etapa' || s.sheet === 'obs' || s.sheet === 'pieza';
+    const saveOk = s.sheet === 'etapa' ? etapaOk : s.sheet === 'obs' ? obsOk : s.sheet === 'pieza' ? piezaOk : false;
+    const saveLabel = s.sheet === 'etapa' ? (s.destino === 'Entregado' ? 'Registrar entrega' : 'Guardar cambio') : s.sheet === 'obs' ? 'Guardar' : 'Agregar a la hoja';
+    const sheetSave = () => {
+      if (!saveOk) return;
+      if (s.sheet === 'etapa') {
+        const d = s.destino;
+        this.setState((st) => ({ sheet: null, pending: null, orders: st.orders.map((o) => (o.id === ctx.id ? { ...o, etapa: d, dias: 0, tec: reqTec ? st.tecnico : null, alerta: d === 'Entregado' ? 'completado' : 'normal' } : o)) }), () => { if (s.screen === 'tablero') this.scrollToCol(COLS.indexOf(d)); });
+        this.showToast(d === 'Entregado' ? `${ctx.placa} entregado` : `${ctx.placa} pasó a ${d}`);
+      } else if (s.sheet === 'obs') {
+        this.setState((st) => ({ sheet: null, tab: 'obs', obs: [{ autor: 'Laura Beltrán Niño', fecha: '22/11 · 09:41', etapa: st.obsEtapa, cliente: st.obsNotif, texto: st.obsTexto.trim(), n: st.fotosN }, ...st.obs], obsTexto: '', fotosN: 0 }));
+        this.showToast('Observación guardada');
+      } else if (s.sheet === 'pieza') {
+        this.setState((st) => ({ sheet: null, pNombre: '', pCant: 1, piezas: [...st.piezas, { id: Date.now(), pieza: st.pNombre.trim(), accion: st.pAccion, grav: st.pAccion === 'SUSTITUIR' ? null : st.pGrav, cant: st.pCant }] }));
+      }
+    };
+
+    const showNav = !task;
+    const barFicha = sc === 'ficha';
+    const toastBottom = showNav ? (barFicha ? '160px' : '92px') : '100px';
+
+    return {
+      mainRef: this.mainRef,
+      isRootTop: root, isSubTop: !root, isTask: task, notTask: !task, topSub: titles[sc][0], topTitle: titles[sc][1],
+      backLabel: task ? 'Cerrar' : 'Volver', onBack: () => this.go(task && s.prev === sc ? 'inicio' : s.prev || 'inicio'),
+      isInicio: sc === 'inicio', isAvisos: sc === 'avisos', isTablero: sc === 'tablero', isBuscar: sc === 'buscar', isValoracion: sc === 'valoracion', isFicha: sc === 'ficha', isNueva: sc === 'nueva', isHoja: sc === 'hoja',
+      kTaller: count('taller'), kFuera: count('fuera'), kCrit: count('critico'),
+      goTaller: () => this.go('avisos', { aviso: 'taller' }), goFuera: () => this.go('avisos', { aviso: 'fuera' }),
+      alertCards, movs, movsBtn: s.movsAll ? 'Ver menos' : `Ver los ${MOVS.length} movimientos`, toggleMovs: () => this.setState({ movsAll: !s.movsAll }),
+      cargaOpen: s.cargaOpen, toggleCarga: () => this.setState({ cargaOpen: !s.cargaOpen }), carga, cargaTop: s.cargaOpen ? '' : `${top.etapa.toUpperCase()} · ${top.n}`, cargaRot: s.cargaOpen ? 'rotate(180deg)' : 'none',
+      avisoTabs, avisosList, avisosCount: `${avisosList.length} ${avisosList.length === 1 ? 'AVISO' : 'AVISOS'}`,
+      rootRef: this.rootRef, boardRef: this.boardRef, board, snapType: s.drag ? 'none' : 'x mandatory',
+      onBoardScroll: (e) => { if (this.drag) return; const i = Math.round(e.currentTarget.scrollLeft / 310); if (i !== s.boardIdx) this.setState({ boardIdx: i }); },
+      dragHint: dragO ? `ARRASTRANDO ${dragO.placa} · SUELTA EN UNA ETAPA` : 'MANTÉN PRESIONADA UNA TARJETA PARA MOVERLA', dragHintColor: dragO ? '#FF6B1A' : '#8F8F8F',
+      preventMenu: (e) => e.preventDefault(),
+      hasGhost: !!dragO, ghost, ghostX: dragO ? `${s.drag.x}px` : '0px', ghostY: dragO ? `${s.drag.y}px` : '0px',
+      q: s.q, onQ: (e) => this.setState({ q: e.target.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 6), buscado: false }),
+      onBuscar: (e) => { e.preventDefault(); if (s.q.length) this.setState({ buscado: true }); },
+      qDisabled: !s.q.length, qOpacity: s.q.length ? 1 : 0.42, qHint: !s.buscado, qFound: s.buscado && !!qo, qNotFound: s.buscado && !qo, qo: qoV,
+      demoPlaca: () => this.setState({ q: 'ABC123', buscado: true }),
+      qOpen: () => qo && this.openFicha(qo.id), qVal: () => qo && this.openFicha(qo.id, 'val'), qCrear: () => this.go('nueva', { nvPlaca: s.q, nvTrae: null, nvCreada: false }),
+      valTabs, valList,
+      fo: { veh: fo.veh, cli: fo.cli, color: alertaText(fo.alerta), etapaTxt: etapaTxt(fo), entrega: fo.entrega || '—' },
+      fichaTabs, tabRep: s.tab === 'rep', tabInfo: s.tab === 'info', tabVal: s.tab === 'val', tabObs: s.tab === 'obs', tabFotos: s.tab === 'fotos',
+      fechas, timeline, infoBlocks,
+      valEmpty: fv === 'sin', valHas: fv !== 'sin', cesviPend: fv === 'pend',
+      cesviLabel: fv === 'cesvi' ? 'CARGADA A CESVI · 22 NOV' : 'PENDIENTE DE CARGA A CESVI', cesviColor: fv === 'cesvi' ? '#3FB950' : '#FF6B1A', cesviBorder: fv === 'cesvi' ? '#3FB950' : '#FF6B1A',
+      cesviHelp: fv === 'cesvi' ? 'Ya fue cargada a la plataforma. Si cambia el alcance, actualiza la hoja y vuelve a subirla.' : 'Descarga la hoja y el ZIP de fotos, súbelos a CESVI Colombia y luego márcala como cargada.',
+      marcarCesvi: () => { this.setState({ cesvi: true }); this.showToast('Valoración marcada como cargada a CESVI'); },
+      valFotos: meta[1], valPiezasTxt: `${meta[0]} PIEZAS`, valBloques,
+      obsList, obsEmpty: obsList.length === 0, galeria, fotosEmpty: galeria.length === 0,
+      goHoja: () => this.go('hoja', { ctxId: fo.id }),
+      barFicha, openObs: () => this.setState({ sheet: 'obs', obsEtapa: fo.etapa && fo.etapa !== 'Asignado' ? fo.etapa : 'Ingreso al taller', obsTexto: '', fotosN: 0, obsNotif: false }),
+      openMoverFicha: () => this.openMover(fo.id), fichaNoMove: !enTaller || entregada, fichaMoveOpacity: !enTaller || entregada ? 0.42 : 1,
+      // nueva
+      nvCreada: s.nvCreada, nvForm: !s.nvCreada, nvPlaca: nvP, onNvPlaca: (e) => this.setState({ nvPlaca: e.target.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 6), nvTrae: null, nvDoc: '', nvNombre: '' }),
+      nvSteps: [1, 2, 3, 4].map((i) => ({ bg: i <= paso ? '#FF6B1A' : '#333333' })), nvPaso: paso, nvTitulo: tit, nvAyuda: ay,
+      nvFound, nvNew, nvVeh: nvO ? nvO.veh : '', nvProp: nvO ? nvO.cli : '',
+      nvSi: () => this.setState({ nvTrae: 'si' }), nvNo: () => this.setState({ nvTrae: 'no' }), nvSiOn: yes, nvNoOn: no,
+      nvSiB: yes ? '#FF6B1A' : '#595959', nvSiBg: yes ? '#FF6B1A' : 'transparent', nvSiFg: yes ? '#0D0D0D' : '#F2F2F2',
+      nvNoB: no ? '#FF6B1A' : '#595959', nvNoBg: no ? '#FF6B1A' : 'transparent', nvNoFg: no ? '#0D0D0D' : '#F2F2F2',
+      nvPideDoc: pideDoc, nvDoc: s.nvDoc, onNvDoc: (e) => this.setState({ nvDoc: e.target.value.replace(/\D/g, '').slice(0, 10) }),
+      nvDocEstado: docOk ? 'Documento no registrado · se creará el cliente.' : 'Escribe el documento completo para buscar.',
+      nvPideCliente: pideCli, nvNombre: s.nvNombre, onNvNombre: (e) => this.setState({ nvNombre: e.target.value }),
+      barNueva: sc === 'nueva' && !s.nvCreada, nvFooter: nvListo ? 'Se generará el número de orden y quedará en estado ACTIVA.' : 'Completa los pasos para habilitar la creación.',
+      nvNoListo: !nvListo, nvOpacity: nvListo ? 1 : 0.42, nvCrear: () => nvListo && this.setState({ nvCreada: true }),
+      nvVerFicha: () => this.openFicha(nvO ? nvO.id : 2491), nvReset: () => this.setState({ nvPlaca: '', nvTrae: null, nvDoc: '', nvNombre: '', nvCreada: false }),
+      // hoja
+      ho: { veh: ctx.veh, num: `N.º ${ctx.id}` }, hojaTag: ctx.val === 'sin' ? 'SIN VALORAR' : 'EDITANDO', piezasN: s.piezas.length, hojaBloques,
+      openPieza: () => this.setState({ sheet: 'pieza', pNombre: '', pCant: 1 }),
+      hojaFotosTxt: `${s.hojaFotos} ${s.hojaFotos === 1 ? 'FOTO' : 'FOTOS'}`,
+      hojaFotos: Array.from({ length: s.hojaFotos }, (_, i) => ({ label: `FOTO ${String(i + 1).padStart(2, '0')}`, onDel: () => this.setState((st) => ({ hojaFotos: Math.max(0, st.hojaFotos - 1) })) })),
+      addHojaFoto: () => this.setState((st) => ({ hojaFotos: st.hojaFotos + 1 })),
+      barHoja: sc === 'hoja', hojaNoSave: !s.piezas.length, hojaOpacity: s.piezas.length ? 1 : 0.42,
+      hojaNota: s.piezas.length ? 'Al guardar se genera el PDF de la hoja y el ZIP de fotografías.' : 'Agrega al menos una pieza para poder guardar la hoja.',
+      guardarHoja: () => { if (!s.piezas.length) return; this.setState((st) => ({ orders: st.orders.map((o) => (o.id === ctx.id && o.val === 'sin' ? { ...o, val: 'pend' } : o)) })); this.openFicha(ctx.id, 'val'); this.showToast('Hoja de valoración guardada'); },
+      // nav
+      showNav, navInicio: () => this.go('inicio'), navTablero: () => this.go('tablero'), navBuscar: () => this.go('buscar'), navVal: () => this.go('valoracion'), navMas: () => this.setState({ sheet: 'mas' }),
+      cInicio: navC(sc === 'inicio' || sc === 'avisos'), cTablero: navC(sc === 'tablero'), cBuscar: navC(sc === 'buscar' || sc === 'ficha'), cVal: navC(sc === 'valoracion'), cMas: navC(s.sheet === 'mas'),
+      curInicio: sc === 'inicio' ? 'page' : undefined, curTablero: sc === 'tablero' ? 'page' : undefined, curBuscar: sc === 'buscar' ? 'page' : undefined, curVal: sc === 'valoracion' ? 'page' : undefined, masOpen: s.sheet === 'mas',
+      hasToast: !!s.toast, toast: s.toast, toastBottom,
+      // sheets
+      hasSheet: !!s.sheet, closeSheet: () => this.setState({ sheet: null, pending: null }), sheetTitle: sh[0], sheetSub: sh[1],
+      sMas: s.sheet === 'mas', sMover: s.sheet === 'mover', sEtapa: s.sheet === 'etapa', sObs: s.sheet === 'obs', sPieza: s.sheet === 'pieza',
+      goNueva: () => this.go('nueva', { nvPlaca: '', nvTrae: null, nvCreada: false }),
+      destinos, eReqTec: reqTec, tecs, eAviso: !reqTec, eAvisoTxt: s.destino === 'Entregado' ? 'La entrega se registra con la fecha de hoy y la orden sale del taller.' : `${s.destino || 'Esta etapa'} no requiere técnico.`,
+      nota: s.nota, onNota: (e) => this.setState({ nota: e.target.value }), addFoto: () => this.setState((st) => ({ fotosN: st.fotosN + 1 })),
+      hasFotos: s.fotosN > 0, fotosSel: Array.from({ length: s.fotosN }, (_, i) => i), fotosSinNota: s.sheet === 'etapa' && fotosSinNota,
+      notificar: s.notificar, toggleNotif: () => this.setState({ notificar: !s.notificar }), nfBorder: nf.border, nfBg: nf.bg, nfJustify: nf.just, nfDot: nf.dot,
+      obsOpts, obsTexto: s.obsTexto, onObsTexto: (e) => this.setState({ obsTexto: e.target.value }), obsCount: s.obsTexto.length,
+      obsNotif: s.obsNotif, toggleObsNotif: () => this.setState({ obsNotif: !s.obsNotif }), onBorder: onf.border, onBg: onf.bg, onJustify: onf.just, onDot: onf.dot,
+      pNombre: s.pNombre, onPNombre: (e) => this.setState({ pNombre: e.target.value }), acciones, gravs, pLlevaGrav: llevaGrav,
+      pCant: s.pCant, pMenos: () => this.setState({ pCant: Math.max(1, s.pCant - 1) }), pMas: () => this.setState({ pCant: Math.min(999, s.pCant + 1) }),
+      sheetHasFooter: footer, sheetSave, sheetNoSave: !saveOk, sheetSaveOpacity: saveOk ? 1 : 0.42, sheetSaveLabel: saveLabel,
+    };
+  }
+}
+</script>
+</body>
+</html>

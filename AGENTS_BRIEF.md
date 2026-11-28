@@ -44,3 +44,28 @@ Sistema GRC de un taller de colisión (Servimacromotor). Todo el texto de la int
   Para verificar tu código ejecuta: `npx eslint <tus archivos>` desde la raíz del proyecto y corrige todo error/warning.
 - Escribe SOLO los archivos que se te asignan. Al terminar, responde con la lista de archivos creados y cualquier
   decisión o limitación relevante (breve).
+
+## Móvil (≤900 px)
+- **Diseño de referencia**: `diseno-referencia/movil/rediseno.dc.html` (sección 04 "Mini design system móvil" e
+  "Implementación en React + CSS") y `diseno-referencia/movil/app.dc.html` (prototipo navegable de 390 px).
+- **Breakpoint único**: `max-width: 900px` (el de Layout.css). En JS: `useEsMovil()` / `useMediaQuery(query)` y la
+  constante `MQ_MOVIL` de `src/hooks/useMediaQuery.js` (false si no hay `matchMedia`). Prefiere CSS; usa el hook solo
+  cuando cambia el markup (p. ej. tabla → tarjetas).
+- **Tokens nuevos** (`global.css`): `--muted` (texto terciario; `--line` queda SOLO para bordes), `--red-text` (texto
+  crítico), `--tap` 44, `--tap-btn` 48, `--tap-primary` 52, `--radius-control` 8, `--radius-card` 10,
+  `--radius-sheet` 16, `--radius-chip` 20, `--safe-bottom`, `--bottom-nav-h` 64.
+- **Componentes** (`import { … } from '../components/mobile'`, estilos en `src/styles/mobile.css`):
+  - `BottomSheet({ open, onClose, title, subtitle, children, footer, labelledBy, width })`: hoja inferior en móvil, modal centrado en escritorio; `footer` fijo al pie, Escape, foco y bloqueo de scroll.
+  - `ActionBar({ children, sobreNav = true, className })`: fija sobre la bottom nav en móvil (`sobreNav={false}` → al borde); en línea en escritorio.
+  - `FilterChips({ opciones: [{ id, label, conteo }], valor, onChange, ariaLabel })`: chips con scroll horizontal y `aria-pressed`.
+  - `Switch({ checked, onChange, label, descripcion, id, disabled })`: `role="switch"`, fila de 48 px; `onChange(nuevoValor)`.
+  - `Segmented({ opciones: [{ id, label }], valor, onChange, ariaLabel })`: radiogroup de 48 px con flechas.
+  - `Stepper({ valor, onChange, min, max, label, id })`: − / valor / + de 44 px, respeta min/max.
+  - `ToastProvider` + `useToast()` → `{ mostrar(mensaje, { tipo: 'exito' | 'error' | 'info', duracion = 3000 }), ocultar() }`.
+  - `Skeleton({ lineas, alto, ancho })` y `SkeletonCard({ lineas, label })`: carga que mantiene el layout.
+  - `ProgressSteps({ pasoActual, total, etiquetas })`: `role="progressbar"` + "PASO n DE total".
+- **Reglas**: objetivos táctiles de 44 px mínimo, botones/inputs de 48, acción principal de 52; inputs a 16 px (sin
+  zoom en iOS) con etiqueta visible; etiquetas mono de 11 px mínimo; el color nunca va solo (siempre con texto y, en
+  listas, borde izquierdo de 4 px); en móvil, confirmaciones con toast en vez de `<Alert type="success">`; reutiliza
+  `Button`, `Card`, etc. de `ui.jsx` (no los dupliques); el escritorio (>900 px) no cambia; sin dependencias nuevas;
+  no toques `services/`.

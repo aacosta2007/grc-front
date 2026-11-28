@@ -29,8 +29,9 @@ export function CardHeader({ title, actions, children }) {
   );
 }
 
-// Texto monoespaciado en mayúsculas (etiquetas, metadatos)
-export function Mono({ color, size = 10, style, children, ...props }) {
+// Texto monoespaciado en mayúsculas (etiquetas, metadatos). Sin `size` usa los 10 px de .grc-mono
+// (11 px en móvil); con `size` fija el tamaño en línea.
+export function Mono({ color, size, style, children, ...props }) {
   return (
     <span className="grc-mono" style={{ color, fontSize: size, ...style }} {...props}>
       {children}
@@ -55,7 +56,7 @@ export function Field({ label, htmlFor, hint, children, style }) {
     <div style={style}>
       {label && <label htmlFor={htmlFor}>{label}</label>}
       {children}
-      {hint && <div style={{ fontSize: 12, color: 'var(--line)', marginTop: 5 }}>{hint}</div>}
+      {hint && <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 5 }}>{hint}</div>}
     </div>
   );
 }
@@ -73,7 +74,7 @@ export function Spinner({ label = 'CARGANDO' }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '18px 4px' }}>
       <div className="grc-spinner" aria-hidden="true" />
-      <Mono color="var(--line)">{label}</Mono>
+      <Mono color="var(--muted)">{label}</Mono>
     </div>
   );
 }

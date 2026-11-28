@@ -13,6 +13,19 @@
   --green: #3FB950;
   --accent-bg-soft: #2b2119;
   --locked-bg: #141414;
+  --muted: #8F8F8F;     /* texto terciario: etiquetas, fechas, ayudas (--line queda solo para bordes) */
+  --red-text: #F2777B;  /* texto crítico/vencido sobre card */
+
+  /* Móvil: tamaños táctiles, radios y zonas seguras */
+  --tap: 44px;          /* mínimo de cualquier objetivo táctil */
+  --tap-btn: 48px;      /* botón / input */
+  --tap-primary: 52px;  /* acción principal */
+  --radius-control: 8px;
+  --radius-card: 10px;
+  --radius-sheet: 16px;
+  --radius-chip: 20px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --bottom-nav-h: 64px; /* barra inferior del prototipo: 76 px = 64 + 12 de zona segura */
 
   --font-body: 'Barlow', system-ui, sans-serif;
   --font-condensed: 'Barlow Condensed', 'Barlow', sans-serif;
@@ -47,7 +60,7 @@ input, select, textarea {
   font-weight: 500;
 }
 input[type='checkbox'], input[type='radio'] { width: auto; accent-color: var(--accent); }
-input::placeholder, textarea::placeholder { color: var(--line); }
+input::placeholder, textarea::placeholder { color: var(--muted); }
 input:hover, select:hover, textarea:hover { border-color: var(--sub); }
 input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
   outline: 2px solid var(--accent);
@@ -141,7 +154,7 @@ tr:last-child td { border-bottom: none; }
   letter-spacing: 0.06em;
 }
 
-.grc-muted { color: var(--line); }
+.grc-muted { color: var(--muted); }
 .grc-sub { color: var(--sub); }
 
 /* Botones */
@@ -201,7 +214,7 @@ tr:last-child td { border-bottom: none; }
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.1em;
-  color: var(--line);
+  color: var(--muted);
   padding: 14px 4px;
   text-transform: uppercase;
 }
@@ -247,4 +260,33 @@ tr:last-child td { border-bottom: none; }
 
 @media (max-width: 720px) {
   .grc-hide-mobile { display: none !important; }
+}
+
+/* ───────── Móvil (≤900 px): tamaños táctiles y modal como hoja inferior ─────────
+   Mismo breakpoint que Layout.css. Por encima de 900 px nada cambia.
+   Los estilos de los componentes de components/mobile están en styles/mobile.css. */
+@media (max-width: 900px) {
+  /* 16 px evita el zoom automático de iOS al enfocar */
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']),
+  select,
+  textarea { font-size: 16px; }
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']),
+  select { min-height: var(--tap-btn); }
+
+  .grc-btn { min-height: var(--tap-btn); font-size: 15px; }
+  .grc-btn-sm { min-width: var(--tap); min-height: var(--tap); font-size: 13px; }
+
+  /* Etiquetas monoespaciadas: mínimo 11 px */
+  .grc-mono, label, th, .grc-tag, .grc-empty { font-size: 11px; }
+
+  .grc-modal-backdrop { align-items: flex-end; padding: 0; }
+  /* !important: Modal fija max-width en línea (prop width) */
+  .grc-modal {
+    width: 100%;
+    max-width: none !important;
+    max-height: 90dvh;
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+    border-bottom: none;
+    padding-bottom: calc(18px + var(--safe-bottom));
+  }
 }
