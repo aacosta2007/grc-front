@@ -57,21 +57,130 @@
 
 .grc-content { padding: 22px 26px 52px; flex: 1; min-width: 0; }
 
-.grc-menu-btn {
-  display: none; background: transparent; border: 1px solid var(--line); color: var(--sub);
-  padding: 7px; align-items: center; justify-content: center;
-}
-.grc-sidebar-scrim { display: none; }
-
+/* ───────── Móvil (≤900 px): AppBar de 60 px + barra inferior + hoja "Más" ─────────
+   Referencia: diseno-referencia/movil/app.dc.html. Sin barra lateral ni cajón.
+   El botón ←/✕, el indicador SINC. y la barra inferior solo los pinta Layout.jsx con useEsMovil(). */
 @media (max-width: 900px) {
-  .grc-sidebar {
-    position: fixed; left: 0; top: 0; bottom: 0;
-    transform: translateX(-100%); transition: transform 0.2s ease;
+  .grc-sidebar,
+  .grc-header-actions { display: none; }
+
+  /* AppBar */
+  .grc-header {
+    height: 60px; flex: none; flex-wrap: nowrap;
+    padding: 0 16px; gap: 12px;
+    align-items: center;
   }
-  .grc-sidebar.is-open { transform: translateX(0); }
-  .grc-sidebar-scrim { display: block; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); z-index: 40; }
-  .grc-menu-btn { display: inline-flex; }
-  .grc-header { padding: 14px 16px; }
-  .grc-header-title { font-size: 26px; }
-  .grc-content { padding: 16px 16px 40px; }
+  .grc-shell-detalle .grc-header,
+  .grc-shell-tarea .grc-header { padding: 0 8px; }
+  .grc-header-left { flex: 1; min-width: 0; align-items: center; gap: 4px; }
+  .grc-header-titulos { min-width: 0; flex: 1; }
+  .grc-header-sub {
+    font-size: 11px; letter-spacing: 0.12em; color: var(--muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .grc-header-title { font-size: 26px; line-height: 1; margin-top: 3px; }
+  .grc-shell-detalle .grc-header-title,
+  .grc-shell-tarea .grc-header-title { font-size: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .grc-back-btn {
+    width: var(--tap); height: var(--tap); flex: none;
+    display: flex; align-items: center; justify-content: center;
+    background: transparent; border: none; border-radius: var(--radius-control);
+    color: var(--text); padding: 0;
+  }
+  .grc-back-btn:hover { background: var(--card); }
+
+  .grc-sync-movil {
+    flex: none; display: flex; align-items: center; gap: 7px;
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; color: var(--sub);
+  }
+  .grc-sync-movil .grc-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: block; }
+
+  /* Contenido: deja sitio a la barra inferior (o solo a la zona segura en tareas) */
+  .grc-content { padding: 16px 16px calc(var(--bottom-nav-h) + 24px + var(--safe-bottom)); }
+  .grc-shell-tarea .grc-content { padding-bottom: calc(24px + var(--safe-bottom)); }
+
+  /* En tareas no hay barra inferior: barra de acciones y toast bajan al borde */
+  .grc-shell-tarea .grc-action-bar { bottom: 0; padding-bottom: calc(8px + var(--safe-bottom)); }
+  body:has(.grc-shell-tarea) .grc-toast-zona { bottom: calc(var(--safe-bottom) + 24px); }
+  body:has(.grc-shell-tarea .grc-action-bar) .grc-toast-zona { bottom: calc(var(--safe-bottom) + var(--tap-primary) + 32px); }
+
+  /* Barra inferior */
+  .grc-bnav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+    display: flex;
+    height: calc(var(--bottom-nav-h) + var(--safe-bottom));
+    padding: 0 4px var(--safe-bottom);
+    border-top: 1px solid var(--card);
+    background: var(--bg);
+  }
+  .grc-bnav-item {
+    flex: 1 1 0; min-width: 0; min-height: 48px;
+    position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    background: none; border: none; border-radius: var(--radius-control);
+    padding: 0;
+    color: var(--sub); text-decoration: none;
+    font-family: var(--font-condensed); font-weight: 600; font-size: 12px;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .grc-bnav-item:hover,
+  .grc-bnav-item.is-active { color: var(--accent); }
+  .grc-bnav-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+  .grc-bnav-icono { position: relative; display: flex; }
+  .grc-bnav-insignia {
+    position: absolute; top: -5px; right: -9px;
+    min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box;
+    border-radius: 9px; background: var(--red); color: var(--text);
+    font: 600 11px/18px var(--font-mono); letter-spacing: 0; text-align: center;
+  }
+  .grc-bnav-pill {
+    width: 56px; height: 32px; border-radius: 16px;
+    background: var(--accent); color: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .grc-bnav-destacado.is-active .grc-bnav-pill { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
+
+  /* Hoja "Más" */
+  .grc-mas-nueva {
+    width: 100%; height: var(--tap-primary);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    border: none; border-radius: var(--radius-control);
+    background: var(--accent); color: var(--bg);
+    font-family: var(--font-condensed); font-weight: 700; font-size: 16px;
+    letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .grc-mas-lista { margin-top: 12px; display: flex; flex-direction: column; }
+  .grc-mas-fila {
+    min-height: 56px; padding: 0 4px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    border-bottom: 1px solid var(--line-soft);
+    color: var(--text); text-decoration: none;
+    font-family: var(--font-condensed); font-weight: 600; font-size: 16px;
+    letter-spacing: 0.07em; text-transform: uppercase;
+  }
+  .grc-mas-fila:hover { color: var(--accent); }
+  .grc-mas-fila:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 4px; }
+  .grc-mas-fila.is-disabled { color: var(--muted); cursor: default; }
+  .grc-mas-fila.is-disabled:hover { color: var(--muted); }
+  .grc-mas-nota { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; color: var(--muted); }
+  .grc-mas-sesion { background: var(--bg); border-radius: var(--radius-card); padding: 14px; margin-top: 14px; }
+  .grc-mas-sesion-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; color: var(--muted); }
+  .grc-mas-sesion-nombre { font-size: 16px; font-weight: 600; margin-top: 6px; }
+  .grc-mas-sesion-correo { font-size: 14px; color: var(--sub); margin-top: 2px; word-break: break-all; }
+  .grc-mas-sesion-rol {
+    display: inline-block; margin-top: 10px;
+    background: var(--accent); color: var(--bg);
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em;
+    padding: 4px 8px; border-radius: 6px;
+  }
+  .grc-mas-salir {
+    width: 100%; height: var(--tap-btn); margin-top: 12px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    border: 1px solid var(--red); border-radius: var(--radius-control);
+    background: transparent; color: var(--red-text);
+    font-family: var(--font-condensed); font-weight: 600; font-size: 15px;
+    letter-spacing: 0.08em; text-transform: uppercase;
+  }
 }
