@@ -59,3 +59,92 @@
     width: 100%;
   }
 }
+
+/* Error al cargar técnicos (con reintento) */
+.stagechange-error-tecnicos {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--red);
+  line-height: 1.4;
+}
+
+/* ───────── Móvil (≤900 px): técnicos como radios de 56 px y switch de WhatsApp ───────── */
+.stagechange-tecnicos { border: none; margin: 0; padding: 0; min-width: 0; }
+.stagechange-legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--sub);
+  text-transform: uppercase;
+}
+.stagechange-radios { display: flex; flex-direction: column; gap: 8px; }
+.stagechange-radio {
+  position: relative;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 14px;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+}
+.stagechange-radio.is-sel { border-color: var(--accent); background: var(--accent-bg-soft); }
+.stagechange-radio input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+.stagechange-radio:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.stagechange-radio-marca {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+.stagechange-radio.is-sel .stagechange-radio-marca { border-color: var(--accent); }
+.stagechange-radio.is-sel .stagechange-radio-marca::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.stagechange-radio-textos { display: flex; flex-direction: column; min-width: 0; }
+.stagechange-radio-nombre { font-size: 15px; font-weight: 600; }
+.stagechange-radio-sub {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--sub);
+  margin-top: 2px;
+}
+.stagechange-switch { margin-top: 10px; border-top: 1px solid var(--line-soft); }
+.stagechange-switch .grc-switch { min-height: 56px; }
+
+@media (max-width: 900px) {
+  .stagechange-hint { font-size: 13px; color: var(--muted); }
+  .stagechange-aviso { font-size: 14px; }
+  .stagechange-error-tecnicos { font-size: 14px; color: var(--red-text); }
+}
