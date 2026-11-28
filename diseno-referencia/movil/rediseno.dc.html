@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Barlow+Condensed:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#E9E7E2;color:#161616;font-family:'Barlow',system-ui,sans-serif;-webkit-font-smoothing:antialiased}a{color:#C2410C}a:hover{color:#161616}</style>
+</helmet>
+<div style="width:1800px;padding:64px 72px 96px;box-sizing:border-box">
+
+<header style="display:grid;grid-template-columns:1fr 520px;gap:64px;align-items:end;border-bottom:2px solid #161616;padding-bottom:32px">
+<div>
+<div style="display:flex;align-items:center;gap:10px"><span style="width:16px;height:16px;background:#FF6B1A;border-radius:3px;display:block"></span><span style="font:700 18px 'Barlow Condensed',sans-serif;letter-spacing:.04em">SERVIMACROMOTOR · GRC</span></div>
+<h1 style="font:700 72px/0.95 'Barlow Condensed',sans-serif;margin:20px 0 0;letter-spacing:-.005em">Rediseño móvil<br>360–430 px</h1>
+<p style="font-size:19px;line-height:1.5;max-width:760px;margin:18px 0 0;color:#3a3a3a;text-wrap:pretty">Diagnóstico, arquitectura de navegación, cinco pantallas clave y mini design system. Todo parte del código de <span style="font-family:'IBM Plex Mono',monospace;font-size:16px">aacosta2007/grc-front@develop</span>: mismos tokens, mismas funciones, misma API. Los teléfonos son prototipos navegables: toca, filtra, mueve órdenes.</p>
+</div>
+<div style="background:#161616;color:#F2F2F2;border-radius:12px;padding:20px 22px;font-size:15px;line-height:1.5">
+<div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em;color:#FF6B1A">SUPUESTOS</div>
+<ul style="margin:10px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px">
+<li>El repo no integra SIPO, Orbika ni portales de aseguradoras, ni tiene un módulo de repuestos. Aparecen solo como texto en observaciones. No los invento: el seguimiento se apoya en etapas, estado CESVI y observaciones.</li>
+<li>Usuario tipo: ASESOR (sin módulo Usuarios). ADMIN/GERENTE ven además "Usuarios" en Más.</li>
+<li>Datos tomados del mock (<span style="font-family:'IBM Plex Mono',monospace;font-size:13px">services/mock/db.js</span>).</li>
+</ul>
+</div>
+</header>
+
+<!-- 1 DIAGNÓSTICO -->
+<section id="diagnostico" style="padding-top:72px">
+<div style="display:flex;align-items:baseline;gap:16px"><span style="font:600 14px 'IBM Plex Mono',monospace;color:#C2410C">01</span><h2 style="font:700 48px/1 'Barlow Condensed',sans-serif;margin:0">Diagnóstico</h2></div>
+<p style="font-size:18px;color:#3a3a3a;max-width:900px;line-height:1.5;margin:12px 0 0">Así se ve hoy a 390 px (reconstruido desde <span style="font-family:'IBM Plex Mono',monospace;font-size:15px">Layout.css</span>, <span style="font-family:'IBM Plex Mono',monospace;font-size:15px">Alertas.css</span>, <span style="font-family:'IBM Plex Mono',monospace;font-size:15px">Backlog.css</span> y <span style="font-family:'IBM Plex Mono',monospace;font-size:15px">Ficha.css</span>). Problemas ordenados por gravedad.</p>
+
+<div style="display:grid;grid-template-columns:auto 1fr;gap:56px;margin-top:36px;align-items:start">
+<div style="display:flex;gap:28px">
+
+<figure style="margin:0">
+<div style="width:410px;height:864px;padding:10px;box-sizing:border-box;background:#111;border-radius:52px;box-shadow:0 30px 60px rgba(0,0,0,.22)"><div style="width:390px;height:844px;border-radius:42px;overflow:hidden;background:#0D0D0D;color:#F2F2F2;font-family:'Barlow',sans-serif;font-size:14px;position:relative">
+<div style="height:36px;display:flex;align-items:center;padding:0 24px;font-weight:600;font-size:14px">9:41</div>
+<div style="border-bottom:1px solid #262626;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:22px">
+<div style="display:flex;align-items:flex-end;gap:12px"><span style="border:1px solid #595959;color:#BFBFBF;padding:7px;border-radius:6px;display:inline-flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></span><div><div style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.14em;color:#595959">PANEL OPERATIVO · 22 DE NOVIEMBRE DE 2026</div><div style="font:700 26px/1.05 'Barlow Condensed',sans-serif;margin-top:5px">Alertas</div></div></div>
+<div style="display:flex;align-items:center;gap:14px"><span style="background:#FF6B1A;color:#0D0D0D;padding:9px 16px;border-radius:6px;font:700 13.5px 'Barlow Condensed',sans-serif;letter-spacing:.08em">NUEVA ORDEN</span><span style="border:1px solid #595959;color:#BFBFBF;padding:9px 16px;border-radius:6px;display:inline-flex"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path></svg></span></div>
+</div>
+<div style="padding:16px;display:flex;flex-direction:column;gap:14px">
+<div style="background:#262626;border:1px solid #595959;border-radius:10px;padding:20px 22px;display:flex;align-items:flex-end;justify-content:space-between"><div><div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;color:#BFBFBF">VEHÍCULOS EN TALLER</div><div style="font:700 70px/.95 'Barlow Condensed',sans-serif;margin-top:4px">12</div><div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.12em;color:#595959;margin-top:4px">VER LISTA →</div></div><div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#FF6B1A;text-align:right;line-height:1.6">+1 INGRESOS<br>HOY</div></div>
+<div style="background:#262626;border:1px solid #595959;border-radius:10px;padding:20px 22px;display:flex;align-items:flex-end;justify-content:space-between"><div><div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;color:#BFBFBF">FUERA DEL TALLER</div><div style="font:700 70px/.95 'Barlow Condensed',sans-serif;margin-top:4px;color:#BFBFBF">3</div><div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.12em;color:#595959;margin-top:4px">VER LISTA →</div></div><div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#595959;text-align:right;line-height:1.6">ENTREGADOS<br>O EN ESPERA</div></div>
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:12px;margin-top:14px"><span style="font:700 19px 'Barlow Condensed',sans-serif;letter-spacing:.06em">ALERTAS DE ENTREGA</span><span style="font-size:13px;color:#595959">Clic en una tarjeta para abrir la lista de avisos</span></div>
+<div style="background:#262626;border:1px solid #E5484D;box-shadow:0 0 0 1px rgba(229,72,77,.25);border-radius:10px;padding:17px 18px 13px"><div style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:50%;background:#E5484D"></span><span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.12em;color:#BFBFBF">CRÍTICOS</span></div><div style="font:700 50px/1 'Barlow Condensed',sans-serif;color:#E5484D;margin:9px 0 3px">3</div><div style="font-size:12.5px;color:#BFBFBF">Exceden el límite de días de su etapa</div><div style="margin-top:13px;padding-top:11px;border-top:1px solid #595959;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.12em;color:#595959">VER LISTA →</div></div>
+<div style="background:#262626;border:1px solid #595959;border-radius:10px;padding:17px 18px 13px;height:120px"></div>
+</div>
+</div></div>
+<figcaption style="font:600 13px 'IBM Plex Mono',monospace;margin-top:14px;color:#3a3a3a">HOY · ALERTAS — sin navegación visible; 1 alerta en el primer pantallazo</figcaption>
+</figure>
+
+<figure style="margin:0">
+<div style="width:410px;height:864px;padding:10px;box-sizing:border-box;background:#111;border-radius:52px;box-shadow:0 30px 60px rgba(0,0,0,.22)"><div style="width:390px;height:844px;border-radius:42px;overflow:hidden;background:#0D0D0D;color:#F2F2F2;font-family:'Barlow',sans-serif;font-size:14px">
+<div style="height:36px;display:flex;align-items:center;padding:0 24px;font-weight:600;font-size:14px">9:41</div>
+<div style="border-bottom:1px solid #262626;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:22px">
+<div style="display:flex;align-items:flex-end;gap:12px"><span style="border:1px solid #595959;color:#BFBFBF;padding:7px;border-radius:6px;display:inline-flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"></path></svg></span><div><div style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.14em;color:#595959">TABLERO DE ETAPAS</div><div style="font:700 26px/1.05 'Barlow Condensed',sans-serif;margin-top:5px">Backlog</div></div></div>
+<div style="display:flex;align-items:center;gap:14px"><span style="background:#FF6B1A;color:#0D0D0D;padding:9px 16px;border-radius:6px;font:700 13.5px 'Barlow Condensed',sans-serif;letter-spacing:.08em">NUEVA ORDEN</span><span style="border:1px solid #595959;color:#BFBFBF;padding:9px 16px;border-radius:6px;display:inline-flex"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path></svg></span></div>
+</div>
+<div style="padding:16px">
+<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:14px"><span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;color:#FF6B1A">TABLERO DE ETAPAS</span><span style="font-size:13px;color:#595959">Arrastra una tarjeta a otra etapa. Las etapas ya visitadas quedan bloqueadas.</span></div>
+<div style="display:flex;gap:12px;width:600px">
+<div style="width:220px;flex:none;background:#262626;border:1px solid #595959;border-radius:10px">
+<div style="padding:11px 13px;border-bottom:1px solid #595959;display:flex;justify-content:space-between"><div><div style="font:700 13.5px 'Barlow Condensed',sans-serif;letter-spacing:.06em">ASIGNADO</div><div style="font-family:'IBM Plex Mono',monospace;font-size:8.5px;letter-spacing:.1em;color:#595959;margin-top:4px">SIN TÉCNICO</div></div><div style="font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;color:#BFBFBF">2</div></div>
+<div style="padding:10px;display:flex;flex-direction:column;gap:9px">
+<div style="background:#0D0D0D;border:1px solid #595959;border-left:3px solid #595959;border-radius:7px;padding:10px 11px"><div style="display:flex;justify-content:space-between"><span style="font:600 14px 'IBM Plex Mono',monospace">KLP902</span><span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:#595959">N.º 2489</span></div><div style="font-size:12px;color:#BFBFBF;margin-top:5px">Kia Picanto 2023</div><div style="font-size:12px;color:#595959">Andrés Felipe Suárez</div><div style="display:flex;justify-content:space-between;margin-top:9px;padding-top:8px;border-top:1px solid #262626"><span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:#595959">1 DÍA</span><span style="font-size:11px;color:#595959">Sin técnico</span></div><span style="display:inline-block;margin-top:8px;border:1px solid #595959;color:#BFBFBF;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.1em;padding:4px 9px;border-radius:5px">MOVER</span></div>
+<div style="background:#0D0D0D;border:1px solid #595959;border-left:3px solid #595959;border-radius:7px;padding:10px 11px"><div style="display:flex;justify-content:space-between"><span style="font:600 14px 'IBM Plex Mono',monospace">BQW118</span><span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:#595959">N.º 2491</span></div><div style="font-size:12px;color:#BFBFBF;margin-top:5px">Ford Escape 2022</div><div style="font-size:12px;color:#595959">Claudia Patricia León</div><div style="display:flex;justify-content:space-between;margin-top:9px;padding-top:8px;border-top:1px solid #262626"><span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:#595959">0 DÍAS</span><span style="font-size:11px;color:#595959">Sin técnico</span></div><span style="display:inline-block;margin-top:8px;border:1px solid #595959;color:#BFBFBF;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.1em;padding:4px 9px;border-radius:5px">MOVER</span></div>
+</div></div>
+<div style="width:220px;flex:none;background:#262626;border:1px solid #595959;border-radius:10px;height:240px"><div style="padding:11px 13px;border-bottom:1px solid #595959;display:flex;justify-content:space-between"><div style="font:700 13.5px 'Barlow Condensed',sans-serif;letter-spacing:.06em">DESARME</div><div style="font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;color:#BFBFBF">1</div></div></div>
+</div>
+<div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#8F8F8F;margin-top:18px">← 11 COLUMNAS × 232 PX = 2.550 PX DE SCROLL HORIZONTAL →</div>
+</div>
+</div></div>
+<figcaption style="font:600 13px 'IBM Plex Mono',monospace;margin-top:14px;color:#3a3a3a">HOY · BACKLOG — drag &amp; drop sin soporte táctil</figcaption>
+</figure>
+</div>
+
+<ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;counter-reset:d">
+<li style="display:grid;grid-template-columns:92px 1fr;gap:18px;padding:16px 0;border-bottom:1px solid #cfccc5"><span style="align-self:start;background:#B42318;color:#fff;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;padding:5px 8px;border-radius:4px;text-align:center">CRÍTICA</span><div><div style="font:700 21px 'Barlow Condensed',sans-serif">1 · Sin navegación persistente</div><div style="font-size:15px;line-height:1.5;color:#3a3a3a;margin-top:4px">En ≤900 px la barra lateral pasa a un cajón (<span style="font-family:'IBM Plex Mono',monospace;font-size:13px">.grc-sidebar translateX(-100%)</span>) y se abre con un botón arriba a la izquierda, la zona más lejana del pulgar derecho. Cambiar de módulo cuesta 2 toques y no se ve dónde estás. <b>Solución:</b> barra inferior de 5 destinos.</div></div></li>
+<li style="display:grid;grid-template-columns:92px 1fr;gap:18px;padding:16px 0;border-bottom:1px solid #cfccc5"><span style="align-self:start;background:#B42318;color:#fff;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;padding:5px 8px;border-radius:4px;text-align:center">CRÍTICA</span><div><div style="font:700 21px 'Barlow Condensed',sans-serif">2 · Mover una orden de etapa no funciona bien con el dedo</div><div style="font-size:15px;line-height:1.5;color:#3a3a3a;margin-top:4px">El Backlog usa drag &amp; drop HTML5 (<span style="font-family:'IBM Plex Mono',monospace;font-size:13px">draggable / onDrop</span>), que no se dispara con gestos táctiles. Queda la alternativa "MOVER" (unos 20 px de alto) con un <span style="font-family:'IBM Plex Mono',monospace;font-size:13px">&lt;select&gt;</span> nativo dentro de una columna de 220 px. Son 11 columnas en horizontal. <b>Solución:</b> arrastre táctil propio con pulsación larga (Pointer Events), estilo Trello, más un menú ⋯ accesible.</div></div></li>
+<li style="display:grid;grid-template-columns:92px 1fr;gap:18px;padding:16px 0;border-bottom:1px solid #cfccc5"><span style="align-self:start;background:#C2410C;color:#fff;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;padding:5px 8px;border-radius:4px;text-align:center">ALTA</span><div><div style="font:700 21px 'Barlow Condensed',sans-serif">3 · Contraste insuficiente (WCAG AA)</div><div style="font-size:15px;line-height:1.5;color:#3a3a3a;margin-top:4px"><span style="font-family:'IBM Plex Mono',monospace;font-size:13px">--line #595959</span> se usa como color de texto en ayudas, fechas, "VER LISTA", estados vacíos y placeholders. Da 2,8:1 sobre el fondo y 2,2:1 sobre las tarjetas. El rojo <span style="font-family:'IBM Plex Mono',monospace;font-size:13px">#E5484D</span> en texto pequeño sobre una tarjeta da 3,9:1. <b>Solución:</b> nuevo token de texto <span style="font-family:'IBM Plex Mono',monospace;font-size:13px">--muted #8F8F8F</span> y <span style="font-family:'IBM Plex Mono',monospace;font-size:13px">--red-text #F2777B</span>. #595959 queda solo para bordes.</div></div></li>
+<li style="display:grid;grid-template-columns:92px 1fr;gap:18px;padding:16px 0;border-bottom:1px solid #cfccc5"><span style="align-self:start;background:#C2410C;color:#fff;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;padding:5px 8px;border-radius:4px;text-align:center">ALTA</span><div><div style="font:700 21px 'Barlow Condensed',sans-serif">4 · Áreas táctiles por debajo de 44 px</div><div style="font-size:15px;line-height:1.5;color:#3a3a3a;margin-top:4px"><span style="font-family:'IBM Plex Mono',monospace;font-size:13px">.grc-btn</span> ≈ 34 px · <span style="font-family:'IBM Plex Mono',monospace;font-size:13px">.grc-btn-sm</span> ≈ 25 px · <span style="font-family:'IBM Plex Mono',monospace;font-size:13px">.ficha-icon-btn</span> ≈ 31 px · interruptor "visto" de 38×20 · borrar pieza ≈ 25 px · quitar foto 18 px. <b>Solución:</b> 44 px como mínimo, 48 en el contenido y 52 en la acción principal.</div></div></li>
+<li style="display:grid;grid-template-columns:92px 1fr;gap:18px;padding:16px 0;border-bottom:1px solid #cfccc5"><span style="align-self:start;background:#C2410C;color:#fff;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;padding:5px 8px;border-radius:4px;text-align:center">ALTA</span><div><div style="font:700 21px 'Barlow Condensed',sans-serif">5 · iOS hace zoom al enfocar los campos</div><div style="font-size:15px;line-height:1.5;color:#3a3a3a;margin-top:4px">Los inputs tienen <span style="font-family:'IBM Plex Mono',monospace;font-size:13px">font-size: 13.5px</span> en global.css, y Safari amplía toda página con campos de menos de 16 px. Se descuadra el layout en cada formulario. <b>Solución:</b> 16 px en los inputs en móvil.</div></div></li>
+<li style="display:grid;grid-template-columns:92px 1fr;gap:18px;padding:16px 0;border-bottom:1px solid #cfccc5"><span style="align-self:start;background:#C2410C;color:#fff;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;padding:5px 8px;border-radius:4px;text-align:center">ALTA</span><div><div style="font:700 21px 'Barlow Condensed',sans-serif">6 · La ficha esconde las acciones clave</div><div style="font-size:15px;line-height:1.5;color:#3a3a3a;margin-top:4px">Las 5 pestañas se reparten en 2 filas. Cambiar de etapa y agregar una observación son iconos de 31 px (flecha y lápiz) cuyo significado se explica en una frase. Además están repartidos en 10 tarjetas y no hay ninguna acción fija. <b>Solución:</b> pestañas con scroll, una línea de tiempo vertical y una barra fija con "Observación" y "Cambiar etapa".</div></div></li>
+<li style="display:grid;grid-template-columns:92px 1fr;gap:18px;padding:16px 0;border-bottom:1px solid #cfccc5"><span style="align-self:start;background:#C2410C;color:#fff;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;padding:5px 8px;border-radius:4px;text-align:center">ALTA</span><div><div style="font:700 21px 'Barlow Condensed',sans-serif">7 · La tabla de Valoración exige scroll horizontal</div><div style="font-size:15px;line-height:1.5;color:#3a3a3a;margin-top:4px">Tiene 6 columnas dentro de <span style="font-family:'IBM Plex Mono',monospace;font-size:13px">.val-tabla-wrap overflow-x:auto</span>, y la columna ACCIÓN ("Crear hoja") queda fuera de la pantalla. <b>Solución:</b> tarjetas con la acción de ancho completo.</div></div></li>
+<li style="display:grid;grid-template-columns:92px 1fr;gap:18px;padding:16px 0;border-bottom:1px solid #cfccc5"><span style="align-self:start;background:#A16207;color:#fff;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;padding:5px 8px;border-radius:4px;text-align:center">MEDIA</span><div><div style="font:700 21px 'Barlow Condensed',sans-serif">8 · El encabezado ocupa unos 140 px y "Cerrar sesión" queda a un toque</div><div style="font-size:15px;line-height:1.5;color:#3a3a3a;margin-top:4px">El subtítulo mono, el título de 26 px y las acciones se reparten en 2 filas. "Cerrar sesión" queda junto a "Nueva orden" sin confirmación. <b>Solución:</b> barra superior de 60 px. Nueva orden y la sesión pasan a "Más".</div></div></li>
+<li style="display:grid;grid-template-columns:92px 1fr;gap:18px;padding:16px 0;border-bottom:1px solid #cfccc5"><span style="align-self:start;background:#A16207;color:#fff;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;padding:5px 8px;border-radius:4px;text-align:center">MEDIA</span><div><div style="font:700 21px 'Barlow Condensed',sans-serif">9 · Los modales centrados chocan con el teclado</div><div style="font-size:15px;line-height:1.5;color:#3a3a3a;margin-top:4px"><span style="font-family:'IBM Plex Mono',monospace;font-size:13px">.grc-modal</span> se centra con <span style="font-family:'IBM Plex Mono',monospace;font-size:13px">max-height: calc(100vh − 48px)</span>. En el cambio de etapa, el botón Guardar queda debajo del teclado y del scroll interno. <b>Solución:</b> hoja inferior con pie fijo.</div></div></li>
+<li style="display:grid;grid-template-columns:92px 1fr;gap:18px;padding:16px 0;border-bottom:1px solid #cfccc5"><span style="align-self:start;background:#A16207;color:#fff;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;padding:5px 8px;border-radius:4px;text-align:center">MEDIA</span><div><div style="font:700 21px 'Barlow Condensed',sans-serif">10 · Inicio: la información importante empieza en el segundo pantallazo</div><div style="font-size:15px;line-height:1.5;color:#3a3a3a;margin-top:4px">Las cifras de 70 px y las tarjetas en una sola columna dejan ver solo 1 de las 4 alertas al abrir. <b>Solución:</b> cuadrícula 2×2, cifras de 40 px y "Carga por etapa" plegable.</div></div></li>
+<li style="display:grid;grid-template-columns:92px 1fr;gap:18px;padding:16px 0;border-bottom:1px solid #cfccc5"><span style="align-self:start;background:#A16207;color:#fff;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;padding:5px 8px;border-radius:4px;text-align:center">MEDIA</span><div><div style="font:700 21px 'Barlow Condensed',sans-serif">11 · Texto mono de 8,5 a 10 px</div><div style="font-size:15px;line-height:1.5;color:#3a3a3a;margin-top:4px">Las etiquetas, notas de columna, días y pies son ilegibles de pie con luz de taller. <b>Solución:</b> 11 px como mínimo para las etiquetas y 14–15 px para el cuerpo.</div></div></li>
+<li style="display:grid;grid-template-columns:92px 1fr;gap:18px;padding:16px 0;border-bottom:1px solid #cfccc5"><span style="align-self:start;background:#57534E;color:#fff;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;padding:5px 8px;border-radius:4px;text-align:center">BAJA</span><div><div style="font:700 21px 'Barlow Condensed',sans-serif">12 · Confirmaciones arriba, acción abajo</div><div style="font-size:15px;line-height:1.5;color:#3a3a3a;margin-top:4px">El <span style="font-family:'IBM Plex Mono',monospace;font-size:13px">&lt;Alert type="success"&gt;</span> aparece al principio de la página, fuera de la vista de quien actuó abajo. <b>Solución:</b> un toast encima de la barra inferior.</div></div></li>
+<li style="display:grid;grid-template-columns:92px 1fr;gap:18px;padding:16px 0"><span style="align-self:start;background:#57534E;color:#fff;font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;padding:5px 8px;border-radius:4px;text-align:center">BAJA</span><div><div style="font:700 21px 'Barlow Condensed',sans-serif">13 · Botón final al pie del formulario</div><div style="font-size:15px;line-height:1.5;color:#3a3a3a;margin-top:4px">"Crear orden" y "Guardar valoración" están al final del scroll. En la hoja, el botón Guardar va en la segunda columna, después de las fotos. <b>Solución:</b> pie fijo con la nota de validación encima.</div></div></li>
+</ol>
+</div>
+</section>
+
+<!-- 2 NAVEGACIÓN -->
+<section id="navegacion" style="padding-top:96px">
+<div style="display:flex;align-items:baseline;gap:16px"><span style="font:600 14px 'IBM Plex Mono',monospace;color:#C2410C">02</span><h2 style="font:700 48px/1 'Barlow Condensed',sans-serif;margin:0">Arquitectura de navegación</h2></div>
+<div style="display:grid;grid-template-columns:410px 1fr;gap:56px;margin-top:36px;align-items:start">
+<figure style="margin:0"><div style="width:410px;height:864px;padding:10px;box-sizing:border-box;background:#111;border-radius:52px;box-shadow:0 30px 60px rgba(0,0,0,.22)"><div style="width:390px;height:844px;border-radius:42px;overflow:hidden"><dc-import name="GRC Movil App" screen="inicio" sheet="mas" hint-size="390px,844px"></dc-import></div></div><figcaption style="font:600 13px 'IBM Plex Mono',monospace;margin-top:14px;color:#3a3a3a">"MÁS" · HOJA INFERIOR</figcaption></figure>
+<div style="display:flex;flex-direction:column;gap:28px">
+<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:0;background:#0D0D0D;border-radius:14px;overflow:hidden;color:#F2F2F2">
+<div style="padding:18px 16px;border-right:1px solid #262626"><div style="font:700 20px 'Barlow Condensed',sans-serif;color:#FF6B1A">ALERTAS</div><div style="font-size:14px;color:#BFBFBF;margin-top:6px;line-height:1.45">Inicio. Lleva una insignia roja con los críticos. Desde aquí se va a Avisos y a la Ficha.</div><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8F8F8F;margin-top:10px">/alertas</div></div>
+<div style="padding:18px 16px;border-right:1px solid #262626"><div style="font:700 20px 'Barlow Condensed',sans-serif">TABLERO</div><div style="font-size:14px;color:#BFBFBF;margin-top:6px;line-height:1.45">Backlog por etapa. Es donde más se repite el gesto de mover.</div><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8F8F8F;margin-top:10px">/backlog</div></div>
+<div style="padding:18px 16px;border-right:1px solid #262626;background:#2b2119"><div style="font:700 20px 'Barlow Condensed',sans-serif">PLACA ●</div><div style="font-size:14px;color:#BFBFBF;margin-top:6px;line-height:1.45">Va al centro, en naranja: es la entrada más frecuente en el taller ("¿cómo va el ABC123?").</div><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8F8F8F;margin-top:10px">/ficha</div></div>
+<div style="padding:18px 16px;border-right:1px solid #262626"><div style="font:700 20px 'Barlow Condensed',sans-serif">VALORACIÓN</div><div style="font-size:14px;color:#BFBFBF;margin-top:6px;line-height:1.45">Lista por estado CESVI y acceso a la hoja.</div><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8F8F8F;margin-top:10px">/valoracion</div></div>
+<div style="padding:18px 16px"><div style="font:700 20px 'Barlow Condensed',sans-serif">MÁS</div><div style="font-size:14px;color:#BFBFBF;margin-top:6px;line-height:1.45">Nueva orden (botón principal), Técnicos, Usuarios (según el rol), Clientes (PRÓXIMO) y la sesión.</div><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8F8F8F;margin-top:10px">hoja inferior</div></div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:28px">
+<div>
+<h3 style="font:700 24px 'Barlow Condensed',sans-serif;margin:0 0 10px">Jerarquía de pantallas</h3>
+<div style="font-family:'IBM Plex Mono',monospace;font-size:14px;line-height:1.85;background:#fff;border-radius:10px;padding:18px 20px;white-space:pre">Alertas ─┬─ Avisos (6 filtros) ── Ficha
+         └─ Movimiento ─────────── Ficha
+Tablero ──── chip de etapa ─┬─ Ficha
+                            └─ [Mover] → hoja Etapa
+Placa ───── resultado ─┬─ Ficha ─┬─ Reparación  ★
+                       │         ├─ Información
+                       │         ├─ Valoración → Hoja
+                       │         ├─ Observaciones
+                       │         └─ Fotos
+                       └─ sin resultado → Nueva orden
+Valoración ─ filtro CESVI ─┬─ Crear hoja (tarea)
+                           └─ Ficha › Valoración
+Más ─┬─ Nueva orden (tarea)
+     ├─ Técnicos · Usuarios
+     └─ Cerrar sesión</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:14px;font-size:16px;line-height:1.5">
+<h3 style="font:700 24px 'Barlow Condensed',sans-serif;margin:0">Reglas</h3>
+<p style="margin:0"><b>3 niveles como máximo.</b> Destino (barra inferior), detalle (atrás arriba) y tarea (pantalla completa con ✕ y sin barra inferior: Nueva orden y Hoja).</p>
+<p style="margin:0"><b>Las acciones viven abajo.</b> La acción principal de cada pantalla está en una barra fija sobre la barra inferior, dentro del alcance del pulgar. Lo que solo se lee queda arriba.</p>
+<p style="margin:0"><b>Hojas inferiores en vez de modales</b> para cambiar de etapa, observaciones, piezas y Más. Tienen el pie fijo, así que el teclado no tapa "Guardar".</p>
+<p style="margin:0"><b>Reparación es la primera pestaña</b> en la ficha móvil, porque es la que más se usa en el piso del taller. En escritorio se mantiene "Información".</p>
+<p style="margin:0"><b>Se respetan las mismas rutas</b> (<span style="font-family:'IBM Plex Mono',monospace;font-size:14px">?tab=</span>, <span style="font-family:'IBM Plex Mono',monospace;font-size:14px">?filtro=</span>): el botón Atrás del sistema sigue funcionando.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 3 PANTALLAS -->
+<section id="pantallas" style="padding-top:96px">
+<div style="display:flex;align-items:baseline;gap:16px"><span style="font:600 14px 'IBM Plex Mono',monospace;color:#C2410C">03</span><h2 style="font:700 48px/1 'Barlow Condensed',sans-serif;margin:0">Pantallas</h2></div>
+
+<!-- 3.1 -->
+<div style="display:grid;grid-template-columns:auto 1fr;gap:56px;margin-top:40px;align-items:start;padding-bottom:56px;border-bottom:1px solid #cfccc5">
+<div style="display:flex;gap:28px">
+<figure style="margin:0"><div style="width:410px;height:864px;padding:10px;box-sizing:border-box;background:#111;border-radius:52px;box-shadow:0 30px 60px rgba(0,0,0,.22)"><div style="width:390px;height:844px;border-radius:42px;overflow:hidden"><dc-import name="GRC Movil App" screen="inicio" hint-size="390px,844px"></dc-import></div></div><figcaption style="font:600 13px 'IBM Plex Mono',monospace;margin-top:14px;color:#3a3a3a">3.1 INICIO · ALERTAS</figcaption></figure>
+</div>
+<div style="max-width:620px">
+<h3 style="font:700 34px 'Barlow Condensed',sans-serif;margin:0">3.1 Dashboard / inicio</h3>
+<h4 style="font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:#C2410C;margin:22px 0 8px">QUÉ CAMBIÓ Y POR QUÉ</h4>
+<ul style="margin:0;padding-left:18px;font-size:16px;line-height:1.55;display:flex;flex-direction:column;gap:8px">
+<li>En taller y Fuera pasan a ir lado a lado (cifra de 40 px en vez de 70). Así las 4 alertas entran en el primer pantallazo.</li>
+<li>Las alertas van en una cuadrícula 2×2, y Críticos conserva el borde rojo. Toda la tarjeta es tocable (más de 120 px de alto).</li>
+<li>Se quita "Clic en una tarjeta…": una tarjeta tocable ya se reconoce como tal.</li>
+<li>En Movimientos, cada fila mide 60 px, lleva un chevron y abre la Ficha. "Ver más" ocupa el ancho completo (48 px).</li>
+<li>"Carga por etapa" está plegada y muestra la etapa con más carga (Latonería · 2). Es dato de gerencia, no de piso.</li>
+<li>"Nueva orden" sale del encabezado y pasa a Más y al resultado vacío de Placa.</li>
+</ul>
+<h4 style="font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:#C2410C;margin:22px 0 8px">COMPONENTES</h4>
+<div style="display:flex;flex-wrap:wrap;gap:6px"><span style="font:500 13px 'IBM Plex Mono',monospace;background:#fff;border:1px solid #cfccc5;border-radius:6px;padding:4px 8px">AppBar</span><span style="font:500 13px 'IBM Plex Mono',monospace;background:#fff;border:1px solid #cfccc5;border-radius:6px;padding:4px 8px">KpiCard</span><span style="font:500 13px 'IBM Plex Mono',monospace;background:#fff;border:1px solid #cfccc5;border-radius:6px;padding:4px 8px">AlertCard</span><span style="font:500 13px 'IBM Plex Mono',monospace;background:#fff;border:1px solid #cfccc5;border-radius:6px;padding:4px 8px">ListRow</span><span style="font:500 13px 'IBM Plex Mono',monospace;background:#fff;border:1px solid #cfccc5;border-radius:6px;padding:4px 8px">Accordion</span><span style="font:500 13px 'IBM Plex Mono',monospace;background:#fff;border:1px solid #cfccc5;border-radius:6px;padding:4px 8px">BottomNav</span></div>
+</div>
+</div>
+
+<!-- 3.2 -->
+<div style="margin-top:56px;padding-bottom:56px;border-bottom:1px solid #cfccc5">
+<div style="display:flex;gap:28px">
+<figure style="margin:0"><div style="width:410px;height:864px;padding:10px;box-sizing:border-box;background:#111;border-radius:52px;box-shadow:0 30px 60px rgba(0,0,0,.22)"><div style="width:390px;height:844px;border-radius:42px;overflow:hidden"><dc-import name="GRC Movil App" screen="valoracion" hint-size="390px,844px"></dc-import></div></div><figcaption style="font:600 13px 'IBM Plex Mono',monospace;margin-top:14px;color:#3a3a3a">3.2a VALORACIÓN · TABLA → TARJETAS</figcaption></figure>
+<figure style="margin:0"><div style="width:410px;height:864px;padding:10px;box-sizing:border-box;background:#111;border-radius:52px;box-shadow:0 30px 60px rgba(0,0,0,.22)"><div style="width:390px;height:844px;border-radius:42px;overflow:hidden"><dc-import name="GRC Movil App" screen="tablero" hint-size="390px,844px"></dc-import></div></div><figcaption style="font:600 13px 'IBM Plex Mono',monospace;margin-top:14px;color:#3a3a3a">3.2b TABLERO · ARRASTRAR COMO TRELLO</figcaption></figure>
+<figure style="margin:0"><div style="width:410px;height:864px;padding:10px;box-sizing:border-box;background:#111;border-radius:52px;box-shadow:0 30px 60px rgba(0,0,0,.22)"><div style="width:390px;height:844px;border-radius:42px;overflow:hidden"><dc-import name="GRC Movil App" screen="avisos" aviso="critico" hint-size="390px,844px"></dc-import></div></div><figcaption style="font:600 13px 'IBM Plex Mono',monospace;margin-top:14px;color:#3a3a3a">3.2c AVISOS · FILAS → TARJETAS</figcaption></figure>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:40px;margin-top:32px;max-width:1290px">
+<div><h3 style="font:700 28px 'Barlow Condensed',sans-serif;margin:0">3.2 Listados</h3>
+<h4 style="font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:#C2410C;margin:16px 0 8px">VALORACIÓN</h4>
+<ul style="margin:0;padding-left:18px;font-size:16px;line-height:1.55;display:flex;flex-direction:column;gap:6px"><li>Los 6 campos de la tabla se agrupan en una tarjeta: placa con su estado arriba, vehículo, y cliente con el número de orden en la misma línea.</li><li>La acción "Crear hoja / Abrir hoja" pasa a ocupar el ancho completo del pie (48 px); antes estaba en una columna fuera de la pantalla.</li><li>Los filtros pasan a ser chips con scroll horizontal y llevan el conteo.</li><li>La búsqueda por placa se unifica en la pestaña Placa.</li></ul></div>
+<div><h4 style="font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:#C2410C;margin:46px 0 8px">TABLERO</h4>
+<ul style="margin:0;padding-left:18px;font-size:16px;line-height:1.55;display:flex;flex-direction:column;gap:6px"><li><b>Arrastrar como en Trello:</b> columnas de 300 px con ajuste al desplazar (se ve el borde de la siguiente). Se <b>mantiene presionada</b> la tarjeta 0,3 s (con vibración), se arrastra y se suelta.</li><li>Mientras arrastras, las columnas válidas se marcan con borde naranja punteado; la columna bajo el dedo, con "Soltar aquí". Las ya visitadas se oscurecen con "Bloqueada" (misma regla que <span style="font-family:'IBM Plex Mono',monospace;font-size:14px">estaBloqueada()</span>). Si el dedo se acerca al borde, el tablero avanza solo.</li><li>Los chips de arriba sirven de mapa: con un toque saltas a esa etapa y, durante el arrastre, también aceptan la tarjeta. Así llegas a Pintura sin cruzar 6 columnas.</li><li>Al soltar se abre la hoja de cambio de etapa (técnico obligatorio) y la tarjeta queda "Pendiente de confirmar" en el destino. Si cancelas, vuelve a su sitio.</li><li>Un toque corto abre la ficha. El botón ⋯ (44 px) mueve sin arrastrar, para lectores de pantalla y teclado.</li></ul></div>
+<div><h4 style="font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:#C2410C;margin:46px 0 8px">AVISOS</h4>
+<ul style="margin:0;padding-left:18px;font-size:16px;line-height:1.55;display:flex;flex-direction:column;gap:6px"><li>Las celdas con bordes se reemplazan por una tarjeta: placa, etapa (con el color de la alerta), siniestro y entrega en 2 columnas.</li><li>"Visto" deja de ser un interruptor de 38×20 sin etiqueta: ahora es un switch rotulado con un área de 48 px, separado del área que abre la ficha.</li></ul>
+<h4 style="font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:#C2410C;margin:16px 0 8px">COMPONENTES</h4>
+<div style="display:flex;flex-wrap:wrap;gap:6px"><span style="font:500 13px 'IBM Plex Mono',monospace;background:#fff;border:1px solid #cfccc5;border-radius:6px;padding:4px 8px">FilterChips</span><span style="font:500 13px 'IBM Plex Mono',monospace;background:#fff;border:1px solid #cfccc5;border-radius:6px;padding:4px 8px">OrderCard</span><span style="font:500 13px 'IBM Plex Mono',monospace;background:#fff;border:1px solid #cfccc5;border-radius:6px;padding:4px 8px">StatusTag</span><span style="font:500 13px 'IBM Plex Mono',monospace;background:#fff;border:1px solid #cfccc5;border-radius:6px;padding:4px 8px">CardAction</span><span style="font:500 13px 'IBM Plex Mono',monospace;background:#fff;border:1px solid #cfccc5;border-radius:6px;padding:4px 8px">Switch</span><span style="font:500 13px 'IBM Plex Mono',monospace;background:#fff;border:1px solid #cfccc5;border-radius:6px;padding:4px 8px">EmptyState</span></div></div>
+</div>
+</div>
+
+<!-- 3.3 -->
+<div style="display:grid;grid-template-columns:auto 1fr;gap:56px;margin-top:56px;align-items:start;padding-bottom:56px;border-bottom:1px solid #cfccc5">
+<div style="display:flex;gap:28px">
+<figure style="margin:0"><div style="width:410px;height:864px;padding:10px;box-sizing:border-box;background:#111;border-radius:52px;box-shadow:0 30px 60px rgba(0,0,0,.22)"><div style="width:390px;height:844px;border-radius:42px;overflow:hidden"><dc-import name="GRC Movil App" screen="ficha" tab="rep" hint-size="390px,844px"></dc-import></div></div><figcaption style="font:600 13px 'IBM Plex Mono',monospace;margin-top:14px;color:#3a3a3a">3.3a FICHA · REPARACIÓN</figcaption></figure>
+<figure style="margin:0"><div style="width:410px;height:864px;padding:10px;box-sizing:border-box;background:#111;border-radius:52px;box-shadow:0 30px 60px rgba(0,0,0,.22)"><div style="width:390px;height:844px;border-radius:42px;overflow:hidden"><dc-import name="GRC Movil App" screen="ficha" tab="info" hint-size="390px,844px"></dc-import></div></div><figcaption style="font:600 13px 'IBM Plex Mono',monospace;margin-top:14px;color:#3a3a3a">3.3b FICHA · INFORMACIÓN</figcaption></figure>
+</div>
+<div style="max-width:560px">
+<h3 style="font:700 34px 'Barlow Condensed',sans-serif;margin:0">3.3 Detalle del caso</h3>
+<h4 style="font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:#C2410C;margin:22px 0 8px">QUÉ CAMBIÓ Y POR QUÉ</h4>
+<ul style="margin:0;padding-left:18px;font-size:16px;line-height:1.55;display:flex;flex-direction:column;gap:8px">
+<li>La placa va en la barra superior y "← Volver a buscar" pasa a ser el botón Atrás de 44 px.</li>
+<li>Un chip de estado responde de un vistazo "en qué etapa está y si va tarde" (Latonería · 6 días en rojo crítico), junto a la fecha de entrega.</li>
+<li>Las pestañas, en una sola fila con scroll y fijas al desplazar. Reparación va primero.</li>
+<li>Las 11 tarjetas de etapa se convierten en una <b>línea de tiempo vertical</b>: verde (completada), etapa actual resaltada y pendientes con "Mover aquí ›". La flecha de 31 px se reemplaza por una fila de 48 px con texto.</li>
+<li>Las fechas registradas pasan a ser filas de 64 px con candado y "REGISTRADA" (mismo icono).</li>
+<li>Se agrega una <b>barra fija</b> con Observación y Cambiar etapa: las dos acciones más frecuentes, siempre al alcance del pulgar.</li>
+<li>Información: los 4 bloques se apilan, la etiqueta va a la izquierda con <span style="font-family:'IBM Plex Mono',monospace;font-size:14px">#8F8F8F</span> y el valor de 15 px a la derecha.</li>
+</ul>
+<h4 style="font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:#C2410C;margin:22px 0 8px">COMPONENTES</h4>
+<div style="display:flex;flex-wrap:wrap;gap:6px"><span style="font:500 13px 'IBM Plex Mono',monospace;background:#fff;border:1px solid #cfccc5;border-radius:6px;padding:4px 8px">AppBar (atrás)</span><span style="font:500 13px 'IBM Plex Mono',monospace;background:#fff;border:1px solid #cfccc5;border-radius:6px;padding:4px 8px">StatusTag</span><span style="font:500 13px 'IBM Plex Mono',monospace;background:#fff;border:1px solid #cfccc5;border-radius:6px;padding:4px 8px">ScrollTabs</span><span style="font:500 13px 'IBM Plex Mono',monospace;background:#fff;border:1px solid #cfccc5;border-radius:6px;padding:4px 8px">StageTimeline</span><span style="font:500 13px 'IBM Plex Mono',monospace;background:#fff;border:1px solid #cfccc5;border-radius:6px;padding:4px 8px">KeyValueList</span><span style="font:500 13px 'IBM Plex Mono',monospace;background:#fff;border:1px solid #cfccc5;border-radius:6px;padding:4px 8px">ActionBar</span></div>
+</div>
+</div>
+
+<!-- 3.4 -->
+<div style="margin-top:56px;padding-bottom:56px;border-bottom:1px solid #cfccc5">
+<div style="display:flex;gap:28px">
+<figure style="margin:0"><div style="width:410px;height:864px;padding:10px;box-sizing:border-box;background:#111;border-radius:52px;box-shadow:0 30px 60px rgba(0,0,0,.22)"><div style="width:390px;height:844px;border-radius:42px;overflow:hidden"><dc-import name="GRC Movil App" screen="ficha" tab="rep" sheet="etapa" destino="Pintura" hint-size="390px,844px"></dc-import></div></div><figcaption style="font:600 13px 'IBM Plex Mono',monospace;margin-top:14px;color:#3a3a3a">3.4a CAMBIO DE ETAPA + FOTOS</figcaption></figure>
+<figure style="margin:0"><div style="width:410px;height:864px;padding:10px;box-sizing:border-box;background:#111;border-radius:52px;box-shadow:0 30px 60px rgba(0,0,0,.22)"><div style="width:390px;height:844px;border-radius:42px;overflow:hidden"><dc-import name="GRC Movil App" screen="hoja" ficha-id="2489" hint-size="390px,844px"></dc-import></div></div><figcaption style="font:600 13px 'IBM Plex Mono',monospace;margin-top:14px;color:#3a3a3a">3.4b HOJA DE VALORACIÓN</figcaption></figure>
+<figure style="margin:0"><div style="width:410px;height:864px;padding:10px;box-sizing:border-box;background:#111;border-radius:52px;box-shadow:0 30px 60px rgba(0,0,0,.22)"><div style="width:390px;height:844px;border-radius:42px;overflow:hidden"><dc-import name="GRC Movil App" screen="nueva" nv-placa="ABC123" hint-size="390px,844px"></dc-import></div></div><figcaption style="font:600 13px 'IBM Plex Mono',monospace;margin-top:14px;color:#3a3a3a">3.4c NUEVA ORDEN · PASO 2</figcaption></figure>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:40px;margin-top:32px;max-width:1290px">
+<div><h3 style="font:700 28px 'Barlow Condensed',sans-serif;margin:0">3.4 Formularios</h3>
+<h4 style="font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:#C2410C;margin:16px 0 8px">CAMBIO DE ETAPA (StageChangeModal)</h4>
+<ul style="margin:0;padding-left:18px;font-size:16px;line-height:1.55;display:flex;flex-direction:column;gap:6px"><li>El modal pasa a ser una hoja inferior con "Cancelar / Guardar cambio" fijos al pie.</li><li>El <span style="font-family:'IBM Plex Mono',monospace;font-size:14px">&lt;select&gt;</span> de técnico pasa a ser una lista de radios de 56 px con "n en curso" visible (mismo filtro por especialidad).</li><li>"Adjuntar fotos" se divide en <b>Tomar foto</b> (<span style="font-family:'IBM Plex Mono',monospace;font-size:14px">capture="environment"</span>) y <b>Galería</b>. La regla de "fotos sin nota" se mantiene.</li><li>El aviso de WhatsApp es un switch de 56 px en lugar de un checkbox de 16.</li></ul></div>
+<div><h4 style="font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:#C2410C;margin:46px 0 8px">HOJA DE VALORACIÓN</h4>
+<ul style="margin:0;padding-left:18px;font-size:16px;line-height:1.55;display:flex;flex-direction:column;gap:6px"><li>Es una tarea de pantalla completa: se cierra con ✕ y no muestra la barra inferior.</li><li>"Agregar pieza" abre una hoja inferior. Acción y gravedad pasan a ser segmentados de 48 px (antes, gravedad era un select). La cantidad se ajusta con − / +.</li><li>En cada pieza, la cantidad usa un stepper de 44 px y el botón de borrar mide 44 px (antes 64 px de input y 25 px de botón).</li><li>Las fotos se agregan con dos botones de 56 px, y para quitar una hay un área de 44 px sobre la miniatura.</li><li>"Guardar valoración" queda fijo al pie con la nota de validación.</li></ul></div>
+<div><h4 style="font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:#C2410C;margin:46px 0 8px">NUEVA ORDEN</h4>
+<ul style="margin:0;padding-left:18px;font-size:16px;line-height:1.55;display:flex;flex-direction:column;gap:6px"><li>Se mantiene el flujo de 4 pasos con búsqueda automática, y se agrega una barra de progreso.</li><li>La placa usa un campo de 56 px en mono de 22 px. La cédula abre el teclado numérico (<span style="font-family:'IBM Plex Mono',monospace;font-size:14px">inputmode</span>) y el celular usa <span style="font-family:'IBM Plex Mono',monospace;font-size:14px">type=tel</span>.</li><li>"Sí / No" pasan a ser 2 botones de 48 px a lo ancho.</li><li>"Crear orden" queda en un pie fijo, deshabilitado hasta que todo esté listo.</li></ul>
+<h4 style="font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:#C2410C;margin:16px 0 8px">COMPONENTES</h4>
+<div style="display:flex;flex-wrap:wrap;gap:6px"><span style="font:500 13px 'IBM Plex Mono',monospace;background:#fff;border:1px solid #cfccc5;border-radius:6px;padding:4px 8px">BottomSheet</span><span style="font:500 13px 'IBM Plex Mono',monospace;background:#fff;border:1px solid #cfccc5;border-radius:6px;padding:4px 8px">RadioList</span><span style="font:500 13px 'IBM Plex Mono',monospace;background:#fff;border:1px solid #cfccc5;border-radius:6px;padding:4px 8px">Segmented</span><span style="font:500 13px 'IBM Plex Mono',monospace;background:#fff;border:1px solid #cfccc5;border-radius:6px;padding:4px 8px">Stepper</span><span style="font:500 13px 'IBM Plex Mono',monospace;background:#fff;border:1px solid #cfccc5;border-radius:6px;padding:4px 8px">PhotoPicker</span><span style="font:500 13px 'IBM Plex Mono',monospace;background:#fff;border:1px solid #cfccc5;border-radius:6px;padding:4px 8px">Field</span><span style="font:500 13px 'IBM Plex Mono',monospace;background:#fff;border:1px solid #cfccc5;border-radius:6px;padding:4px 8px">StickyFooter</span><span style="font:500 13px 'IBM Plex Mono',monospace;background:#fff;border:1px solid #cfccc5;border-radius:6px;padding:4px 8px">ProgressSteps</span></div></div>
+</div>
+</div>
+
+<!-- 3.5 -->
+<div style="margin-top:56px">
+<div style="display:flex;gap:28px">
+<figure style="margin:0"><div style="width:410px;height:864px;padding:10px;box-sizing:border-box;background:#111;border-radius:52px;box-shadow:0 30px 60px rgba(0,0,0,.22)"><div style="width:390px;height:844px;border-radius:42px;overflow:hidden"><dc-import name="GRC Movil App" screen="ficha" tab="val" hint-size="390px,844px"></dc-import></div></div><figcaption style="font:600 13px 'IBM Plex Mono',monospace;margin-top:14px;color:#3a3a3a">3.5a ESTADO CESVI</figcaption></figure>
+<figure style="margin:0"><div style="width:410px;height:864px;padding:10px;box-sizing:border-box;background:#111;border-radius:52px;box-shadow:0 30px 60px rgba(0,0,0,.22)"><div style="width:390px;height:844px;border-radius:42px;overflow:hidden"><dc-import name="GRC Movil App" screen="ficha" tab="obs" hint-size="390px,844px"></dc-import></div></div><figcaption style="font:600 13px 'IBM Plex Mono',monospace;margin-top:14px;color:#3a3a3a">3.5b SEGUIMIENTO · OBSERVACIONES</figcaption></figure>
+<figure style="margin:0"><div style="width:410px;height:864px;padding:10px;box-sizing:border-box;background:#111;border-radius:52px;box-shadow:0 30px 60px rgba(0,0,0,.22)"><div style="width:390px;height:844px;border-radius:42px;overflow:hidden"><dc-import name="GRC Movil App" screen="tablero" sheet="mover" hint-size="390px,844px"></dc-import></div></div><figcaption style="font:600 13px 'IBM Plex Mono',monospace;margin-top:14px;color:#3a3a3a">3.5c ETAPAS · BLOQUEADAS / DISPONIBLES</figcaption></figure>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:40px;margin-top:32px;max-width:1290px">
+<div><h3 style="font:700 28px 'Barlow Condensed',sans-serif;margin:0">3.5 Estados y seguimiento</h3>
+<h4 style="font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:#C2410C;margin:16px 0 8px">CESVI / VALORACIÓN</h4>
+<ul style="margin:0;padding-left:18px;font-size:16px;line-height:1.55;display:flex;flex-direction:column;gap:6px"><li>El estado va primero, en una tarjeta con borde del color del estado: Sin valorar (rojo), Pendiente CESVI (naranja) o En CESVI (verde), los mismos de <span style="font-family:'IBM Plex Mono',monospace;font-size:14px">estadoValoracionTag()</span>.</li><li>"Marcar como cargada a CESVI" pasa a ser el botón principal dentro de la tarjeta. Las descargas van en una cuadrícula 2×2.</li><li>La vista previa del PDF se reemplaza por la lista de piezas agrupada (Sustituir / Reparar / Pintar), como ya hace <span style="font-family:'IBM Plex Mono',monospace;font-size:14px">val-doc-card</span> por debajo de 639 px.</li></ul></div>
+<div><h4 style="font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:#C2410C;margin:46px 0 8px">OBSERVACIONES = SEGUIMIENTO DE ASEGURADORA Y REPUESTOS</h4>
+<ul style="margin:0;padding-left:18px;font-size:16px;line-height:1.55;display:flex;flex-direction:column;gap:6px"><li>Hoy la autorización de la aseguradora y los repuestos en tránsito se registran como observaciones. El historial ocupa todo el ancho y la insignia "Enviada al cliente" se mantiene.</li><li>El formulario, que en escritorio va en una columna al lado, pasa a la barra fija ("Observación"), así que la lista se lee sin interrupciones.</li><li>En la hoja, la etapa se elige con chips en vez de un select.</li></ul></div>
+<div><h4 style="font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:#C2410C;margin:46px 0 8px">ETAPAS</h4>
+<ul style="margin:0;padding-left:18px;font-size:16px;line-height:1.55;display:flex;flex-direction:column;gap:6px"><li>Se usan los mismos 3 estados de la ficha (verde completada, naranja en curso, gris pendiente) en la línea de tiempo y en la lista de destinos.</li><li>Las etapas bloqueadas muestran candado y "Ya visitada · bloqueada" (HU-19): se explica por qué, en lugar de solo deshabilitarlas.</li><li>Cada destino indica qué especialidad de técnico pide, o "No pide técnico".</li></ul>
+<h4 style="font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:#C2410C;margin:16px 0 8px">COMPONENTES</h4>
+<div style="display:flex;flex-wrap:wrap;gap:6px"><span style="font:500 13px 'IBM Plex Mono',monospace;background:#fff;border:1px solid #cfccc5;border-radius:6px;padding:4px 8px">StatusCard</span><span style="font:500 13px 'IBM Plex Mono',monospace;background:#fff;border:1px solid #cfccc5;border-radius:6px;padding:4px 8px">ObservationItem</span><span style="font:500 13px 'IBM Plex Mono',monospace;background:#fff;border:1px solid #cfccc5;border-radius:6px;padding:4px 8px">DestinationList</span><span style="font:500 13px 'IBM Plex Mono',monospace;background:#fff;border:1px solid #cfccc5;border-radius:6px;padding:4px 8px">Toast</span></div></div>
+</div>
+</div>
+</section>
+
+<!-- 4 DESIGN SYSTEM -->
+<section id="design-system" style="padding-top:96px">
+<div style="display:flex;align-items:baseline;gap:16px"><span style="font:600 14px 'IBM Plex Mono',monospace;color:#C2410C">04</span><h2 style="font:700 48px/1 'Barlow Condensed',sans-serif;margin:0">Mini design system móvil</h2></div>
+<p style="font-size:18px;color:#3a3a3a;max-width:900px;line-height:1.5;margin:12px 0 0">Extiende <span style="font-family:'IBM Plex Mono',monospace;font-size:15px">global.css</span>: mismas variables y fuentes (Barlow, Barlow Condensed, IBM Plex Mono). Solo agrega 2 tokens de texto y reglas de tamaño.</p>
+
+<div style="background:#0D0D0D;color:#F2F2F2;border-radius:16px;padding:40px;margin-top:32px;display:grid;grid-template-columns:1fr 1fr;gap:48px">
+
+<div>
+<h3 style="font:700 22px 'Barlow Condensed',sans-serif;letter-spacing:.06em;margin:0 0 16px">COLOR · CONTRASTE</h3>
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="display:grid;grid-template-columns:44px 1fr 90px 90px;gap:12px;align-items:center;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;color:#8F8F8F;padding-bottom:6px"><span></span><span>TOKEN · USO</span><span>/ BG</span><span>/ CARD</span></div>
+<div style="display:grid;grid-template-columns:44px 1fr 90px 90px;gap:12px;align-items:center;font-size:14px"><span style="width:44px;height:32px;border-radius:6px;background:#F2F2F2"></span><span><b style="font-family:'IBM Plex Mono',monospace">--text #F2F2F2</b> · texto principal</span><span style="font-family:'IBM Plex Mono',monospace;color:#3FB950">17,4 ✓</span><span style="font-family:'IBM Plex Mono',monospace;color:#3FB950">13,5 ✓</span></div>
+<div style="display:grid;grid-template-columns:44px 1fr 90px 90px;gap:12px;align-items:center;font-size:14px"><span style="width:44px;height:32px;border-radius:6px;background:#BFBFBF"></span><span><b style="font-family:'IBM Plex Mono',monospace">--sub #BFBFBF</b> · secundario</span><span style="font-family:'IBM Plex Mono',monospace;color:#3FB950">10,6 ✓</span><span style="font-family:'IBM Plex Mono',monospace;color:#3FB950">8,2 ✓</span></div>
+<div style="display:grid;grid-template-columns:44px 1fr 90px 90px;gap:12px;align-items:center;font-size:14px"><span style="width:44px;height:32px;border-radius:6px;background:#8F8F8F;outline:2px solid #FF6B1A;outline-offset:2px"></span><span><b style="font-family:'IBM Plex Mono',monospace">--muted #8F8F8F</b> · NUEVO · etiquetas, fechas, ayudas</span><span style="font-family:'IBM Plex Mono',monospace;color:#3FB950">6,0 ✓</span><span style="font-family:'IBM Plex Mono',monospace;color:#3FB950">4,6 ✓</span></div>
+<div style="display:grid;grid-template-columns:44px 1fr 90px 90px;gap:12px;align-items:center;font-size:14px"><span style="width:44px;height:32px;border-radius:6px;background:#595959"></span><span><b style="font-family:'IBM Plex Mono',monospace">--line #595959</b> · SOLO bordes</span><span style="font-family:'IBM Plex Mono',monospace;color:#F2777B">2,8 ✗</span><span style="font-family:'IBM Plex Mono',monospace;color:#F2777B">2,2 ✗</span></div>
+<div style="display:grid;grid-template-columns:44px 1fr 90px 90px;gap:12px;align-items:center;font-size:14px"><span style="width:44px;height:32px;border-radius:6px;background:#FF6B1A"></span><span><b style="font-family:'IBM Plex Mono',monospace">--accent #FF6B1A</b> · acción, próximo, en curso</span><span style="font-family:'IBM Plex Mono',monospace;color:#3FB950">6,8 ✓</span><span style="font-family:'IBM Plex Mono',monospace;color:#3FB950">5,3 ✓</span></div>
+<div style="display:grid;grid-template-columns:44px 1fr 90px 90px;gap:12px;align-items:center;font-size:14px"><span style="width:44px;height:32px;border-radius:6px;background:#E5484D"></span><span><b style="font-family:'IBM Plex Mono',monospace">--red #E5484D</b> · bordes, puntos, insignias</span><span style="font-family:'IBM Plex Mono',monospace;color:#3FB950">5,0 ✓</span><span style="font-family:'IBM Plex Mono',monospace;color:#FF6B1A">3,9 ≥18px</span></div>
+<div style="display:grid;grid-template-columns:44px 1fr 90px 90px;gap:12px;align-items:center;font-size:14px"><span style="width:44px;height:32px;border-radius:6px;background:#F2777B;outline:2px solid #FF6B1A;outline-offset:2px"></span><span><b style="font-family:'IBM Plex Mono',monospace">--red-text #F2777B</b> · NUEVO · texto crítico/vencido</span><span style="font-family:'IBM Plex Mono',monospace;color:#3FB950">7,1 ✓</span><span style="font-family:'IBM Plex Mono',monospace;color:#3FB950">5,5 ✓</span></div>
+<div style="display:grid;grid-template-columns:44px 1fr 90px 90px;gap:12px;align-items:center;font-size:14px"><span style="width:44px;height:32px;border-radius:6px;background:#3FB950"></span><span><b style="font-family:'IBM Plex Mono',monospace">--green #3FB950</b> · completada, en CESVI, éxito</span><span style="font-family:'IBM Plex Mono',monospace;color:#3FB950">7,6 ✓</span><span style="font-family:'IBM Plex Mono',monospace;color:#3FB950">5,9 ✓</span></div>
+<div style="display:grid;grid-template-columns:44px 1fr 90px 90px;gap:12px;align-items:center;font-size:14px"><span style="width:44px;height:32px;border-radius:6px;background:#262626;border:1px solid #595959;box-sizing:border-box"></span><span><b style="font-family:'IBM Plex Mono',monospace">--card #262626</b> · <b style="font-family:'IBM Plex Mono',monospace">--bg #0D0D0D</b> · <b style="font-family:'IBM Plex Mono',monospace">--accent-bg-soft #2b2119</b></span><span></span><span></span></div>
+</div>
+<h4 style="font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:#8F8F8F;margin:26px 0 10px">ESTADOS (MISMO MAPA QUE COLOR_ALERTA Y ESTADO_TAG)</h4>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<span style="border:1px solid currentColor;color:#F2777B;border-radius:20px;padding:4px 10px;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em">CRÍTICO</span>
+<span style="border:1px solid currentColor;color:#F2777B;border-radius:20px;padding:4px 10px;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em">VENCIDO</span>
+<span style="border:1px solid currentColor;color:#FF6B1A;border-radius:20px;padding:4px 10px;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em">PRÓXIMO</span>
+<span style="border:1px solid currentColor;color:#BFBFBF;border-radius:20px;padding:4px 10px;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em">EN PROCESO</span>
+<span style="border:1px solid currentColor;color:#3FB950;border-radius:20px;padding:4px 10px;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em">ENTREGADO</span>
+<span style="border:1px solid currentColor;color:#F2777B;border-radius:20px;padding:4px 10px;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em">SIN VALORAR</span>
+<span style="border:1px solid currentColor;color:#FF6B1A;border-radius:20px;padding:4px 10px;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em">PENDIENTE CESVI</span>
+<span style="border:1px solid currentColor;color:#3FB950;border-radius:20px;padding:4px 10px;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em">EN CESVI</span>
+</div>
+<p style="font-size:13px;color:#BFBFBF;margin:10px 0 0;line-height:1.5">El color nunca va solo: siempre lo acompaña un texto (CRÍTICO, 6 DÍAS) y, en las listas, un borde izquierdo de 4 px.</p>
+</div>
+
+<div>
+<h3 style="font:700 22px 'Barlow Condensed',sans-serif;letter-spacing:.06em;margin:0 0 16px">TIPOGRAFÍA</h3>
+<div style="display:flex;flex-direction:column;gap:14px">
+<div style="display:grid;grid-template-columns:170px 1fr;gap:16px;align-items:baseline;border-bottom:1px solid #262626;padding-bottom:12px"><span style="font:500 11px 'IBM Plex Mono',monospace;color:#8F8F8F">KPI · COND 700 40/1</span><span style="font:700 40px/1 'Barlow Condensed',sans-serif">12</span></div>
+<div style="display:grid;grid-template-columns:170px 1fr;gap:16px;align-items:baseline;border-bottom:1px solid #262626;padding-bottom:12px"><span style="font:500 11px 'IBM Plex Mono',monospace;color:#8F8F8F">PANTALLA · COND 700 26</span><span style="font:700 26px/1 'Barlow Condensed',sans-serif">Alertas</span></div>
+<div style="display:grid;grid-template-columns:170px 1fr;gap:16px;align-items:baseline;border-bottom:1px solid #262626;padding-bottom:12px"><span style="font:500 11px 'IBM Plex Mono',monospace;color:#8F8F8F">SECCIÓN · COND 700 18 .06em</span><span style="font:700 18px 'Barlow Condensed',sans-serif;letter-spacing:.06em">PROCESO DE REPARACIÓN</span></div>
+<div style="display:grid;grid-template-columns:170px 1fr;gap:16px;align-items:baseline;border-bottom:1px solid #262626;padding-bottom:12px"><span style="font:500 11px 'IBM Plex Mono',monospace;color:#8F8F8F">PLACA · MONO 600 18 / 24</span><span style="font:600 18px 'IBM Plex Mono',monospace;letter-spacing:.06em">ABC123</span></div>
+<div style="display:grid;grid-template-columns:170px 1fr;gap:16px;align-items:baseline;border-bottom:1px solid #262626;padding-bottom:12px"><span style="font:500 11px 'IBM Plex Mono',monospace;color:#8F8F8F">CUERPO · BARLOW 15/1.45</span><span style="font-size:15px;line-height:1.45">Enderezado de guardabarros terminado.</span></div>
+<div style="display:grid;grid-template-columns:170px 1fr;gap:16px;align-items:baseline;border-bottom:1px solid #262626;padding-bottom:12px"><span style="font:500 11px 'IBM Plex Mono',monospace;color:#8F8F8F">INPUT · BARLOW 500 16</span><span style="font:500 16px 'Barlow',sans-serif">Diana Carolina Rojas</span></div>
+<div style="display:grid;grid-template-columns:170px 1fr;gap:16px;align-items:baseline;border-bottom:1px solid #262626;padding-bottom:12px"><span style="font:500 11px 'IBM Plex Mono',monospace;color:#8F8F8F">BOTÓN · COND 700 16 .08em</span><span style="font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.08em">CAMBIAR ETAPA</span></div>
+<div style="display:grid;grid-template-columns:170px 1fr;gap:16px;align-items:baseline"><span style="font:500 11px 'IBM Plex Mono',monospace;color:#8F8F8F">ETIQUETA · MONO 11 .1em</span><span style="font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#BFBFBF">ENTREGA ESTIMADA</span></div>
+</div>
+<h3 style="font:700 22px 'Barlow Condensed',sans-serif;letter-spacing:.06em;margin:32px 0 14px">ESPACIADO · TÁCTIL · RADIOS</h3>
+<div style="display:flex;align-items:flex-end;gap:14px">
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><span style="width:4px;height:4px;background:#FF6B1A"></span><span style="font:500 11px 'IBM Plex Mono',monospace;color:#8F8F8F">4</span></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><span style="width:8px;height:8px;background:#FF6B1A"></span><span style="font:500 11px 'IBM Plex Mono',monospace;color:#8F8F8F">8</span></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><span style="width:12px;height:12px;background:#FF6B1A"></span><span style="font:500 11px 'IBM Plex Mono',monospace;color:#8F8F8F">12</span></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><span style="width:16px;height:16px;background:#FF6B1A"></span><span style="font:500 11px 'IBM Plex Mono',monospace;color:#8F8F8F">16</span></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><span style="width:24px;height:24px;background:#FF6B1A"></span><span style="font:500 11px 'IBM Plex Mono',monospace;color:#8F8F8F">24</span></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><span style="width:32px;height:32px;background:#FF6B1A"></span><span style="font:500 11px 'IBM Plex Mono',monospace;color:#8F8F8F">32</span></div>
+<div style="width:1px;height:56px;background:#333;margin:0 10px"></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><span style="width:44px;height:44px;border:1px dashed #FF6B1A;box-sizing:border-box"></span><span style="font:500 11px 'IBM Plex Mono',monospace;color:#8F8F8F">44 MÍN</span></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><span style="width:48px;height:48px;border:1px dashed #BFBFBF;box-sizing:border-box"></span><span style="font:500 11px 'IBM Plex Mono',monospace;color:#8F8F8F">48 BOTÓN</span></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><span style="width:52px;height:52px;border:1px dashed #BFBFBF;box-sizing:border-box"></span><span style="font:500 11px 'IBM Plex Mono',monospace;color:#8F8F8F">52 PRINCIPAL</span></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><span style="width:56px;height:56px;border:1px dashed #BFBFBF;box-sizing:border-box"></span><span style="font:500 11px 'IBM Plex Mono',monospace;color:#8F8F8F">56 FILA</span></div>
+</div>
+<p style="font-size:13px;color:#BFBFBF;margin:14px 0 0;line-height:1.5">Margen de pantalla de 16 · padding de tarjeta de 14 · separación entre tarjetas de 10 · entre secciones de 24. Radios: 8 en controles, 10 en tarjetas, 16 en hojas y 20 en chips. Separación mínima entre objetivos táctiles: 8.</p>
+</div>
+
+<div>
+<h3 style="font:700 22px 'Barlow Condensed',sans-serif;letter-spacing:.06em;margin:0 0 16px">BOTONES</h3>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:440px">
+<button style="height:52px;border:none;border-radius:8px;background:#FF6B1A;color:#0D0D0D;font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.08em">PRIMARIO 52</button>
+<button style="height:52px;border:none;border-radius:8px;background:#FF6B1A;color:#0D0D0D;font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.08em;opacity:.42">DESHABILITADO</button>
+<button style="height:48px;border:1px solid #595959;border-radius:8px;background:transparent;color:#F2F2F2;font:600 15px 'Barlow Condensed',sans-serif;letter-spacing:.08em">SECUNDARIO 48</button>
+<button style="height:48px;border:1px solid #E5484D;border-radius:8px;background:transparent;color:#F2777B;font:600 15px 'Barlow Condensed',sans-serif;letter-spacing:.08em">PELIGRO</button>
+<button style="height:48px;border:none;border-top:1px solid #333;background:#262626;color:#FF6B1A;font:700 14px 'Barlow Condensed',sans-serif;letter-spacing:.08em;border-radius:0 0 10px 10px">ACCIÓN DE TARJETA →</button>
+<div style="display:flex;gap:8px"><button aria-label="Editar" style="width:44px;height:44px;border:1px solid #595959;border-radius:8px;background:transparent;color:#BFBFBF;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg></button><span style="font-size:13px;color:#BFBFBF;align-self:center;line-height:1.35">Icono 44×44 · siempre con <span style="font-family:'IBM Plex Mono',monospace">aria-label</span></span></div>
+</div>
+<p style="font-size:13px;color:#BFBFBF;margin:12px 0 0;line-height:1.5">Foco: <span style="font-family:'IBM Plex Mono',monospace">outline 2px #FF6B1A</span> (se mantiene el de global.css). Al tocar: <span style="font-family:'IBM Plex Mono',monospace">filter: brightness(.92)</span>. Mientras se guarda: el texto cambia a "GUARDANDO…" y el botón se deshabilita.</p>
+<h3 style="font:700 22px 'Barlow Condensed',sans-serif;letter-spacing:.06em;margin:30px 0 16px">INPUTS</h3>
+<div style="display:flex;flex-direction:column;gap:14px;max-width:440px">
+<div><label style="display:block;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#BFBFBF;margin-bottom:6px">CELULAR</label><div style="height:48px;border:1px solid #595959;border-radius:8px;display:flex;align-items:center;padding:0 14px;font:500 16px 'Barlow',sans-serif;color:#8F8F8F">310 445 2210</div></div>
+<div><label style="display:block;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#BFBFBF;margin-bottom:6px">PLACA · FOCO</label><div style="height:48px;border:1px solid #FF6B1A;outline:2px solid #FF6B1A;outline-offset:1px;border-radius:8px;display:flex;align-items:center;padding:0 14px;font:600 18px 'IBM Plex Mono',monospace;letter-spacing:.12em">ABC12</div></div>
+<div><label style="display:block;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#BFBFBF;margin-bottom:6px">AÑO (OPCIONAL) · ERROR</label><div style="height:48px;border:1px solid #E5484D;border-radius:8px;display:flex;align-items:center;padding:0 14px;font:500 16px 'Barlow',sans-serif">1890</div><div role="alert" style="font-size:13px;color:#F2777B;margin-top:6px">Debe estar entre 1950 y 2027.</div></div>
+</div>
+<p style="font-size:13px;color:#BFBFBF;margin:12px 0 0;line-height:1.5">Altura de 48 y texto de 16 px (iOS no hace zoom). La etiqueta siempre visible, enlazada con <span style="font-family:'IBM Plex Mono',monospace">htmlFor</span>. El error se muestra debajo con <span style="font-family:'IBM Plex Mono',monospace">aria-invalid</span>. Cada campo pide su teclado con <span style="font-family:'IBM Plex Mono',monospace">inputmode</span> o <span style="font-family:'IBM Plex Mono',monospace">type</span> (numeric, tel, email).</p>
+</div>
+
+<div>
+<h3 style="font:700 22px 'Barlow Condensed',sans-serif;letter-spacing:.06em;margin:0 0 16px">TARJETAS · CONTROLES</h3>
+<article style="background:#262626;border:1px solid #595959;border-left:4px solid #E5484D;border-radius:10px;overflow:hidden;max-width:360px">
+<div style="padding:14px"><div style="display:flex;justify-content:space-between"><span style="font:600 18px 'IBM Plex Mono',monospace;letter-spacing:.06em">LDV847</span><span style="font:500 12px 'IBM Plex Mono',monospace;color:#8F8F8F">N.º 2466</span></div><div style="font-size:15px;font-weight:600;color:#F2777B;margin-top:6px">Bancada</div><div style="display:flex;justify-content:space-between;margin-top:10px"><span style="font:500 12px 'IBM Plex Mono',monospace;color:#F2777B">7 DÍAS</span><span style="font-size:13px;color:#BFBFBF">No requiere técnico</span></div></div>
+<div style="height:48px;border-top:1px solid #333;display:flex;align-items:center;justify-content:center;color:#FF6B1A;font:700 14px 'Barlow Condensed',sans-serif;letter-spacing:.08em">→ MOVER DE ETAPA</div>
+</article>
+<div style="display:flex;gap:10px;margin-top:16px;align-items:center;flex-wrap:wrap">
+<span style="height:40px;display:flex;align-items:center;padding:0 14px;border-radius:20px;background:#FF6B1A;color:#0D0D0D;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em">LATONERÍA 2</span>
+<span style="height:40px;display:flex;align-items:center;padding:0 14px;border-radius:20px;border:1px solid #595959;font:600 14px 'Barlow Condensed',sans-serif;letter-spacing:.06em">PINTURA 1</span>
+<span style="width:48px;height:28px;border-radius:14px;background:#FF6B1A;display:flex;align-items:center;justify-content:flex-end;padding:0 3px;box-sizing:border-box"><span style="width:20px;height:20px;border-radius:50%;background:#0D0D0D"></span></span>
+<span style="display:flex;border:1px solid #595959;border-radius:8px;overflow:hidden"><span style="width:44px;height:40px;display:flex;align-items:center;justify-content:center;font:600 20px 'IBM Plex Mono',monospace">−</span><span style="width:40px;display:flex;align-items:center;justify-content:center;font:600 16px 'IBM Plex Mono',monospace">1</span><span style="width:44px;height:40px;display:flex;align-items:center;justify-content:center;font:600 20px 'IBM Plex Mono',monospace">+</span></span>
+</div>
+<h3 style="font:700 22px 'Barlow Condensed',sans-serif;letter-spacing:.06em;margin:30px 0 16px">FEEDBACK</h3>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+<div style="background:#262626;border:1px solid #595959;border-radius:10px;padding:14px"><div style="font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#8F8F8F;margin-bottom:10px">CARGA · SKELETON</div><div style="height:14px;width:60%;background:#333;border-radius:4px"></div><div style="height:10px;width:90%;background:#333;border-radius:4px;margin-top:10px"></div><div style="height:10px;width:70%;background:#333;border-radius:4px;margin-top:6px"></div><div style="font-size:12px;color:#BFBFBF;margin-top:10px">Sustituye al <span style="font-family:'IBM Plex Mono',monospace">Spinner</span> en las listas: mantiene el layout.</div></div>
+<div style="background:#262626;border:1px solid #595959;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px"><div style="font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#8F8F8F">CARGA · ACCIÓN</div><div style="display:flex;align-items:center;gap:10px"><span style="width:18px;height:18px;border:2px solid #595959;border-top-color:#FF6B1A;border-radius:50%;box-sizing:border-box"></span><span style="font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#BFBFBF">GUARDANDO…</span></div><div style="font-size:12px;color:#BFBFBF">Va dentro del botón; no bloquea la pantalla.</div></div>
+<div role="alert" style="border:1px solid #E5484D;background:rgba(229,72,77,.08);color:#ffb3b5;border-radius:8px;padding:12px 14px;font-size:14px;line-height:1.45"><b>No se pudo cambiar la etapa.</b> Revisa la conexión e inténtalo de nuevo. La nota y las fotos se conservan.</div>
+<div style="border:1px dashed #595959;border-radius:10px;padding:14px;font-size:14px;color:#BFBFBF;line-height:1.45"><b style="font:700 17px 'Barlow Condensed',sans-serif;color:#F2F2F2;display:block">Sin órdenes en esta etapa</b>Explica qué falta y, si aplica, ofrece la acción para resolverlo.</div>
+<div role="status" style="grid-column:1/-1;display:flex;align-items:center;gap:10px;background:#262626;border:1px solid #3FB950;border-radius:10px;padding:14px 16px;font-size:15px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3FB950" stroke-width="2.4" stroke-linecap="round"><path d="M20 6 9 17l-5-5"></path></svg>ABC123 pasó a Pintura<span style="margin-left:auto;font:500 11px 'IBM Plex Mono',monospace;color:#8F8F8F">TOAST · 3 S · SOBRE LA BARRA</span></div>
+</div>
+</div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:40px">
+<div>
+<h3 style="font:700 28px 'Barlow Condensed',sans-serif;margin:0 0 12px">Implementación en React + CSS</h3>
+<ul style="margin:0;padding-left:18px;font-size:16px;line-height:1.55;display:flex;flex-direction:column;gap:8px">
+<li><b>Un solo breakpoint, el actual:</b> <span style="font-family:'IBM Plex Mono',monospace;font-size:14px">max-width: 900px</span> de Layout.css. Por debajo, <span style="font-family:'IBM Plex Mono',monospace;font-size:14px">.grc-sidebar</span> se oculta y aparece <span style="font-family:'IBM Plex Mono',monospace;font-size:14px">&lt;BottomNav&gt;</span> generado con <span style="font-family:'IBM Plex Mono',monospace;font-size:14px">modulosPara(rol)</span>.</li>
+<li><b>Componentes nuevos en <span style="font-family:'IBM Plex Mono',monospace;font-size:14px">ui.jsx</span>:</b> BottomNav, ActionBar, BottomSheet (envuelve a <span style="font-family:'IBM Plex Mono',monospace;font-size:14px">Modal</span>: misma API y <span style="font-family:'IBM Plex Mono',monospace;font-size:14px">variant="sheet"</span> en móvil), FilterChips, Switch, Segmented, Stepper y Toast.</li>
+<li><b>Las tablas se mantienen en escritorio.</b> En ValoracionPage se renderizan tarjetas cuando <span style="font-family:'IBM Plex Mono',monospace;font-size:14px">useMediaQuery('(max-width:900px)')</span> es verdadero, con los mismos datos y handlers.</li>
+<li><b>Backlog:</b> se mantiene DnD en escritorio. En móvil, el estado <span style="font-family:'IBM Plex Mono',monospace;font-size:14px">colActiva</span> y <span style="font-family:'IBM Plex Mono',monospace;font-size:14px">abrirModalPara()</span> se reutilizan tal cual.</li>
+<li><b>Sin cambios de backend ni de servicios.</b> Solo cambian la presentación, el orden de las pestañas (en móvil) y los tamaños.</li>
+</ul>
+</div>
+<pre style="margin:0;background:#161616;color:#F2F2F2;border-radius:12px;padding:22px 24px;font:13px/1.65 'IBM Plex Mono',monospace;overflow:auto">:root {
+  --muted: #8F8F8F;      /* texto terciario (antes --line) */
+  --red-text: #F2777B;   /* texto crítico sobre card */
+  --tap: 44px; --tap-btn: 48px; --tap-primary: 52px;
+}
+@media (max-width: 900px) {
+  .grc-sidebar, .grc-menu-btn { display: none; }
+  .grc-header { padding: 0 16px; height: 60px; }
+  .grc-header-actions { display: none; }      /* → Más */
+  .grc-content { padding: 16px 16px calc(88px + env(safe-area-inset-bottom)); }
+  input, select, textarea { font-size: 16px; min-height: 48px; }
+  .grc-btn { min-height: var(--tap-btn); font-size: 15px; }
+  .grc-btn-sm, .ficha-icon-btn { min-width: var(--tap); min-height: var(--tap); }
+  .grc-mono, label, th { font-size: 11px; }
+  .grc-muted, .grc-empty, .alertas-alert-foot { color: var(--muted); }
+  .grc-modal-backdrop { align-items: flex-end; padding: 0; }
+  .grc-modal { border-radius: 16px 16px 0 0; max-height: 90dvh; }
+}</pre>
+</div>
+</section>
+
+</div>
+</x-dc>
+</body>
+</html>
