@@ -2,27 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { modulosPara, puedeEditarTecnicos } from '../../utils/permissions';
-import { TIPOS_AVISO } from '../../utils/constants';
-import { fmtFecha, fmtHora } from '../../utils/format';
+import { fmtHora } from '../../utils/format';
+import { useEsMovil } from '../../hooks/useMediaQuery';
+import { ConfirmDialog } from '../ui';
+import BottomNav from './BottomNav';
+import MasSheet from './MasSheet';
+import { rutaPadre, tipoPantalla, tituloPara } from './rutas';
 import '../../styles/Layout.css';
-
-// Título y subtítulo del encabezado según la ruta actual
-function tituloPara(pathname, rol) {
-  const hoy = fmtFecha(new Date());
-  if (pathname.startsWith('/alertas/avisos/')) {
-    const tipo = pathname.split('/')[3];
-    return [(TIPOS_AVISO[tipo] || {}).titulo || 'Avisos', 'LISTA DE AVISOS · ALERTAS DE ENTREGA'];
-  }
-  if (pathname.startsWith('/alertas')) return ['Alertas', `PANEL OPERATIVO · ${hoy}`];
-  if (pathname.startsWith('/backlog')) return ['Backlog', 'TABLERO DE ETAPAS'];
-  if (pathname.startsWith('/ficha')) return ['Buscar placa', 'FICHA DE LA ORDEN DE TRABAJO'];
-  if (pathname.startsWith('/nueva-orden')) return ['Nueva orden', 'REGISTRO DE CLIENTE, VEHÍCULO Y ORDEN'];
-  if (pathname.startsWith('/valoracion')) return ['Valoración', 'HOJA DE PIEZAS · CESVI COLOMBIA'];
-  if (pathname.startsWith('/tecnicos'))
-    return ['Técnicos', puedeEditarTecnicos(rol) ? 'CATÁLOGO DE TÉCNICOS DEL TALLER' : 'CATÁLOGO DE TÉCNICOS · SOLO LECTURA'];
-  if (pathname.startsWith('/usuarios')) return ['Usuarios', 'CUENTAS Y ROLES DEL SISTEMA'];
-  return ['Servimacromotor', 'GRC'];
-}
 
 function useReloj() {
   const [ahora, setAhora] = useState(new Date());
@@ -38,20 +24,37 @@ export default function Layout() {
   const location = useLocation();
   const navigate = useNavigate();
   const ahora = useReloj();
-  const [menuAbierto, setMenuAbierto] = useState(false);
-  const [titulo, subtitulo] = tituloPara(location.pathname, usuario.rol);
+  const esMovil = useEsMovil();
+  const [masAbierto, setMasAbierto] = useState(false);
+  const [confirmarSalida, setConfirmarSalida] = useState(false);
+  const { pathname } = location;
+  const tipo = tipoPantalla(pathname);
+  const [titulo, subtitulo] = tituloPara(pathname, usuario.rol, esMovil);
   const modulos = modulosPara(usuario.rol);
 
-  useEffect(() => setMenuAbierto(false), [location.pathname]);
+  // La hoja "Más" se cierra al navegar
+  useEffect(() => setMasAbierto(false), [pathname]);
 
   const salir = () => {
     logout();
     navigate('/login', { replace: true });
   };
 
+  // ← / ✕ del encabezado móvil: vuelve en el historial si se llegó desde la app; si no, a la ruta padre
+  const volver = () => {
+    const idx = typeof window !== 'undefined' && window.history.state ? window.history.state.idx : 0;
+    if (idx > 0) navigate(-1);
+    else navigate(rutaPadre(pathname) || '/alertas');
+  };
+
+  const pedirSalida = () => {
+    setMasAbierto(false);
+    setConfirmarSalida(true);
+  };
+
   return (
-    <div className="grc-shell">
-      <aside className={`grc-sidebar ${menuAbierto ? 'is-open' : ''}`}>
+    <div className={`grc-shell grc-shell-${tipo}`}>
+      <aside className="grc-sidebar">
         <div className="grc-sidebar-brand">
           <div className="grc-brand-row">
             <div className="grc-brand-mark" />
@@ -80,21 +83,41 @@ export default function Layout() {
           <span className="grc-role-badge">{usuario.rol}</span>
         </div>
       </aside>
-      {menuAbierto && <div className="grc-sidebar-scrim" onClick={() => setMenuAbierto(false)} />}
 
       <main className="grc-main">
         <header className="grc-header">
           <div className="grc-header-left">
-            <button className="grc-menu-btn" aria-label="Abrir menú" onClick={() => setMenuAbierto((v) => !v)}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                <path d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
-            </button>
-            <div>
+            {esMovil && tipo !== 'raiz' && (
+              <button
+                type="button"
+                className="grc-back-btn"
+                aria-label={tipo === 'tarea' ? 'Cerrar' : 'Volver'}
+                onClick={volver}
+              >
+                {tipo === 'tarea' ? (
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                    <path d="M18 6 6 18" />
+                    <path d="m6 6 12 12" />
+                  </svg>
+                ) : (
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                    <path d="m15 18-6-6 6-6" />
+                  </svg>
+                )}
+              </button>
+            )}
+            <div className="grc-header-titulos">
               <div className="grc-header-sub">{subtitulo}</div>
               <h1 className="grc-header-title">{titulo}</h1>
             </div>
           </div>
+          {esMovil && tipo === 'raiz' && (
+            <div className="grc-sync-movil">
+              <span className="grc-dot" aria-hidden="true" />
+              <span aria-hidden="true">SINC. {fmtHora(ahora)}</span>
+              <span className="grc-visually-hidden">Sincronizado a las {fmtHora(ahora)}</span>
+            </div>
+          )}
           <div className="grc-header-actions">
             <div className="grc-sync grc-hide-mobile">
               <span className="grc-dot" style={{ background: 'var(--green)', width: 7, height: 7 }} />
@@ -119,6 +142,33 @@ export default function Layout() {
           <Outlet />
         </div>
       </main>
+
+      {/* Solo móvil: así el escritorio no consulta los críticos. En tareas no hay barra inferior. */}
+      {esMovil && tipo !== 'tarea' && <BottomNav rol={usuario.rol} masAbierto={masAbierto} onMas={() => setMasAbierto(true)} />}
+
+      <MasSheet
+        open={masAbierto}
+        onClose={() => setMasAbierto(false)}
+        usuario={usuario}
+        onNuevaOrden={() => {
+          setMasAbierto(false);
+          navigate('/nueva-orden');
+        }}
+        onCerrarSesion={pedirSalida}
+      />
+
+      <ConfirmDialog
+        open={confirmarSalida}
+        title="Cerrar sesión"
+        message="Se cerrará tu sesión en este dispositivo. Para volver a entrar necesitarás tu correo y contraseña."
+        confirmLabel="CERRAR SESIÓN"
+        danger
+        onConfirm={() => {
+          setConfirmarSalida(false);
+          salir();
+        }}
+        onCancel={() => setConfirmarSalida(false)}
+      />
     </div>
   );
 }

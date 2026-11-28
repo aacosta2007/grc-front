@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import Layout from './components/layout/Layout';
+import { ToastProvider } from './components/mobile';
 
 import LoginPage from './pages/LoginPage';
 import AlertasPage from './pages/AlertasPage';
@@ -34,7 +35,14 @@ export default function App() {
           <Route path="/no-autorizado" element={<NoAutorizadoPage />} />
 
           <Route element={<ProtectedRoute />}>
-            <Route element={<Layout />}>
+            {/* ToastProvider: useToast() disponible en todas las páginas protegidas */}
+            <Route
+              element={
+                <ToastProvider>
+                  <Layout />
+                </ToastProvider>
+              }
+            >
               <Route path="/alertas" element={conAcceso('alertas', <AlertasPage />)} />
               <Route path="/alertas/avisos/:tipo" element={conAcceso('alertas', <AvisosPage />)} />
               <Route path="/backlog" element={conAcceso('backlog', <BacklogPage />)} />
