@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import * as observacionService from '../../services/observacionService';
 import { Alert, Button, Spinner, Empty } from '../ui';
+import { ActionBar, BottomSheet, FilterChips, SkeletonCard, Switch, useToast } from '../mobile';
 import AdjuntarFotos from '../AdjuntarFotos';
 import useFotosAdjuntas from '../../hooks/useFotosAdjuntas';
+import { useEsMovil } from '../../hooks/useMediaQuery';
 import { fmtFechaHora } from '../../utils/format';
 import {
   ESTADO_ORDEN,
@@ -45,8 +47,41 @@ function ImagenAdjunta({ imagen }) {
   return <img src={url} alt={imagen.nombre || 'Foto adjunta'} className="ficha-obs-thumb" />;
 }
 
+// Una observación del historial (mismo markup en escritorio y móvil; el CSS la adapta).
+function ObservacionItem({ o }) {
+  return (
+    <div className="ficha-obs-item">
+      <div className="ficha-obs-cabecera">
+        <span className="ficha-obs-autor">{o.autor}</span>
+        <span className="grc-mono grc-muted">{fmtFechaHora(o.fecha)}</span>
+        <span className="ficha-obs-etapa">{o.etapa}</span>
+        {o.visibleCliente && <span className="ficha-obs-badge">ENVIADA AL CLIENTE</span>}
+      </div>
+      <div className="ficha-obs-texto">{o.texto}</div>
+      {o.imagenes && o.imagenes.length > 0 ? (
+        <div className="ficha-obs-fotos">
+          <div className="ficha-obs-thumbs">
+            {o.imagenes.map((img) => (
+              <ImagenAdjunta key={img.id} imagen={img} />
+            ))}
+          </div>
+          <span className="grc-mono grc-muted">
+            {o.imagenes.length} {o.imagenes.length === 1 ? 'FOTO ADJUNTA' : 'FOTOS ADJUNTAS'}
+          </span>
+        </div>
+      ) : (
+        <div className="grc-mono grc-muted" style={{ marginTop: 8 }}>SIN FOTOS</div>
+      )}
+    </div>
+  );
+}
+
 // HU-25 · Timeline de observaciones de la orden + formulario para registrar una nueva.
+// Móvil (≤900 px): historial a ancho completo y el formulario en una hoja inferior ("NUEVA OBSERVACIÓN").
 export default function TabObservaciones({ orden }) {
+  const esMovil = useEsMovil();
+  const toast = useToast();
+  const [hojaAbierta, setHojaAbierta] = useState(false);
   const [observaciones, setObservaciones] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
@@ -111,13 +146,15 @@ export default function TabObservaciones({ orden }) {
   }, [cargar]);
 
   // Nota y fotos en una sola petición: si falla no se guarda nada y se conservan texto y fotos para reintentar.
+  // Devuelve true si se guardó (en móvil cierra la hoja y muestra el toast)
   const guardar = async (e) => {
-    e.preventDefault();
-    if (!opcion || guardando) return;
+    if (e) e.preventDefault();
+    if (!opcion || guardando) return false;
     if (!texto.trim()) {
       setErrorForm(fotosSinNota ? 'Para adjuntar fotos escribe una nota.' : 'Escribe el texto de la observación.');
-      return;
+      return false;
     }
+    let ok = false;
     setGuardando(true);
     setErrorForm('');
     try {
@@ -133,13 +170,118 @@ export default function TabObservaciones({ orden }) {
       setTexto('');
       adjuntos.limpiar();
       setNotificar(false);
+      ok = true;
       await cargar();
     } catch (err) {
       setErrorForm(err.message || 'No se pudo guardar la observación.');
     } finally {
       setGuardando(false);
     }
+    return ok;
   };
+
+  if (esMovil) {
+    const cerrarHoja = () => {
+      if (guardando) return;
+      setHojaAbierta(false);
+      setErrorForm('');
+    };
+    const guardarDesdeHoja = async () => {
+      if (await guardar()) {
+        setHojaAbierta(false);
+        toast.mostrar('Observación guardada.', { tipo: 'exito' });
+      }
+    };
+    return (
+      <div className="ficha-obs-movil">
+        {cargando && <SkeletonCard lineas={4} label="Cargando observaciones…" />}
+        {error && <Alert type="error">{error}</Alert>}
+        {!cargando && !error && observaciones.length === 0 && (
+          <div className="ficha-m-vacio">Esta orden aún no tiene observaciones.</div>
+        )}
+        {!cargando && observaciones.length > 0 && (
+          <div className="ficha-obs-lista">
+            {observaciones.map((o) => (
+              <ObservacionItem key={o.id} o={o} />
+            ))}
+          </div>
+        )}
+
+        <ActionBar>
+          <Button variant="primary" onClick={() => setHojaAbierta(true)}>
+            NUEVA OBSERVACIÓN
+          </Button>
+        </ActionBar>
+
+        <BottomSheet
+          open={hojaAbierta}
+          onClose={guardando ? undefined : cerrarHoja}
+          title="Nueva observación"
+          subtitle={`${orden.placa} · ${orden.vehiculoTexto}`}
+          labelledBy="ficha-obs-hoja-title"
+          footer={
+            <>
+              <Button variant="outline" onClick={cerrarHoja} disabled={guardando}>
+                CANCELAR
+              </Button>
+              <Button
+                variant="primary"
+                onClick={guardarDesdeHoja}
+                disabled={!hayOpciones || guardando || fotosSinNota || !texto.trim()}
+              >
+                {guardando ? 'GUARDANDO…' : 'GUARDAR'}
+              </Button>
+            </>
+          }
+        >
+          {!hayOpciones && (
+            <Alert type="info">
+              Esta orden aún no tiene ingreso a cotizar, ingreso al taller ni etapas. Registra una fecha de ingreso en la
+              pestaña Reparación antes de crear observaciones.
+            </Alert>
+          )}
+          {hayOpciones && (
+            <>
+              <div className="ficha-m-campo-label" id="ficha-obs-etapa-label">
+                ETAPA
+              </div>
+              <FilterChips
+                ariaLabel="Etapa de la observación"
+                opciones={opciones.map((op) => ({ id: op.value, label: op.label }))}
+                valor={valor}
+                onChange={setSeleccion}
+              />
+              <label htmlFor="obs-texto-movil" className="ficha-m-campo-label" style={{ marginTop: 16 }}>
+                OBSERVACIÓN
+              </label>
+              <textarea
+                id="obs-texto-movil"
+                rows={4}
+                maxLength={NOTA_MAX}
+                placeholder="Detalle para el cliente o para el taller"
+                value={texto}
+                onChange={(e) => setTexto(e.target.value)}
+              />
+              <div className="ficha-contador grc-mono grc-muted">
+                {texto.length}/{NOTA_MAX}
+              </div>
+              <AdjuntarFotos adjuntos={adjuntos} disabled={guardando} sinNota={!texto.trim()} />
+              <div className="ficha-switch-fila">
+                <Switch
+                  id="obs-notificar-movil"
+                  checked={notificar}
+                  onChange={setNotificar}
+                  disabled={guardando}
+                  label="Notificar al cliente por WhatsApp"
+                />
+              </div>
+            </>
+          )}
+          {errorForm && <Alert type="error">{errorForm}</Alert>}
+        </BottomSheet>
+      </div>
+    );
+  }
 
   return (
     <div className="ficha-obs-grid">
@@ -151,31 +293,7 @@ export default function TabObservaciones({ orden }) {
         {error && <Alert type="error">{error}</Alert>}
         {!cargando && !error && observaciones.length === 0 && <Empty>Esta orden aún no tiene observaciones.</Empty>}
         {!cargando &&
-          observaciones.map((o) => (
-            <div key={o.id} className="ficha-obs-item">
-              <div className="ficha-obs-cabecera">
-                <span className="ficha-obs-autor">{o.autor}</span>
-                <span className="grc-mono grc-muted">{fmtFechaHora(o.fecha)}</span>
-                <span className="ficha-obs-etapa">{o.etapa}</span>
-                {o.visibleCliente && <span className="ficha-obs-badge">ENVIADA AL CLIENTE</span>}
-              </div>
-              <div className="ficha-obs-texto">{o.texto}</div>
-              {o.imagenes && o.imagenes.length > 0 ? (
-                <div className="ficha-obs-fotos">
-                  <div className="ficha-obs-thumbs">
-                    {o.imagenes.map((img) => (
-                      <ImagenAdjunta key={img.id} imagen={img} />
-                    ))}
-                  </div>
-                  <span className="grc-mono grc-muted">
-                    {o.imagenes.length} {o.imagenes.length === 1 ? 'FOTO ADJUNTA' : 'FOTOS ADJUNTAS'}
-                  </span>
-                </div>
-              ) : (
-                <div className="grc-mono grc-muted" style={{ marginTop: 8 }}>SIN FOTOS</div>
-              )}
-            </div>
-          ))}
+          observaciones.map((o) => <ObservacionItem key={o.id} o={o} />)}
       </div>
 
       <form className="grc-card ficha-obs-form" onSubmit={guardar}>

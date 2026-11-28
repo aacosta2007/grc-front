@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import * as observacionService from '../../services/observacionService';
-import { Alert, Spinner, Empty, Modal } from '../ui';
+import { Alert, Button, Spinner, Empty, Modal } from '../ui';
+import { BottomSheet } from '../mobile';
+import { useEsMovil } from '../../hooks/useMediaQuery';
 import { fmtFecha } from '../../utils/format';
 
 const IconFoto = () => (
@@ -37,7 +39,9 @@ function FotoImagen({ foto, className, alt, fallback = null }) {
 
 // HU-26 · Galería consolidada de solo lectura (valoración + observaciones). El backend manda el origen ya
 // etiquetado: "Valoración", el nombre de la etapa, "Ingreso a cotizar", "Ingreso al taller" o "Entrega".
+// Móvil (≤900 px): cuadrícula 2 columnas y visor en hoja inferior con ANTERIOR / SIGUIENTE fijos al pie.
 export default function TabFotografias({ orden }) {
+  const esMovil = useEsMovil();
   const [fotos, setFotos] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
@@ -95,6 +99,33 @@ export default function TabFotografias({ orden }) {
         })}
       </div>
 
+      {esMovil ? (
+        <BottomSheet
+          open={!!foto}
+          onClose={() => setVisorIdx(null)}
+          title={foto ? `Foto ${visorIdx + 1} de ${fotos.length}` : ''}
+          subtitle={foto ? `${foto.origen} · ${foto.autor} · ${fmtFecha(foto.fecha)}` : ''}
+          labelledBy="ficha-visor-titulo"
+          footer={
+            fotos.length > 1 ? (
+              <>
+                <Button variant="outline" aria-label="Foto anterior" onClick={irAnterior}>
+                  ← ANTERIOR
+                </Button>
+                <Button variant="outline" aria-label="Foto siguiente" onClick={irSiguiente}>
+                  SIGUIENTE →
+                </Button>
+              </>
+            ) : null
+          }
+        >
+          {foto && (
+            <div className="ficha-visor">
+              <FotoImagen foto={foto} alt="Fotografía de la orden" className="ficha-visor-img" fallback={<IconFoto />} />
+            </div>
+          )}
+        </BottomSheet>
+      ) : (
       <Modal open={!!foto} onClose={() => setVisorIdx(null)} width={720} labelledBy="ficha-visor-titulo">
         {foto && (
           <div className="ficha-visor">
@@ -116,6 +147,7 @@ export default function TabFotografias({ orden }) {
           </div>
         )}
       </Modal>
+      )}
     </div>
   );
 }

@@ -1,24 +1,7 @@
 import React from 'react';
 import { fmtPlaca, fmtFecha } from '../../utils/format';
+import KeyValueList from './KeyValueList';
 import { getEtapa, etapaRequiereTecnico, UBICACION, ESTADO_ORDEN } from '../../utils/constants';
-
-function Bloque({ titulo, filas }) {
-  return (
-    <div className="grc-card ficha-info-block">
-      <div className="grc-card-header">
-        <span className="grc-panel-title">{titulo}</span>
-      </div>
-      <div className="ficha-info-rows">
-        {filas.map((f) => (
-          <div key={f.k} className="ficha-info-row">
-            <span className="grc-mono grc-muted">{f.k}</span>
-            <span className="ficha-info-row-valor">{f.v}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 // HU-22 (detalle) · Vista de solo lectura con los datos consolidados de la orden.
 export default function TabInformacion({ orden }) {
@@ -80,7 +63,7 @@ export default function TabInformacion({ orden }) {
   return (
     <div className="ficha-info-grid">
       {bloques.map((b) => (
-        <Bloque key={b.titulo} titulo={b.titulo} filas={b.filas} />
+        <KeyValueList key={b.titulo} titulo={b.titulo} filas={b.filas} />
       ))}
     </div>
   );
