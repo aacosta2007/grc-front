@@ -287,3 +287,269 @@
 @media (max-width: 560px) {
   .val-visor-bar { padding: 12px 14px; }
 }
+
+/* ═════════ Móvil (≤900 px) ═════════
+   Markup propio (tarjetas, hoja de tarea, estado CESVI) que solo se pinta con useEsMovil();
+   el escritorio no usa ninguna de estas clases. */
+
+/* ───────── Lista: tarjetas ───────── */
+
+.val-tarjetas { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+.val-tarjeta {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-left-width: 4px;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+.val-tarjeta-cuerpo { padding: 14px 14px 12px; }
+.val-tarjeta-fila { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.val-tarjeta-placa { font-family: var(--font-mono); font-weight: 600; font-size: 18px; letter-spacing: 0.06em; }
+.val-tarjeta-tag {
+  border: 1px solid currentColor;
+  border-radius: var(--radius-chip);
+  padding: 3px 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+.val-tarjeta-veh { font-size: 15px; margin-top: 6px; }
+.val-tarjeta-cli { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 3px; font-size: 14px; color: var(--sub); }
+.val-tarjeta-cli > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.val-tarjeta-num { font-family: var(--font-mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+.val-tarjeta-accion {
+  width: 100%;
+  min-height: var(--tap-btn);
+  border: none;
+  border-top: 1px solid var(--line-soft);
+  border-radius: 0;
+  background: transparent;
+  color: var(--accent);
+  font-family: var(--font-condensed);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.val-tarjeta-accion:focus-visible { outline-offset: -3px; }
+
+/* ───────── Ficha en móvil: sin hoja todavía ───────── */
+
+.val-sin-hoja { border: 1px dashed var(--line); border-radius: var(--radius-card); padding: 24px 16px; margin-top: 16px; }
+.val-sin-hoja-titulo { font-family: var(--font-condensed); font-weight: 700; font-size: 20px; }
+.val-sin-hoja-texto { font-size: 14px; color: var(--sub); line-height: 1.5; margin: 6px 0 16px; }
+
+/* ───────── Hoja de valoración (tarea) ───────── */
+
+.hoja-movil { padding-bottom: 44px; } /* la nota sobre "Guardar" hace la barra más alta que su espaciador */
+.hoja-movil-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hoja-movil-tag {
+  border: 1px solid currentColor;
+  border-radius: var(--radius-chip);
+  padding: 3px 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+.hoja-movil-sub { font-size: 14px; color: var(--sub); }
+
+.hoja-movil-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--sub);
+  margin: 16px 0 6px;
+}
+.hoja-movil-label-primero { margin-top: 0; }
+.hoja-movil-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font-size: 16px;
+  line-height: 1.4;
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+  resize: vertical;
+}
+.hoja-movil-input { width: 100%; box-sizing: border-box; min-height: var(--tap-btn); font-size: 16px; border-radius: var(--radius-control); }
+
+.hoja-movil-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-card); margin-top: 16px; overflow: hidden; }
+.hoja-movil-card + .hoja-movil-card { margin-top: 12px; }
+.hoja-movil-card-pad { padding: 14px; }
+.hoja-movil-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.hoja-movil-card-title {
+  font-family: var(--font-condensed);
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.hoja-movil-agregar {
+  min-height: var(--tap);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  background: transparent;
+  border: none;
+  color: var(--accent);
+  font-family: var(--font-condensed);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hoja-movil-bloque {
+  padding: 8px 14px;
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+}
+.hoja-movil-vacio { padding: 10px 14px; font-size: 14px; color: var(--muted); }
+.hoja-movil-pieza { padding: 10px 6px 10px 14px; border-bottom: 1px solid var(--line-soft); }
+.hoja-movil-pieza-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.hoja-movil-pieza-textos { min-width: 0; padding-top: 4px; }
+.hoja-movil-pieza-nombre { font-size: 15px; overflow-wrap: anywhere; }
+.hoja-movil-pieza-grav { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-top: 3px; letter-spacing: 0.06em; }
+.hoja-movil-del {
+  width: var(--tap);
+  height: var(--tap);
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--sub);
+}
+.hoja-movil-cant { margin-top: 6px; }
+
+.hoja-movil-fotos-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.hoja-movil-conteo { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; color: var(--sub); }
+.hoja-movil-fotos-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.hoja-movil-foto-btn {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-condensed);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.hoja-movil-foto-btn-camara { border-color: var(--accent); background: var(--accent-bg-soft); font-weight: 700; }
+.hoja-movil-foto-btn-camara svg { color: var(--accent); }
+.hoja-movil-fotos-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.hoja-movil-foto {
+  position: relative;
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  background: repeating-linear-gradient(135deg, #1a1a1a 0 6px, #222 6px 12px);
+  display: flex;
+  align-items: flex-end;
+}
+.hoja-movil-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.hoja-movil-foto-label { padding: 6px; font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.hoja-movil-foto-quitar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--tap);
+  height: var(--tap);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+.hoja-movil-foto-quitar > span {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(13, 13, 13, 0.8);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+}
+
+.hoja-movil-guardar { display: flex; flex-direction: column; min-width: 0; }
+.hoja-movil-nota { font-size: 13px; color: var(--sub); line-height: 1.4; margin-bottom: 8px; }
+.grc-btn.hoja-movil-guardar-btn { min-height: var(--tap-primary); font-size: 16px; }
+.hoja-movil-sheet-cant { margin-top: 16px; }
+
+/* ───────── Vista PDF: estado CESVI + acciones + piezas ───────── */
+
+.val-movil { display: flex; flex-direction: column; gap: 12px; }
+.val-estado { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 14px; }
+.val-estado-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; }
+.val-estado-titulo { font-family: var(--font-condensed); font-weight: 700; font-size: 20px; margin-top: 6px; }
+.val-estado-ayuda { font-size: 14px; color: var(--sub); line-height: 1.5; margin: 6px 0 0; }
+.grc-btn.val-estado-btn { margin-top: 14px; min-height: var(--tap-btn); }
+
+.val-movil-acciones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.val-movil-acciones .grc-btn { min-height: var(--tap-btn); padding-left: 8px; padding-right: 8px; font-size: 14px; }
+.grc-btn.val-movil-editar { min-height: var(--tap-btn); }
+
+.val-movil-piezas { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-card); overflow: hidden; }
+.val-movil-piezas-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.val-movil-piezas-titulo { font-family: var(--font-condensed); font-weight: 700; font-size: 16px; letter-spacing: 0.06em; text-transform: uppercase; }
+.val-movil-conteo { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; color: var(--sub); }
+.val-movil-bloque { padding: 8px 14px; background: var(--bg); font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; color: var(--accent); }
+.val-movil-pieza { display: flex; justify-content: space-between; gap: 10px; padding: 11px 14px; border-bottom: 1px solid var(--line-soft); font-size: 15px; }
+.val-movil-pieza-nombre { min-width: 0; overflow-wrap: anywhere; }
+.val-movil-pieza-cant { font-family: var(--font-mono); font-size: 12px; color: var(--sub); }
+.val-movil-pieza-det { font-family: var(--font-mono); font-size: 11px; color: var(--sub); white-space: nowrap; }
+.val-movil-vacio { padding: 10px 14px; font-size: 14px; color: var(--muted); }
+
+.val-movil-hist { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 14px; }
+.val-movil-hist-fecha { width: 56px; flex: 0 0 56px; font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.val-movil-hist-texto { font-size: 14px; color: var(--sub); line-height: 1.4; }
+
+/* La hoja carta sigue en el DOM para imprimir, pero en pantalla móvil la sustituyen las tarjetas */
+@media screen and (max-width: 900px) {
+  .val-movil-impresion { display: none; }
+}
+
+/* ───────── Lista y resumen: ajustes táctiles (mismo markup que escritorio) ───────── */
+
+@media (max-width: 900px) {
+  /* nowrap: en columna con wrap cada línea toma el ancho del contenido y desborda la pantalla */
+  .val-page-toolbar { flex-direction: column; flex-wrap: nowrap; gap: 12px; }
+  .val-page-toolbar > form { max-width: none !important; min-height: var(--tap-btn); }
+  .val-page-toolbar > form button { min-width: var(--tap-btn); }
+  .val-resumen { padding: 16px 14px; gap: 16px; }
+  .val-resumen-main { min-width: 0; }
+  .val-resumen .grc-mono { color: var(--muted) !important; }
+  .val-resumen-acciones { width: 100%; }
+  .val-resumen-acciones .grc-btn { width: 100%; }
+  .val-sinresultado { padding: 24px 16px; }
+}

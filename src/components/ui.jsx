@@ -154,7 +154,7 @@ export function PlacaSearch({ value, onChange, onSearch, placeholder = 'ABC123',
         autoFocus={autoFocus}
         onChange={(e) => onChange(e.target.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 6))}
         placeholder={placeholder}
-        style={{ border: 'none', background: 'transparent', borderRadius: 0, fontFamily: 'var(--font-mono)', fontSize: 16, fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', outlineOffset: -2 }}
+        style={{ flex: 1, minWidth: 0, border: 'none', background: 'transparent', borderRadius: 0, fontFamily: 'var(--font-mono)', fontSize: 16, fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', outlineOffset: -2 }}
       />
       <button
         type="submit"

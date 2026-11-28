@@ -1,5 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Alert, Spinner } from '../ui';
+import { useNavigate } from 'react-router-dom';
+import { Alert, Button, Spinner } from '../ui';
+import { SkeletonCard } from '../mobile';
+import { useEsMovil } from '../../hooks/useMediaQuery';
 import * as ordenService from '../../services/ordenService';
 import * as valoracionService from '../../services/valoracionService';
 import HojaValoracion from './HojaValoracion';
@@ -7,11 +10,15 @@ import ValoracionPdfView from './ValoracionPdfView';
 
 // Componente compartido del módulo Valoración: lo usan ValoracionOrdenPage (/valoracion/:idOrden)
 // y la pestaña "Valoración" de la Ficha de la orden.
-// Contrato: <ValoracionPanel idOrden={number} onBack={optionalFn} />
+// Contrato: <ValoracionPanel idOrden={number} onBack={optionalFn} tarea={bool} editar={bool} />
 // - Sin valoración registrada -> hoja vacía para crear.
 // - Con valoración registrada -> vista tipo PDF (con acción EDITAR que abre la hoja precargada).
 // - Al guardar la hoja, vuelve a la vista PDF.
-export default function ValoracionPanel({ idOrden, onBack }) {
+// Móvil (≤900 px): la hoja es una tarea a pantalla completa (/valoracion/:idOrden, `tarea`). Fuera de ella
+// (pestaña de la Ficha) crear/editar navega a esa ruta; `editar` abre la hoja directamente aunque ya exista.
+export default function ValoracionPanel({ idOrden, onBack, tarea = false, editar = false }) {
+  const navigate = useNavigate();
+  const esMovil = useEsMovil();
   const [orden, setOrden] = useState(null);
   const [valoracion, setValoracion] = useState(null);
   const [modo, setModo] = useState('hoja'); // 'hoja' | 'pdf'
@@ -25,23 +32,38 @@ export default function ValoracionPanel({ idOrden, onBack }) {
       const [o, v] = await Promise.all([ordenService.getOrden(idOrden), valoracionService.getValoracion(idOrden)]);
       setOrden(o);
       setValoracion(v);
-      setModo(v ? 'pdf' : 'hoja');
+      setModo(v && !editar ? 'pdf' : 'hoja');
     } catch (e) {
       setError(e.message || 'No se pudo cargar la valoración de la orden.');
     } finally {
       setCargando(false);
     }
-  }, [idOrden]);
+  }, [idOrden, editar]);
 
   useEffect(() => {
     cargar();
   }, [cargar]);
 
-  if (cargando) return <Spinner label="CARGANDO VALORACIÓN" />;
+  // En móvil, fuera de la tarea, la hoja se abre en su propia pantalla
+  const enLinea = esMovil && !tarea;
+  const abrirTarea = (conEditar) => navigate(`/valoracion/${idOrden}${conEditar ? '?editar=1' : ''}`);
+
+  if (cargando) return esMovil ? <SkeletonCard lineas={4} label="Cargando valoración…" /> : <Spinner label="CARGANDO VALORACIÓN" />;
   if (error) return <Alert type="error">{error}</Alert>;
   if (!orden) return <Alert type="error">No se encontró la orden solicitada.</Alert>;
 
   if (modo === 'hoja') {
+    if (enLinea && !valoracion) {
+      return (
+        <div className="val-sin-hoja">
+          <div className="val-sin-hoja-titulo">Sin hoja de valoración</div>
+          <p className="val-sin-hoja-texto">Esta orden todavía no tiene piezas valoradas.</p>
+          <Button block className="val-sin-hoja-btn" onClick={() => abrirTarea(false)}>
+            CREAR HOJA
+          </Button>
+        </div>
+      );
+    }
     return (
       <HojaValoracion
         orden={orden}
@@ -60,7 +82,7 @@ export default function ValoracionPanel({ idOrden, onBack }) {
       orden={orden}
       valoracion={valoracion}
       onBack={onBack}
-      onEditar={() => setModo('hoja')}
+      onEditar={enLinea ? () => abrirTarea(true) : () => setModo('hoja')}
       onActualizado={setValoracion}
     />
   );
