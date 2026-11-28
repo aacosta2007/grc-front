@@ -78,6 +78,74 @@
 
 .avisos-open-btn { background: transparent; border: none; color: var(--accent); padding: 6px; display: flex; }
 
+/* ───────── Móvil (≤900 px) · diseño 3.2c: chips + tarjetas ───────── */
+@media (max-width: 900px) {
+  /* Chips a sangre: el scroll horizontal llega a los bordes de la pantalla */
+  .avisos-chips { margin: 0 -16px; padding: 0 16px 4px; }
+  .avisos-chips .grc-chips { padding-bottom: 0; }
+
+  .avisos-conteo {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin: 14px 0 10px;
+  }
+  .avisos-movil .grc-empty { padding: 4px 0 14px; }
+
+  .avisos-cards { display: flex; flex-direction: column; gap: 10px; }
+  .avisos-chips + .avisos-cards { margin-top: 14px; }
+
+  .avisos-card {
+    background: var(--card);
+    border: 1px solid var(--line-soft);
+    border-left: 4px solid var(--line);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+  }
+
+  /* Área que abre la ficha (separada del interruptor) */
+  .avisos-card-abrir {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    padding: 14px 14px 10px;
+    font-family: var(--font-body);
+    cursor: pointer;
+  }
+  .avisos-card-abrir:active { background: var(--bg); }
+  .avisos-card-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .avisos-card-placa { font-family: var(--font-mono); font-size: 18px; font-weight: 600; letter-spacing: 0.06em; }
+  .avisos-card-num { font-family: var(--font-mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .avisos-card-hito { display: block; font-size: 15px; font-weight: 600; margin-top: 6px; }
+  .avisos-card-datos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .avisos-card-label { display: block; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; color: var(--muted); }
+  .avisos-card-valor { display: block; font-family: var(--font-mono); font-size: 13px; color: var(--sub); margin-top: 2px; overflow-wrap: anywhere; }
+
+  .avisos-card-pie {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-top: 1px solid var(--line-soft);
+    padding: 0 8px 0 14px;
+  }
+  .avisos-card-dias { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; color: var(--sub); }
+  .avisos-card-visto { flex: none; }
+  .avisos-card-visto .grc-switch { width: auto; padding: 0 6px; gap: 10px; }
+  .avisos-card-visto .grc-switch-label {
+    font-family: var(--font-condensed);
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sub);
+  }
+}
+
 @media (max-width: 720px) {
   .avisos-cell { min-width: 0; width: 50%; border-right: none; }
   .avisos-cell-dias { width: 100%; }
