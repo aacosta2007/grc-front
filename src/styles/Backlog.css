@@ -194,3 +194,312 @@
   font-size: 12px;
   padding: 6px 8px;
 }
+
+/* ───────── Lista de destinos (hoja "Mover" del tablero móvil) ───────── */
+.backlog-destinos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.backlog-destino {
+  width: 100%;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--line-soft);
+  border-left: 4px solid var(--line);
+  border-radius: 0;
+  padding: 6px 4px 6px 12px;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.backlog-destino--completada { border-left-color: var(--green); }
+.backlog-destino--en-curso { border-left-color: var(--accent); }
+.backlog-destino.is-bloqueada { color: var(--muted); cursor: not-allowed; }
+.backlog-destino:not(.is-bloqueada):hover { background: var(--accent-bg-soft); }
+.backlog-destino-textos { display: flex; flex-direction: column; min-width: 0; }
+.backlog-destino-nombre {
+  font-family: var(--font-condensed);
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.backlog-destino-nota {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.backlog-destino--completada .backlog-destino-estado { color: var(--green); }
+.backlog-destino--en-curso .backlog-destino-estado { color: var(--accent); }
+.backlog-destino-icono { flex: none; display: flex; color: var(--muted); }
+.backlog-destino:not(.is-bloqueada) .backlog-destino-icono { color: var(--accent); }
+
+/* ───────── Tablero móvil (≤900 px): columnas de 300 px con ajuste y arrastre táctil ───────── */
+@media (max-width: 900px) {
+  .backlog-m-hint {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .backlog-m-hint.is-activo { color: var(--accent); }
+
+  /* Mapa de etapas: chips que llevan a la columna y aceptan la tarjeta durante el arrastre */
+  .backlog-m-mapa {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    margin: 0 -16px 10px;
+    padding: 0 16px 2px;
+    scrollbar-width: none;
+  }
+  .backlog-m-mapa::-webkit-scrollbar { display: none; }
+  .backlog-m-chip {
+    gap: 7px;
+    padding: 0 12px;
+    border-radius: 22px;
+    font-family: var(--font-condensed);
+    font-size: 13px;
+    transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+  }
+  .backlog-m-chip.is-valida { border-color: var(--accent); }
+  .backlog-m-chip.is-bloqueada { border-color: var(--line-soft); opacity: 0.4; }
+
+  .backlog-m-board {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 16px;
+    margin: 0 -16px;
+    padding: 0 16px;
+    height: calc(100dvh - 250px - var(--safe-bottom));
+    min-height: 380px;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .backlog-m-board::-webkit-scrollbar { display: none; }
+  .backlog-m-board.is-arrastrando { scroll-snap-type: none; }
+
+  .backlog-m-col {
+    flex: none;
+    width: 300px;
+    height: 100%;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+  }
+  .backlog-m-col--origen { border-color: var(--line-soft); }
+  .backlog-m-col--bloqueada { background: var(--locked-bg); border-color: var(--line-soft); }
+  .backlog-m-col--valida { border-style: dashed; border-color: var(--accent); }
+  .backlog-m-col--sobre {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+    background: var(--accent-bg-soft);
+  }
+
+  .backlog-m-col-header {
+    flex: none;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .backlog-m-col--bloqueada .backlog-m-col-header { border-bottom-color: var(--card); }
+  .backlog-m-col-title {
+    font-family: var(--font-condensed);
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 1.2;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .backlog-m-col-nota {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-top: 4px;
+    min-height: 14px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .backlog-m-col--origen .backlog-m-col-nota { color: var(--sub); }
+  .backlog-m-col--valida .backlog-m-col-nota,
+  .backlog-m-col--sobre .backlog-m-col-nota { color: var(--accent); }
+  .backlog-m-col-count {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--sub);
+  }
+
+  .backlog-m-col-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    scrollbar-width: none;
+  }
+  .backlog-m-col-empty {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    padding: 4px 2px;
+  }
+
+  .backlog-m-soltar {
+    flex: none;
+    height: 64px;
+    border: 2px dashed var(--accent);
+    border-radius: var(--radius-control);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-condensed);
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    background: rgba(255, 107, 26, 0.06);
+  }
+  .backlog-m-pendiente {
+    flex: none;
+    border: 1px dashed var(--accent);
+    border-radius: var(--radius-control);
+    padding: 10px 12px;
+    background: var(--accent-bg-soft);
+  }
+  .backlog-m-pendiente-placa {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 16px;
+    letter-spacing: 0.06em;
+  }
+  .backlog-m-pendiente-txt {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-top: 4px;
+  }
+
+  /* Tarjeta: el botón grande abre la ficha / arrastra; ⋯ (44 px) abre la hoja de destinos */
+  .backlog-m-card { flex: none; position: relative; transition: opacity 0.15s; }
+  .backlog-m-card.is-levantada { opacity: 0.3; }
+  .backlog-m-card-open {
+    width: 100%;
+    display: block;
+    text-align: left;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--line);
+    border-radius: var(--radius-control);
+    padding: 12px 52px 12px 12px;
+    color: var(--text);
+    font-family: var(--font-body);
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+  }
+  .backlog-m-card.is-levantada .backlog-m-card-open { border-color: var(--accent); }
+  .backlog-m-card-top,
+  .backlog-m-card-vehiculo,
+  .backlog-m-card-cliente,
+  .backlog-m-card-footer { display: flex; }
+  .backlog-m-card-top { align-items: baseline; gap: 8px; }
+  .backlog-m-card-placa {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 17px;
+    letter-spacing: 0.06em;
+  }
+  .backlog-m-card-ot { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+  .backlog-m-card-vehiculo { font-size: 14px; margin-top: 5px; }
+  .backlog-m-card-cliente { font-size: 13px; color: var(--sub); margin-top: 1px; }
+  .backlog-m-card-footer {
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--card);
+  }
+  .backlog-m-card-dias { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; }
+  .backlog-m-card-tecnico { font-size: 12px; color: var(--sub); text-align: right; }
+  .backlog-m-card-mas {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: var(--tap);
+    height: var(--tap);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-control);
+    color: var(--muted);
+    padding: 0;
+    cursor: pointer;
+  }
+  .backlog-m-card-mas:hover { color: var(--text); }
+
+  /* Tarjeta fantasma que sigue al dedo (portal en body) */
+  .backlog-m-fantasma {
+    position: fixed;
+    z-index: 1200;
+    width: 260px;
+    pointer-events: none;
+    transform: translate(-50%, -40%) rotate(3deg);
+    background: var(--bg);
+    border: 1px solid var(--accent);
+    border-left: 4px solid var(--line);
+    border-radius: var(--radius-control);
+    padding: 12px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+    color: var(--text);
+  }
+  .backlog-m-fantasma-destino {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--sub);
+    margin-top: 8px;
+  }
+  .backlog-m-fantasma-destino.is-valida { color: var(--accent); }
+  .backlog-m-fantasma-destino.is-bloqueada { color: var(--red-text); }
+}
+
+@media (max-width: 900px) and (prefers-reduced-motion: reduce) {
+  .backlog-m-col,
+  .backlog-m-chip,
+  .backlog-m-card { transition: none; }
+}
