@@ -87,3 +87,110 @@
 .tecnicos-form-acciones .grc-btn-block {
   flex: 1;
 }
+
+/* ───────── Móvil (≤900 px): tarjetas en lugar de tabla (solo se pintan con useEsMovil) ───────── */
+.tecnicos-movil-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tecnicos-movil-nuevo {
+  min-height: var(--tap-btn);
+}
+.tecnicos-movil-switch {
+  margin-top: 8px;
+}
+
+.tecnicos-tarjetas {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tecnicos-tarjeta {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-left-width: 4px;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+.tecnicos-tarjeta--activo {
+  border-left-color: var(--green);
+}
+.tecnicos-tarjeta--inactivo {
+  border-left-color: var(--muted);
+}
+
+.tecnicos-tarjeta-cuerpo {
+  padding: 14px 14px 12px;
+}
+.tecnicos-tarjeta-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tecnicos-tarjeta-nombre {
+  font-size: 16px;
+  font-weight: 600;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tecnicos-tarjeta--inactivo .tecnicos-tarjeta-nombre {
+  color: var(--sub);
+}
+.tecnicos-tarjeta-top .grc-tag {
+  flex: none;
+  white-space: nowrap;
+}
+.tecnicos-tarjeta-esp {
+  font-size: 15px;
+  margin-top: 6px;
+}
+.tecnicos-tarjeta-datos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-top: 4px;
+}
+.tecnicos-tarjeta-datos .grc-mono {
+  font-size: 12px;
+  color: var(--sub);
+  letter-spacing: 0.04em;
+}
+.tecnicos-tarjeta-curso {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+.tecnicos-tarjeta-acciones {
+  display: flex;
+  border-top: 1px solid var(--line-soft);
+}
+.tecnicos-tarjeta-btn {
+  flex: 1 1 0;
+  min-height: var(--tap-btn);
+  background: transparent;
+  border: none;
+  color: var(--accent);
+  font-family: var(--font-condensed);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.tecnicos-tarjeta-btn + .tecnicos-tarjeta-btn {
+  border-left: 1px solid var(--line-soft);
+}
+.tecnicos-tarjeta-btn--peligro {
+  color: var(--red-text);
+}
+.tecnicos-tarjeta-btn:focus-visible {
+  outline-offset: -3px;
+}

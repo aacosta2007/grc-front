@@ -168,3 +168,186 @@
     padding: 16px;
   }
 }
+
+/* Error de campo: en escritorio igual que el hint de Field */
+.nueva-orden-error {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+
+/* Pie fijo de móvil (solo se pinta en ≤900 px) */
+.nueva-orden-action {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* ───────── Móvil (≤900 px) · prototipo app.dc.html "NUEVA ORDEN" ───────── */
+@media (max-width: 900px) {
+  .nueva-orden-page {
+    max-width: none;
+  }
+
+  /* El formulario va directo sobre el fondo, sin tarjeta */
+  .nueva-orden-card {
+    background: transparent;
+    border: none;
+    padding: 0;
+  }
+
+  /* ProgressSteps aporta los segmentos; el texto "PASO n DE 4" es el propio */
+  .nueva-orden-progreso .grc-progress-texto {
+    display: none;
+  }
+  .nueva-orden-paso {
+    margin-top: 12px;
+  }
+
+  .nueva-orden-titulo {
+    font-size: 24px;
+    margin-top: 4px;
+  }
+
+  .nueva-orden-ayuda {
+    font-size: 14px;
+    margin-top: 4px;
+  }
+
+  .nueva-orden-placa-input {
+    height: 56px;
+    min-height: 56px;
+    font-size: 22px;
+    letter-spacing: 0.14em;
+    border-radius: var(--radius-control);
+  }
+
+  .nueva-orden-doc-input {
+    font-size: 17px;
+    font-weight: 500;
+  }
+
+  .nueva-orden-doc-estado {
+    font-size: 13px;
+    color: var(--sub);
+    margin-top: 6px;
+  }
+
+  .nueva-orden-error {
+    font-size: 13px;
+    color: var(--red-text);
+    margin-top: 6px;
+  }
+
+  .nueva-orden-page input[aria-invalid='true'] {
+    border-color: var(--red);
+  }
+
+  .nueva-orden-encontrado {
+    border-radius: var(--radius-card);
+    padding: 14px;
+    margin-top: 14px;
+  }
+
+  .nueva-orden-encontrado-vehiculo {
+    font-size: 16px;
+    margin-top: 6px;
+  }
+
+  .nueva-orden-encontrado-cliente {
+    font-size: 14px;
+    margin-top: 2px;
+  }
+
+  .nueva-orden-pregunta {
+    font-size: 15px;
+    margin-top: 14px;
+  }
+
+  /* Sí / No: dos botones de 48 px a lo ancho */
+  .nueva-orden-si-no {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 8px;
+  }
+  .nueva-orden-toggle {
+    min-height: var(--tap-btn);
+    padding: 0 12px;
+    border-radius: var(--radius-control);
+    font-family: var(--font-condensed);
+    font-weight: 700;
+    font-size: 16px;
+  }
+
+  .nueva-orden-placa-nueva {
+    padding: 12px 14px;
+    margin-top: 14px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    background: transparent;
+  }
+
+  .nueva-orden-bloque {
+    margin-top: 20px;
+  }
+
+  .nueva-orden-bloque-titulo {
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .nueva-orden-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Vehículo: marca/modelo y año/color en dos columnas; VIN a lo ancho */
+  .nueva-orden-grid-veh {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 10px;
+  }
+  .nueva-orden-grid-veh > :last-child {
+    grid-column: 1 / -1;
+  }
+
+  /* Pie fijo: nota de validación encima del botón */
+  .nueva-orden-action-nota {
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--muted);
+    text-align: center;
+  }
+  .nueva-orden-action .nueva-orden-crear {
+    width: 100%;
+    min-height: var(--tap-primary);
+    font-size: 16px;
+  }
+  /* La nota suma altura al pie: el espaciador también */
+  .nueva-orden-page .grc-action-bar-espacio {
+    height: calc(var(--tap-primary) + 56px);
+  }
+
+  /* Tarjeta de éxito */
+  .nueva-orden-exito {
+    border-color: var(--green);
+    border-radius: var(--radius-card);
+    padding: 20px 16px;
+  }
+  .nueva-orden-exito-nota {
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 8px 0 18px;
+  }
+  .nueva-orden-exito-acciones {
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 0;
+  }
+  .nueva-orden-exito-acciones .grc-btn {
+    width: 100%;
+    min-height: var(--tap-btn);
+  }
+  .nueva-orden-exito-acciones .nueva-orden-exito-principal {
+    min-height: var(--tap-primary);
+    font-size: 16px;
+  }
+}

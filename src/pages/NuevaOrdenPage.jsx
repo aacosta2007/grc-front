@@ -2,12 +2,29 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import * as ordenService from '../services/ordenService';
 import { Alert, Button, Field, Spinner } from '../components/ui';
+import { ActionBar, ProgressSteps } from '../components/mobile';
+import { useEsMovil } from '../hooks/useMediaQuery';
 import { esCedulaValida, fmtOrden, normalizarCedula, normalizarPlaca } from '../utils/format';
 import '../styles/NuevaOrden.css';
 
 const CORREO_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ANIO_MIN = 1950;
 const anioMax = () => new Date().getFullYear() + 1;
+const TOTAL_PASOS = 4;
+// Nombres genéricos de cada paso; el del paso actual se sustituye por `pasoTitulo`.
+const ETIQUETAS_PASOS = ['Placa del vehículo', 'Quién trae el vehículo', 'Datos faltantes', 'Todo listo'];
+
+// Error de un campo: id para aria-describedby (mismo estilo que el hint de Field en escritorio).
+const errorId = (id) => `${id}-error`;
+const ariaError = (id, msg) => (msg ? { 'aria-invalid': true, 'aria-describedby': errorId(id) } : {});
+function ErrorCampo({ id, msg }) {
+  if (!msg) return null;
+  return (
+    <div id={errorId(id)} className="nueva-orden-error">
+      {msg}
+    </div>
+  );
+}
 
 const ESTADO_INICIAL = {
   placa: '',
@@ -31,6 +48,7 @@ const ESTADO_INICIAL = {
 
 export default function NuevaOrdenPage() {
   const navigate = useNavigate();
+  const esMovil = useEsMovil();
   const [s, setS] = useState(ESTADO_INICIAL);
   const [error, setError] = useState(null);
   const [camposError, setCamposError] = useState({});
@@ -80,7 +98,6 @@ export default function NuevaOrdenPage() {
     return () => {
       cancelado = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [placaLimpia, placaCompleta]);
 
   // ── Búsqueda automática de cliente por documento (debounce 500ms) ──
@@ -233,6 +250,23 @@ export default function NuevaOrdenPage() {
     }
   };
 
+  // Mensajes de error por campo (validación local o del backend), debajo de cada input.
+  const errPlaca = errCampo('placa');
+  const errDoc = errCampo('cliente.documento');
+  const errNombre = errCampo('cliente.nombreCompleto');
+  const errCelular = errCampo('cliente.celular');
+  const errCorreo = !correoValido ? 'Correo con formato inválido.' : errCampo('cliente.correo');
+  const errMarca = errCampo('vehiculo.marca');
+  const errModelo = errCampo('vehiculo.modelo');
+  const errAnio = !anioValido ? `Debe estar entre ${ANIO_MIN} y ${anioMax()}.` : errCampo('vehiculo.anio');
+  const errColor = errCampo('vehiculo.color');
+  const errVin = errCampo('vehiculo.vin');
+
+  // El documento se describe por su estado de búsqueda y, si lo hay, por su error.
+  const docDescribe = [docEstado ? 'nv-doc-estado' : '', errDoc ? errorId('nv-doc') : ''].filter(Boolean).join(' ');
+
+  const etiquetasPasos = ETIQUETAS_PASOS.map((e, i) => (i === paso - 1 ? pasoTitulo : e));
+
   if (ordenCreada) {
     return (
       <div className="nueva-orden-page">
@@ -246,7 +280,9 @@ export default function NuevaOrdenPage() {
             pestaña Reparación.
           </p>
           <div className="nueva-orden-exito-acciones">
-            <Button onClick={() => navigate(`/ficha/${ordenCreada.id}?tab=rep`)}>VER FICHA</Button>
+            <Button className="nueva-orden-exito-principal" onClick={() => navigate(`/ficha/${ordenCreada.id}?tab=rep`)}>
+              VER FICHA
+            </Button>
             <Button variant="outline" onClick={resetTodo}>
               CREAR OTRA
             </Button>
@@ -256,16 +292,32 @@ export default function NuevaOrdenPage() {
     );
   }
 
+  const botonCrear = (
+    <Button
+      className="nueva-orden-crear"
+      onClick={crear}
+      disabled={!listoCrear || creando}
+      aria-describedby={esMovil ? 'nv-crear-nota' : undefined}
+    >
+      {creando ? 'CREANDO…' : 'CREAR ORDEN'}
+    </Button>
+  );
+
   return (
     <div className="nueva-orden-page">
       <div className="grc-card nueva-orden-card">
-        <div className="grc-mono" style={{ color: 'var(--accent)' }}>
-          PASO {paso} DE 4
+        {esMovil && (
+          <div className="nueva-orden-progreso">
+            <ProgressSteps pasoActual={paso} total={TOTAL_PASOS} etiquetas={etiquetasPasos} />
+          </div>
+        )}
+        <div className="grc-mono nueva-orden-paso" style={{ color: 'var(--accent)' }} aria-hidden={esMovil || undefined}>
+          PASO {paso} DE {TOTAL_PASOS}
         </div>
         <div className="nueva-orden-titulo">{pasoTitulo}</div>
         <div className="nueva-orden-ayuda">{pasoAyuda}</div>
 
-        <Field label="PLACA DEL VEHÍCULO" htmlFor="nv-placa" hint={errCampo('placa')} style={{ marginTop: 18 }}>
+        <Field label="PLACA DEL VEHÍCULO" htmlFor="nv-placa" style={{ marginTop: 18 }}>
           <input
             id="nv-placa"
             className="nueva-orden-placa-input"
@@ -273,8 +325,13 @@ export default function NuevaOrdenPage() {
             onChange={(e) => handlePlacaChange(e.target.value)}
             placeholder="ABC123"
             autoFocus
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
             maxLength={6}
+            {...ariaError('nv-placa', errPlaca)}
           />
+          <ErrorCampo id="nv-placa" msg={errPlaca} />
         </Field>
 
         {s.buscandoVehiculo && <Spinner label="BUSCANDO…" />}
@@ -293,11 +350,14 @@ export default function NuevaOrdenPage() {
               Propietario: {clienteVinculado ? clienteVinculado.nombre : 'Sin cliente vinculado'}
               {clienteVinculado ? ` · CC ${clienteVinculado.documento}` : ''}
             </div>
-            <div className="nueva-orden-pregunta">¿Es quien trae el vehículo?</div>
-            <div className="nueva-orden-si-no">
+            <div className="nueva-orden-pregunta" id="nv-pregunta">
+              ¿Es quien trae el vehículo?
+            </div>
+            <div className="nueva-orden-si-no" role="group" aria-labelledby="nv-pregunta">
               <button
                 type="button"
                 className={`nueva-orden-toggle ${s.traeVehiculo === 'si' ? 'is-active' : ''}`}
+                aria-pressed={s.traeVehiculo === 'si'}
                 onClick={() => set({ traeVehiculo: 'si' })}
               >
                 SÍ
@@ -305,6 +365,7 @@ export default function NuevaOrdenPage() {
               <button
                 type="button"
                 className={`nueva-orden-toggle ${s.traeVehiculo === 'no' ? 'is-active' : ''}`}
+                aria-pressed={s.traeVehiculo === 'no'}
                 onClick={() => set({ traeVehiculo: 'no' })}
               >
                 NO
@@ -318,12 +379,7 @@ export default function NuevaOrdenPage() {
         )}
 
         {pideDocumento && (
-          <Field
-            label="DOCUMENTO DE QUIEN TRAE EL VEHÍCULO"
-            htmlFor="nv-doc"
-            hint={errCampo('cliente.documento')}
-            style={{ marginTop: 16 }}
-          >
+          <Field label="DOCUMENTO DE QUIEN TRAE EL VEHÍCULO" htmlFor="nv-doc" style={{ marginTop: 16 }}>
             <input
               id="nv-doc"
               className="nueva-orden-doc-input"
@@ -332,8 +388,16 @@ export default function NuevaOrdenPage() {
               onBlur={handleDocumentoBlur}
               placeholder="1032456789"
               inputMode="numeric"
+              autoComplete="off"
+              aria-invalid={errDoc ? true : undefined}
+              aria-describedby={docDescribe || undefined}
             />
-            {docEstado && <div className="nueva-orden-doc-estado">{docEstado}</div>}
+            {docEstado && (
+              <div id="nv-doc-estado" className="nueva-orden-doc-estado" aria-live="polite">
+                {docEstado}
+              </div>
+            )}
+            <ErrorCampo id="nv-doc" msg={errDoc} />
           </Field>
         )}
 
@@ -341,34 +405,42 @@ export default function NuevaOrdenPage() {
           <div className="nueva-orden-bloque">
             <div className="nueva-orden-bloque-titulo grc-mono">DATOS DEL CLIENTE NUEVO</div>
             <div className="nueva-orden-grid">
-              <Field label="NOMBRE COMPLETO" htmlFor="nv-cli-nombre" hint={errCampo('cliente.nombreCompleto')}>
+              <Field label="NOMBRE COMPLETO" htmlFor="nv-cli-nombre">
                 <input
                   id="nv-cli-nombre"
                   value={s.clienteNombre}
                   onChange={(e) => set({ clienteNombre: e.target.value })}
                   placeholder="Diana Carolina Rojas"
+                  autoComplete="name"
+                  {...ariaError('nv-cli-nombre', errNombre)}
                 />
+                <ErrorCampo id="nv-cli-nombre" msg={errNombre} />
               </Field>
-              <Field label="CELULAR" htmlFor="nv-cli-celular" hint={errCampo('cliente.celular')}>
+              <Field label="CELULAR" htmlFor="nv-cli-celular">
                 <input
                   id="nv-cli-celular"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
                   value={s.clienteCelular}
                   onChange={(e) => set({ clienteCelular: e.target.value })}
                   placeholder="310 445 2210"
+                  {...ariaError('nv-cli-celular', errCelular)}
                 />
+                <ErrorCampo id="nv-cli-celular" msg={errCelular} />
               </Field>
-              <Field
-                label="CORREO (OPCIONAL)"
-                htmlFor="nv-cli-correo"
-                hint={!correoValido ? 'Correo con formato inválido.' : errCampo('cliente.correo')}
-              >
+              <Field label="CORREO (OPCIONAL)" htmlFor="nv-cli-correo">
                 <input
                   id="nv-cli-correo"
                   type="email"
+                  inputMode="email"
+                  autoComplete="email"
                   value={s.clienteCorreo}
                   onChange={(e) => set({ clienteCorreo: e.target.value })}
                   placeholder="diana@correo.com"
+                  {...ariaError('nv-cli-correo', errCorreo)}
                 />
+                <ErrorCampo id="nv-cli-correo" msg={errCorreo} />
               </Field>
             </div>
           </div>
@@ -378,61 +450,69 @@ export default function NuevaOrdenPage() {
           <div className="nueva-orden-bloque">
             <div className="nueva-orden-bloque-titulo grc-mono">DATOS DEL VEHÍCULO NUEVO</div>
             <div className="nueva-orden-grid nueva-orden-grid-veh">
-              <Field label="MARCA" htmlFor="nv-veh-marca" hint={errCampo('vehiculo.marca')}>
+              <Field label="MARCA" htmlFor="nv-veh-marca">
                 <input
                   id="nv-veh-marca"
                   value={s.vehMarca}
                   onChange={(e) => set({ vehMarca: e.target.value })}
                   placeholder="Chevrolet"
+                  {...ariaError('nv-veh-marca', errMarca)}
                 />
+                <ErrorCampo id="nv-veh-marca" msg={errMarca} />
               </Field>
-              <Field label="MODELO" htmlFor="nv-veh-modelo" hint={errCampo('vehiculo.modelo')}>
+              <Field label="MODELO" htmlFor="nv-veh-modelo">
                 <input
                   id="nv-veh-modelo"
                   value={s.vehModelo}
                   onChange={(e) => set({ vehModelo: e.target.value })}
                   placeholder="Onix"
+                  {...ariaError('nv-veh-modelo', errModelo)}
                 />
+                <ErrorCampo id="nv-veh-modelo" msg={errModelo} />
               </Field>
-              <Field
-                label="AÑO (OPCIONAL)"
-                htmlFor="nv-veh-anio"
-                hint={!anioValido ? `Debe estar entre ${ANIO_MIN} y ${anioMax()}.` : errCampo('vehiculo.anio')}
-              >
+              <Field label="AÑO (OPCIONAL)" htmlFor="nv-veh-anio">
                 <input
                   id="nv-veh-anio"
                   value={s.vehAnio}
                   onChange={(e) => set({ vehAnio: e.target.value.replace(/\D/g, '').slice(0, 4) })}
                   placeholder="2021"
                   inputMode="numeric"
+                  {...ariaError('nv-veh-anio', errAnio)}
                 />
+                <ErrorCampo id="nv-veh-anio" msg={errAnio} />
               </Field>
-              <Field label="COLOR" htmlFor="nv-veh-color" hint={errCampo('vehiculo.color')}>
+              <Field label="COLOR" htmlFor="nv-veh-color">
                 <input
                   id="nv-veh-color"
                   value={s.vehColor}
                   onChange={(e) => set({ vehColor: e.target.value })}
                   placeholder="Gris acero"
+                  {...ariaError('nv-veh-color', errColor)}
                 />
+                <ErrorCampo id="nv-veh-color" msg={errColor} />
               </Field>
-              <Field label="VIN (OPCIONAL)" htmlFor="nv-veh-vin" hint={errCampo('vehiculo.vin')}>
+              <Field label="VIN (OPCIONAL)" htmlFor="nv-veh-vin">
                 <input
                   id="nv-veh-vin"
                   value={s.vehVin}
                   onChange={(e) => set({ vehVin: e.target.value.toUpperCase() })}
                   placeholder="9BGKS48T0MG..."
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                  {...ariaError('nv-veh-vin', errVin)}
                 />
+                <ErrorCampo id="nv-veh-vin" msg={errVin} />
               </Field>
             </div>
           </div>
         )}
 
-        <div className="nueva-orden-footer">
-          <Button onClick={crear} disabled={!listoCrear || creando}>
-            {creando ? 'CREANDO…' : 'CREAR ORDEN'}
-          </Button>
-          <div className="nueva-orden-footer-nota">{footerNota}</div>
-        </div>
+        {!esMovil && (
+          <div className="nueva-orden-footer">
+            {botonCrear}
+            <div className="nueva-orden-footer-nota">{footerNota}</div>
+          </div>
+        )}
 
         {error && (
           <Alert type="error" style={{ marginTop: 14 }}>
@@ -440,6 +520,18 @@ export default function NuevaOrdenPage() {
           </Alert>
         )}
       </div>
+
+      {/* Móvil: pantalla de tarea (sin barra inferior), la acción queda fija al borde */}
+      {esMovil && (
+        <ActionBar sobreNav={false} className="nueva-orden-action-bar">
+          <div className="nueva-orden-action">
+            <div id="nv-crear-nota" className="nueva-orden-action-nota">
+              {footerNota}
+            </div>
+            {botonCrear}
+          </div>
+        </ActionBar>
+      )}
     </div>
   );
 }
