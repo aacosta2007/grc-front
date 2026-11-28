@@ -1,14 +1,42 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Alert, Card, Empty, Mono, PlacaSearch, Spinner } from '../components/ui';
+import { FilterChips, SkeletonCard } from '../components/mobile';
+import { useEsMovil } from '../hooks/useMediaQuery';
 import * as ordenService from '../services/ordenService';
 import * as valoracionService from '../services/valoracionService';
 import { FILTROS_VALORACION } from '../utils/constants';
 import { fmtOrden, fmtPlaca } from '../utils/format';
 import { estadoValoracionTag } from '../utils/valoracionExport';
+import { colorTextoTag } from '../components/valoracion/colorTextoTag';
 import '../styles/Valoracion.css';
 
 const FILTROS = [FILTROS_VALORACION.SIN_VALORAR, FILTROS_VALORACION.SIN_CARGAR, FILTROS_VALORACION.CARGADAS];
+
+// Móvil: la fila de la tabla como tarjeta (mismos datos y misma acción)
+function ValoracionTarjeta({ orden, onAbrir }) {
+  const tag = estadoValoracionTag(orden.estadoValoracion);
+  return (
+    <article className="val-tarjeta" style={{ borderLeftColor: tag.color }}>
+      <div className="val-tarjeta-cuerpo">
+        <div className="val-tarjeta-fila">
+          <span className="val-tarjeta-placa">{fmtPlaca(orden.placa)}</span>
+          <span className="val-tarjeta-tag" style={{ color: colorTextoTag(tag.color) }}>
+            {tag.label}
+          </span>
+        </div>
+        <div className="val-tarjeta-veh">{orden.vehiculoTexto}</div>
+        <div className="val-tarjeta-cli">
+          <span>{orden.cliente && orden.cliente.nombre}</span>
+          <span className="val-tarjeta-num">{fmtOrden(orden.numero)}</span>
+        </div>
+      </div>
+      <button type="button" className="val-tarjeta-accion" onClick={onAbrir}>
+        {orden.estadoValoracion === FILTROS_VALORACION.SIN_VALORAR ? 'CREAR HOJA →' : 'ABRIR HOJA →'}
+      </button>
+    </article>
+  );
+}
 
 function ResumenValoracion({ orden, valoracion, onAbrir, onCerrar }) {
   const tag = estadoValoracionTag(orden.estadoValoracion);
@@ -60,6 +88,7 @@ function ResumenValoracion({ orden, valoracion, onAbrir, onCerrar }) {
 
 export default function ValoracionPage() {
   const navigate = useNavigate();
+  const esMovil = useEsMovil();
   const [searchParams, setSearchParams] = useSearchParams();
   const filtroUrl = searchParams.get('filtro');
   const filtro = FILTROS.includes(filtroUrl) ? filtroUrl : FILTROS_VALORACION.SIN_VALORAR;
@@ -129,9 +158,11 @@ export default function ValoracionPage() {
   };
 
   const filtros = useMemo(() => FILTROS.map((f) => ({ id: f, label: f, n: conteo[f] ?? 0 })), [conteo]);
+  // Móvil: etiquetas cortas del estado (mismas que el tag de cada tarjeta)
+  const chips = useMemo(() => filtros.map((f) => ({ id: f.id, label: estadoValoracionTag(f.id).label, conteo: f.n })), [filtros]);
 
   return (
-    <div>
+    <div className="val-page">
       <div className="val-page-toolbar">
         <PlacaSearch
           value={placa}
@@ -141,18 +172,22 @@ export default function ValoracionPage() {
           }}
           onSearch={buscar}
         />
-        <div className="val-page-filtros">
-          {filtros.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              className={`val-filtro-btn ${filtro === f.id && !resultado ? 'is-active' : ''}`}
-              onClick={() => irAFiltro(f.id)}
-            >
-              {f.label} · {f.n}
-            </button>
-          ))}
-        </div>
+        {esMovil ? (
+          <FilterChips opciones={chips} valor={resultado ? null : filtro} onChange={irAFiltro} ariaLabel="Filtrar por estado de valoración" />
+        ) : (
+          <div className="val-page-filtros">
+            {filtros.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                className={`val-filtro-btn ${filtro === f.id && !resultado ? 'is-active' : ''}`}
+                onClick={() => irAFiltro(f.id)}
+              >
+                {f.label} · {f.n}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {buscando && <Spinner label="BUSCANDO PLACA" />}
@@ -181,9 +216,23 @@ export default function ValoracionPage() {
       {!resultado &&
         !buscando &&
         (cargando ? (
-          <Spinner label="CARGANDO ÓRDENES" />
+          esMovil ? (
+            <div className="val-tarjetas">
+              {[0, 1, 2].map((i) => (
+                <SkeletonCard key={i} lineas={3} label="Cargando órdenes…" />
+              ))}
+            </div>
+          ) : (
+            <Spinner label="CARGANDO ÓRDENES" />
+          )
         ) : filas.length === 0 ? (
           <Empty>No hay órdenes en este filtro.</Empty>
+        ) : esMovil ? (
+          <div className="val-tarjetas">
+            {filas.map((v) => (
+              <ValoracionTarjeta key={v.id} orden={v} onAbrir={() => navigate(`/valoracion/${v.id}`)} />
+            ))}
+          </div>
         ) : (
           <div className="val-tabla-wrap">
             <table>

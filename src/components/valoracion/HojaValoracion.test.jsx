@@ -1,6 +1,6 @@
 import React from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
 vi.mock('../../services/valoracionService', () => ({
   guardarValoracion: vi.fn(),
@@ -84,5 +84,115 @@ describe('HojaValoracion · cantidad de piezas', () => {
     fireEvent.change(screen.getByLabelText('NOMBRE DE LA PIEZA'), { target: { value: 'Rin' } });
     fireEvent.change(screen.getByLabelText('CANTIDAD'), { target: { value: '1000' } });
     expect(screen.getByRole('button', { name: 'AGREGAR A LA HOJA' })).toBeDisabled();
+  });
+});
+
+// ───────── Móvil (≤900 px) ─────────
+describe('HojaValoracion · móvil', () => {
+  const matchMediaOriginal = window.matchMedia;
+  const createOriginal = URL.createObjectURL;
+  const revokeOriginal = URL.revokeObjectURL;
+
+  beforeEach(() => {
+    window.matchMedia = vi.fn((query) => ({ matches: true, media: query, addEventListener: () => {}, removeEventListener: () => {} }));
+    URL.createObjectURL = vi.fn(() => 'blob:foto');
+    URL.revokeObjectURL = vi.fn();
+  });
+  afterEach(() => {
+    window.matchMedia = matchMediaOriginal;
+    URL.createObjectURL = createOriginal;
+    URL.revokeObjectURL = revokeOriginal;
+  });
+
+  const grupoCantidad = (pieza) => screen.getByRole('group', { name: `Cantidad de ${pieza}` });
+
+  it('no duplica el encabezado del AppBar y deja el guardado en la barra inferior', () => {
+    render(<HojaValoracion orden={orden} valoracion={valoracion} onSaved={vi.fn()} onCancel={vi.fn()} />);
+    expect(screen.queryByRole('button', { name: /VOLVER ATRÁS/ })).not.toBeInTheDocument();
+    expect(screen.queryByText(/HOJA DE VALORACIÓN ·/)).not.toBeInTheDocument();
+    const guardar = botonGuardar();
+    expect(guardar.closest('.grc-action-bar')).toHaveClass('grc-action-bar-sin-nav');
+    expect(screen.getByText('Al guardar se genera el PDF de la hoja y el ZIP de fotografías.')).toBeInTheDocument();
+  });
+
+  it('agrega piezas desde la hoja inferior y ajusta cantidades con el stepper', async () => {
+    valoracionService.guardarValoracion.mockResolvedValue({ id: 5 });
+    valoracionService.getValoracion.mockResolvedValue(valoracion);
+    const onSaved = vi.fn();
+    render(<HojaValoracion orden={orden} valoracion={valoracion} onSaved={onSaved} />);
+
+    // Cantidad de la pieza existente: 3 → 4
+    fireEvent.click(within(grupoCantidad('Farola')).getByRole('button', { name: 'Aumentar' }));
+    expect(within(grupoCantidad('Farola')).getByText('4')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'AGREGAR PIEZA' }));
+    const sheet = screen.getByRole('dialog', { name: 'Agregar pieza' });
+    const agregar = within(sheet).getByRole('button', { name: 'AGREGAR A LA HOJA' });
+    expect(agregar).toBeDisabled();
+
+    fireEvent.change(within(sheet).getByLabelText('NOMBRE DE LA PIEZA'), { target: { value: 'Rin' } });
+    // Reparar (por defecto) lleva gravedad; sustituir no
+    expect(within(sheet).getByRole('radiogroup', { name: 'Gravedad' })).toBeInTheDocument();
+    fireEvent.click(within(sheet).getByRole('radio', { name: 'PINTAR' }));
+    fireEvent.click(within(sheet).getByRole('radio', { name: 'GRAVE' }));
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Aumentar' }));
+    fireEvent.click(agregar);
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(within(grupoCantidad('Rin')).getByText('2')).toBeInTheDocument();
+    expect(screen.getByText('GRAVEDAD GRAVE')).toBeInTheDocument();
+
+    fireEvent.click(botonGuardar());
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(valoracionService.guardarValoracion.mock.calls[0][1].detalles).toEqual([
+      { pieza: 'Farola', accion: 'SUSTITUIR', gravedad: null, cantidad: 4, observacion: 'Izquierda' },
+      { pieza: 'Rin', accion: 'PINTAR', gravedad: 'GRAVE', cantidad: 2, observacion: null },
+    ]);
+  });
+
+  it('quita piezas con su botón de 44 px y bloquea el guardado sin piezas', () => {
+    render(<HojaValoracion orden={orden} valoracion={valoracion} onSaved={vi.fn()} />);
+    const quitar = screen.getByRole('button', { name: 'Quitar Farola' });
+    expect(quitar).toHaveClass('hoja-movil-del');
+    fireEvent.click(quitar);
+    expect(screen.queryByText('Farola')).not.toBeInTheDocument();
+    expect(botonGuardar()).toBeDisabled();
+    expect(screen.getByText('Agrega al menos una pieza para poder guardar la hoja.')).toBeInTheDocument();
+  });
+
+  it('adjunta fotos con cámara o galería, valida el tipo y las sube al guardar', async () => {
+    let resolver;
+    valoracionService.guardarValoracion.mockReturnValue(new Promise((r) => (resolver = r)));
+    valoracionService.subirImagenes.mockResolvedValue([]);
+    valoracionService.getValoracion.mockResolvedValue(valoracion);
+    const onSaved = vi.fn();
+    render(<HojaValoracion orden={orden} valoracion={valoracion} onSaved={onSaved} />);
+
+    expect(screen.getByRole('button', { name: 'TOMAR FOTO' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'GALERÍA' })).toBeInTheDocument();
+    const camara = screen.getByTestId('hoja-input-camara');
+    expect(camara).toHaveAttribute('capture', 'environment');
+
+    const foto = new File(['x'], 'golpe.jpg', { type: 'image/jpeg' });
+    fireEvent.change(camara, { target: { files: [foto] } });
+    expect(screen.getByText('1 FOTO')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Quitar foto golpe.jpg' })).toBeInTheDocument();
+
+    fireEvent.change(screen.getByTestId('hoja-input-galeria'), { target: { files: [new File(['x'], 'nota.txt', { type: 'text/plain' })] } });
+    expect(screen.getByText(/Solo se admiten fotos JPEG o PNG: nota.txt/)).toBeInTheDocument();
+    expect(screen.getByText('1 FOTO')).toBeInTheDocument();
+
+    fireEvent.click(botonGuardar());
+    expect(screen.getByRole('button', { name: 'GUARDANDO…' })).toBeDisabled();
+    resolver({ id: 5 });
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(valoracionService.subirImagenes).toHaveBeenCalledWith(5, [foto]);
+  });
+
+  it('quita una foto nueva sin subirla', () => {
+    render(<HojaValoracion orden={orden} valoracion={valoracion} onSaved={vi.fn()} />);
+    fireEvent.change(screen.getByTestId('hoja-input-galeria'), { target: { files: [new File(['x'], 'a.png', { type: 'image/png' })] } });
+    fireEvent.click(screen.getByRole('button', { name: 'Quitar foto a.png' }));
+    expect(screen.getByText('0 FOTOS')).toBeInTheDocument();
   });
 });
