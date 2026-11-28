@@ -542,7 +542,8 @@
 /* ───────── Lista y resumen: ajustes táctiles (mismo markup que escritorio) ───────── */
 
 @media (max-width: 900px) {
-  .val-page-toolbar { flex-direction: column; gap: 12px; }
+  /* nowrap: en columna con wrap cada línea toma el ancho del contenido y desborda la pantalla */
+  .val-page-toolbar { flex-direction: column; flex-wrap: nowrap; gap: 12px; }
   .val-page-toolbar > form { max-width: none !important; min-height: var(--tap-btn); }
   .val-page-toolbar > form button { min-width: var(--tap-btn); }
   .val-resumen { padding: 16px 14px; gap: 16px; }
