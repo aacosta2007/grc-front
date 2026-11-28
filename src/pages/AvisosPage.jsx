@@ -2,8 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import * as dashboardService from '../services/dashboardService';
 import { Alert, Empty, Spinner } from '../components/ui';
+import { FilterChips, SkeletonCard, Switch } from '../components/mobile';
+import { useEsMovil } from '../hooks/useMediaQuery';
 import { TIPOS_AVISO } from '../utils/constants';
-import { fmtFechaNumerica, fmtPlaca, pluralDias } from '../utils/format';
+import { fmtFechaNumerica, fmtOrden, fmtPlaca, pluralDias } from '../utils/format';
 import '../styles/Avisos.css';
 
 const CAMPO_RESUMEN = {
@@ -23,9 +25,25 @@ function colorFila(orden) {
   return 'var(--sub)';
 }
 
+// Móvil: borde izquierdo (barra) y texto de la etapa con tonos legibles sobre card
+function colorBarraMovil(orden) {
+  if (orden.alerta === 'vencido' || orden.alerta === 'critico') return 'var(--red)';
+  if (orden.alerta === 'proximo') return 'var(--accent)';
+  return 'var(--line)';
+}
+
+function colorTextoMovil(orden) {
+  if (orden.alerta === 'vencido' || orden.alerta === 'critico') return 'var(--red-text)';
+  if (orden.alerta === 'proximo') return 'var(--accent)';
+  return 'var(--sub)';
+}
+
+const textoDias = (orden) => (orden.diasEnTaller != null ? pluralDias(orden.diasEnTaller, 'EN TALLER') : 'SIN INGRESO');
+
 export default function AvisosPage() {
   const { tipo } = useParams();
   const navigate = useNavigate();
+  const esMovil = useEsMovil();
   const [resumen, setResumen] = useState(null);
   const [ordenes, setOrdenes] = useState([]);
   const [cargando, setCargando] = useState(true);
@@ -36,9 +54,12 @@ export default function AvisosPage() {
 
   useEffect(() => {
     let activo = true;
-    dashboardService.getResumenDashboard().then((r) => {
-      if (activo) setResumen(r);
-    });
+    dashboardService
+      .getResumenDashboard()
+      .then((r) => {
+        if (activo) setResumen(r);
+      })
+      .catch(() => {});
     return () => {
       activo = false;
     };
@@ -76,19 +97,97 @@ export default function AvisosPage() {
     });
   };
 
+  const conteo = (id) => (resumen ? resumen[CAMPO_RESUMEN[id]] ?? 0 : '—');
+  const irATipo = (id) => navigate(`/alertas/avisos/${id}`);
+
+  // ───────── Móvil (diseño 3.2c): chips con conteo y tarjetas ─────────
+  if (esMovil) {
+    return (
+      <div className="avisos-movil">
+        <div className="avisos-chips">
+          <FilterChips
+            ariaLabel="Tipo de aviso"
+            valor={tipo}
+            onChange={irATipo}
+            opciones={TABS.map((t) => ({ id: t.id, label: t.label, conteo: conteo(t.id) }))}
+          />
+        </div>
+
+        {cargando && (
+          <div className="avisos-cards" aria-busy="true">
+            <SkeletonCard lineas={4} label="Cargando avisos…" />
+            <SkeletonCard lineas={4} label="" />
+            <SkeletonCard lineas={4} label="" />
+          </div>
+        )}
+        {!cargando && error && <Alert type="error">{error}</Alert>}
+
+        {!cargando && !error && (
+          <>
+            <div className="avisos-conteo">
+              {ordenes.length} {ordenes.length === 1 ? 'AVISO' : 'AVISOS'}
+            </div>
+            {ordenes.length === 0 && <Empty>SIN AVISOS EN ESTE GRUPO</Empty>}
+            <div className="avisos-cards">
+              {ordenes.map((orden) => {
+                const placa = fmtPlaca(orden.placa);
+                const hito = orden.etapaActual || orden.columna || 'Sin ingreso al taller';
+                const visto = vistos.has(orden.id);
+                return (
+                  <article
+                    key={orden.id}
+                    className="avisos-card"
+                    style={{ borderLeftColor: colorBarraMovil(orden) }}
+                    aria-label={`Orden ${placa}`}
+                  >
+                    <button type="button" className="avisos-card-abrir" onClick={() => navigate(`/ficha/${orden.id}`)}>
+                      <span className="avisos-card-top">
+                        <span className="avisos-card-placa">{placa}</span>
+                        <span className="avisos-card-num">{fmtOrden(orden.id)}</span>
+                      </span>
+                      <span className="avisos-card-hito" style={{ color: colorTextoMovil(orden) }}>
+                        {hito}
+                      </span>
+                      <span className="avisos-card-datos">
+                        <span>
+                          <span className="avisos-card-label">SINIESTRO</span>
+                          <span className="avisos-card-valor">{orden.siniestro || '—'}</span>
+                        </span>
+                        <span>
+                          <span className="avisos-card-label">ENTREGA EST.</span>
+                          <span className="avisos-card-valor">{fmtFechaNumerica(orden.fechaEntregaEstimada)}</span>
+                        </span>
+                      </span>
+                    </button>
+                    <div className="avisos-card-pie">
+                      <span className="avisos-card-dias">{textoDias(orden)}</span>
+                      <div className="avisos-card-visto">
+                        <Switch label="Visto" checked={visto} onChange={() => toggleVisto(orden.id)} />
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div>
       <div className="avisos-head">
         <div className="avisos-tabs">
           {TABS.map((t) => {
             const activa = t.id === tipo;
-            const n = resumen ? resumen[CAMPO_RESUMEN[t.id]] ?? 0 : '—';
+            const n = conteo(t.id);
             return (
               <button
                 key={t.id}
                 type="button"
                 className={`avisos-tab ${activa ? 'is-active' : ''}`}
-                onClick={() => navigate(`/alertas/avisos/${t.id}`)}
+                onClick={() => irATipo(t.id)}
               >
                 <span className="grc-dot" style={{ background: t.dot }} />
                 <span>{t.label} · {n}</span>
@@ -116,7 +215,7 @@ export default function AvisosPage() {
             {ordenes.map((orden) => {
               const color = colorFila(orden);
               const hito = orden.etapaActual || orden.columna || 'Sin ingreso al taller';
-              const dias = orden.diasEnTaller != null ? pluralDias(orden.diasEnTaller, 'EN TALLER') : 'SIN INGRESO';
+              const dias = textoDias(orden);
               const visto = vistos.has(orden.id);
               return (
                 <div
