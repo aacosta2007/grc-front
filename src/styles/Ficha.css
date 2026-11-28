@@ -269,3 +269,280 @@
   .ficha-donut { width: 120px; height: 120px; flex-basis: 120px; }
   .ficha-donut-inner { width: 94px; height: 94px; }
 }
+
+/* ── KeyValueList: resets para que dl/dt/dd/h3 se vean igual que el markup anterior ── */
+.ficha-kv-titulo { margin: 0; }
+.ficha-kv,
+.ficha-kv-k,
+.ficha-kv-v { margin: 0; }
+
+/* ── Piezas que solo pinta la variante móvil ── */
+.ficha-contador { text-align: right; margin-top: 4px; }
+.ficha-switch-fila { margin-top: 10px; border-top: 1px solid var(--line-soft); }
+
+/* ════════ Móvil (≤900 px) · diseno-referencia/movil (3.3a/3.3b Ficha, 3.5b Observaciones, 3.5c Etapas) ════════ */
+@media (max-width: 900px) {
+  /* El AppBar ya tiene ← : se oculta "VOLVER A BUSCAR" */
+  .ficha-volver { display: none; }
+
+  /* Cabecera compacta */
+  .ficha-m-cabecera { display: flex; flex-direction: column; }
+  .ficha-m-placa { font-size: 26px; line-height: 1.1; }
+  .ficha-m-sub { font-size: 15px; color: var(--sub); line-height: 1.4; margin-top: 4px; }
+  .ficha-m-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .ficha-m-chip {
+    border: 1px solid currentColor;
+    border-radius: var(--radius-chip);
+    padding: 4px 10px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sub);
+  }
+  .ficha-m-chip.is-critico { color: var(--red-text); border-color: var(--red); }
+  .ficha-m-chip.is-proximo { color: var(--accent); }
+  .ficha-m-chip.is-completado { color: var(--green); }
+  .ficha-m-chip.is-entrega { border-color: var(--line); }
+
+  /* Pestañas: una sola fila con scroll horizontal, fijas al desplazar */
+  .ficha-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--bg);
+    flex-wrap: nowrap;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    margin: 14px -16px 0;
+    padding: 0 8px;
+  }
+  .ficha-tabs::-webkit-scrollbar { display: none; }
+  .ficha-tab {
+    flex: none;
+    min-height: var(--tap-btn);
+    padding: 0 12px;
+    font-family: var(--font-condensed);
+    font-size: 15px;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+  .ficha-tab.is-active { background: transparent; }
+  .ficha-tab:focus-visible { outline-offset: -3px; }
+  .ficha-tab-content { margin-top: 16px; }
+
+  /* Iconos de acción: 44 px */
+  .ficha-icon-btn { min-width: var(--tap); min-height: var(--tap); border-radius: var(--radius-control); }
+
+  /* ── Reparación: fechas en filas de 64 px ── */
+  .ficha-m-fechas { overflow: hidden; }
+  .ficha-m-fecha {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 64px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .ficha-m-fecha:last-child { border-bottom: none; }
+  .ficha-m-fecha-textos { min-width: 0; }
+  .ficha-m-fecha-label {
+    display: block;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .ficha-m-fecha-valor { font-family: var(--font-mono); font-size: 16px; font-weight: 600; margin-top: 3px; }
+  .ficha-m-fecha-acciones { display: flex; align-items: center; gap: 8px; flex: none; }
+  .ficha-m-registrada { font-size: 11px; letter-spacing: 0.08em; color: var(--sub); }
+  .ficha-m-dias { flex: 1; min-width: 0; padding: 4px 0; }
+  .ficha-m-dias-form { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .ficha-m-dias-form input { flex: 1; min-width: 0; max-width: 140px; font-family: var(--font-mono); }
+  .ficha-m-dias-form .grc-btn { min-height: var(--tap); padding: 0 16px; }
+  .ficha-m-fecha-nota { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+  .ficha-m-titulo {
+    font-family: var(--font-condensed);
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin: 24px 0 12px;
+  }
+
+  /* Barra fija: Observación (1) + Cambiar etapa (1.4) */
+  .ficha-m-barra > .grc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .ficha-m-barra > .grc-btn:last-child { flex-grow: 1.4; }
+
+  /* ── Hoja de destinos (Cambiar etapa) ── */
+  .ficha-destinos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .ficha-destino {
+    width: 100%;
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--line-soft);
+    border-radius: 0;
+    padding: 0 4px;
+    color: var(--text);
+    text-align: left;
+  }
+  .ficha-destino:disabled { color: var(--muted); cursor: not-allowed; opacity: 1; }
+  .ficha-destino-textos { display: flex; flex-direction: column; min-width: 0; }
+  .ficha-destino-nombre {
+    font-family: var(--font-condensed);
+    font-weight: 600;
+    font-size: 16px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .ficha-destino-nota { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; color: var(--muted); margin-top: 2px; }
+  .ficha-destino-icono { display: flex; flex: none; color: var(--muted); }
+  .ficha-destino-icono.is-abierta { color: var(--accent); }
+
+  /* ── Información: KeyValueList ── */
+  .ficha-info-grid { grid-template-columns: 1fr; gap: 12px; }
+  .ficha-info-block .grc-card-header { padding: 12px 14px; }
+  .ficha-kv-titulo { font-size: 16px; }
+  .ficha-info-rows { padding: 2px 14px 6px; }
+  .ficha-info-row { padding: 11px 0; align-items: baseline; }
+  .ficha-kv-k { font-size: 11px; letter-spacing: 0.08em; color: var(--muted); padding-top: 2px; flex: none; }
+  .ficha-kv-v { font-size: 15px; text-align: right; min-width: 0; overflow-wrap: anywhere; }
+
+  /* ── Observaciones: historial a ancho completo + hoja ── */
+  .ficha-obs-lista { display: flex; flex-direction: column; }
+  .ficha-obs-movil .ficha-obs-item { padding: 14px 0; }
+  .ficha-obs-autor { font-size: 15px; }
+  .ficha-obs-etapa,
+  .ficha-obs-badge { font-size: 11px; letter-spacing: 0.06em; }
+  .ficha-obs-texto { font-size: 15px; }
+  .ficha-obs-thumb { width: 56px; height: 56px; }
+  .ficha-m-vacio {
+    border: 1px dashed var(--line);
+    border-radius: var(--radius-card);
+    padding: 24px 16px;
+    font-size: 14px;
+    color: var(--sub);
+  }
+  .ficha-m-campo-label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--sub);
+    text-transform: uppercase;
+    margin: 0 0 8px;
+  }
+  .ficha-contador { font-size: 11px; }
+  .ficha-switch-fila .grc-switch { min-height: 56px; }
+
+  /* ── Fotografías ── */
+  .ficha-fotos-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ficha-foto-item { min-height: var(--tap); }
+  .ficha-foto-pie,
+  .ficha-foto-pie .grc-mono { font-size: 11px; }
+  .ficha-foto-autor { font-size: 13px; }
+  .ficha-foto-origen { align-self: flex-start; text-align: left; font-family: var(--font-mono); text-transform: uppercase; }
+  .ficha-visor-img { width: 100%; max-height: 62dvh; }
+
+  /* ── Línea de tiempo (StageTimeline) ── */
+  .ficha-timeline { list-style: none; margin: 0; padding: 0; }
+  .ficha-tl-item { display: flex; gap: 12px; }
+  .ficha-tl-riel { width: 20px; flex: none; display: flex; flex-direction: column; align-items: center; }
+  .ficha-tl-punto {
+    width: 14px;
+    height: 14px;
+    margin-top: 17px;
+    border-radius: 50%;
+    border: 2px solid var(--line);
+    background: var(--bg);
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--bg);
+  }
+  .ficha-tl-item.is-completada .ficha-tl-punto { width: 16px; height: 16px; margin-top: 16px; border-color: var(--green); background: var(--green); }
+  .ficha-tl-item.is-actual .ficha-tl-punto { border-color: var(--accent); background: var(--accent); }
+  .ficha-tl-linea { flex: 1; width: 2px; margin-top: 2px; background: var(--line-soft); }
+  .ficha-tl-item.is-completada .ficha-tl-linea { background: var(--green); }
+  .ficha-tl-cuerpo { flex: 1; min-width: 0; padding-bottom: 8px; }
+
+  .ficha-tl-nombre {
+    display: block;
+    font-family: var(--font-condensed);
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .ficha-tl-nombre-pendiente { font-weight: 600; }
+  .ficha-tl-detalle { display: block; font-size: 13px; color: var(--sub); margin-top: 2px; }
+  .ficha-tl-detalle-pendiente { color: var(--muted); }
+
+  .ficha-tl-fila { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; }
+  .ficha-tl-textos { display: flex; flex-direction: column; min-width: 0; }
+  .ficha-tl-pendiente { color: var(--sub); }
+  .ficha-tl-mover {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    text-align: left;
+    font-family: var(--font-body);
+  }
+  .ficha-tl-cta {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    white-space: nowrap;
+    flex: none;
+  }
+  .ficha-tl-obs {
+    width: var(--tap);
+    height: var(--tap);
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    color: var(--sub);
+    padding: 0;
+  }
+
+  .ficha-tl-actual {
+    background: var(--accent-bg-soft);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-card);
+    padding: 12px 14px;
+  }
+  .ficha-tl-actual-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .ficha-tl-actual .ficha-tl-nombre { font-size: 16px; }
+  .ficha-tl-encurso {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    white-space: nowrap;
+    text-transform: uppercase;
+  }
+  .ficha-tl-tecnico { font-size: 14px; color: var(--text); margin-top: 6px; }
+  .ficha-tl-dias { font-family: var(--font-mono); font-size: 12px; color: var(--sub); margin-top: 4px; }
+  .ficha-tl-alerta-critico,
+  .ficha-tl-alerta-vencido { color: var(--red-text); }
+  .ficha-tl-alerta-proximo { color: var(--accent); }
+}

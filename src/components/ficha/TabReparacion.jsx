@@ -1,11 +1,21 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import * as ordenService from '../../services/ordenService';
 import { Button, ConfirmDialog, Alert, Spinner } from '../ui';
-import { fmtFecha } from '../../utils/format';
-import { ESTADO_ORDEN, ETAPAS_REPARACION, TIPO_OBSERVACION, etapaRequiereTecnico } from '../../utils/constants';
+import { ActionBar, Skeleton, useToast } from '../mobile';
+import { useEsMovil } from '../../hooks/useMediaQuery';
+import { fmtFecha, fmtFechaCorta, diffDias } from '../../utils/format';
+import {
+  ESPECIALIDAD_LABEL,
+  ESTADO_ORDEN,
+  ETAPAS_REPARACION,
+  TIPO_OBSERVACION,
+  etapaRequiereTecnico,
+} from '../../utils/constants';
 import StageChangeModal from '../StageChangeModal';
 import EntregaModal from './EntregaModal';
 import ObservacionModal from './ObservacionModal';
+import StageTimeline from './StageTimeline';
+import DestinoEtapaSheet from './DestinoEtapaSheet';
 
 const IconCalendario = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -37,8 +47,29 @@ const IconLapiz = () => (
   </svg>
 );
 
+const IconFlechaBarra = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+    <path d="M5 12h14" />
+    <path d="m13 6 6 6-6 6" />
+  </svg>
+);
+
+const IconLapizBarra = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+    <path d="M12 20h9" />
+    <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+  </svg>
+);
+
+const textoDias = (n) => `${n} ${n === 1 ? 'día' : 'días'}`;
+const MSG_OBS_GUARDADA = 'Observación guardada. Puedes verla en la pestaña Observaciones.';
+
 // HU-23 / HU-24 · Fechas del ciclo de vida + historial de las 10 etapas de reparación.
+// Escritorio: tarjetas de fechas y de etapas. Móvil (≤900 px): filas de fechas, línea de tiempo vertical
+// y barra fija con OBSERVACIÓN / CAMBIAR ETAPA (mismos servicios y modales).
 export default function TabReparacion({ orden, onOrdenChange }) {
+  const esMovil = useEsMovil();
+  const toast = useToast();
   const [historial, setHistorial] = useState([]);
   const [cargandoHistorial, setCargandoHistorial] = useState(true);
   const [errorHistorial, setErrorHistorial] = useState('');
@@ -58,6 +89,7 @@ export default function TabReparacion({ orden, onOrdenChange }) {
 
   const [etapaModal, setEtapaModal] = useState(null);
   const [entregaModal, setEntregaModal] = useState(false);
+  const [destinoSheet, setDestinoSheet] = useState(false);
 
   const cargarHistorial = useCallback(async () => {
     setCargandoHistorial(true);
@@ -138,76 +170,163 @@ export default function TabReparacion({ orden, onOrdenChange }) {
     },
   ];
 
-  return (
-    <div className="ficha-reparacion">
-      {errorFecha && <Alert type="error">{errorFecha}</Alert>}
-      {avisoObs && <Alert type="success">{avisoObs}</Alert>}
+  // ── Móvil ──
+  // Destinos válidos: etapas sin visitar + la entrega. Si solo queda la entrega se abre directamente.
+  const destinosAbiertos = puedeCambiarEtapa ? ETAPAS_REPARACION.filter((et) => !etapasVisitadas.includes(et.id)) : [];
+  const abrirCambioEtapa = () => {
+    if (!puedeCambiarEtapa) return;
+    if (destinosAbiertos.length === 0) setEntregaModal(true);
+    else setDestinoSheet(true);
+  };
+  const elegirDestino = (destino) => {
+    setDestinoSheet(false);
+    if (destino === 'entrega') setEntregaModal(true);
+    else setEtapaModal(destino);
+  };
 
-      <div className="ficha-fechas-grid">
+  // "Observación" de la barra apunta a lo más reciente: entrega, etapa en curso o la última fecha registrada
+  const etapaEnCurso = ETAPAS_REPARACION.find((et) => et.id === orden.idEtapaActual) || null;
+  const obsDestino = !admiteObservaciones
+    ? null
+    : entregada
+    ? { tipo: TIPO_OBSERVACION.ENTREGA }
+    : etapaEnCurso && etapasVisitadas.includes(etapaEnCurso.id)
+    ? { tipo: TIPO_OBSERVACION.ETAPA, etapa: etapaEnCurso }
+    : orden.fechaIngresoReparacion
+    ? { tipo: TIPO_OBSERVACION.INGRESO_TALLER }
+    : orden.fechaIngresoCotizar
+    ? { tipo: TIPO_OBSERVACION.INGRESO_COTIZAR }
+    : null;
+
+  const timeline = [
+    ...ETAPAS_REPARACION.map((etapa) => {
+      const histEntry = historial.find((h) => h.idEtapa === etapa.id) || null;
+      const visitada = etapasVisitadas.includes(etapa.id);
+      const enCurso = !!histEntry && histEntry.fechaFin === null;
+      const tecnicoTexto = !etapaRequiereTecnico(etapa.id)
+        ? 'No requiere técnico'
+        : histEntry && histEntry.tecnico
+        ? histEntry.tecnico.nombre
+        : 'Sin asignar';
+      if (enCurso) {
+        const dias =
+          etapa.id === orden.idEtapaActual && orden.diasEnEtapa != null
+            ? orden.diasEnEtapa
+            : Math.max(0, diffDias(histEntry.fechaInicio));
+        return {
+          id: etapa.id,
+          nombre: etapa.nombre,
+          estado: 'actual',
+          tecnico: tecnicoTexto,
+          diasTexto: textoDias(dias),
+          alerta: orden.alerta,
+          detalle: `${textoDias(dias)} en la etapa · desde ${fmtFechaCorta(histEntry.fechaInicio)}`,
+        };
+      }
+      if (visitada) {
+        return {
+          id: etapa.id,
+          nombre: etapa.nombre,
+          estado: 'completada',
+          detalle: ['Completada', histEntry ? fmtFechaCorta(histEntry.fechaInicio) : null, tecnicoTexto]
+            .filter(Boolean)
+            .join(' · '),
+          onObservar: admiteObservaciones ? () => abrirObservacion(TIPO_OBSERVACION.ETAPA, etapa) : undefined,
+        };
+      }
+      return {
+        id: etapa.id,
+        nombre: etapa.nombre,
+        estado: 'pendiente',
+        detalle: etapa.especialidad ? ESPECIALIDAD_LABEL[etapa.especialidad] : 'No requiere técnico',
+        ctaLabel: 'MOVER AQUÍ',
+        onMover: puedeCambiarEtapa ? () => setEtapaModal(etapa) : undefined,
+      };
+    }),
+    entregada
+      ? {
+          id: 'entrega',
+          nombre: 'Entregado',
+          estado: 'completada',
+          detalle: `Entregada · ${fmtFechaCorta(orden.fechaEntregaReal)}`,
+          onObservar: admiteObservaciones ? () => abrirObservacion(TIPO_OBSERVACION.ENTREGA) : undefined,
+        }
+      : {
+          id: 'entrega',
+          nombre: 'Entregado',
+          estado: 'pendiente',
+          detalle: 'Fecha de entrega · sale del taller',
+          ctaLabel: 'REGISTRAR',
+          onMover: puedeCambiarEtapa ? () => setEntregaModal(true) : undefined,
+        },
+  ];
+
+  const vistaMovil = (
+    <>
+      {errorFecha && <Alert type="error">{errorFecha}</Alert>}
+
+      <section className="grc-card ficha-m-fechas" aria-label="Fechas de la orden">
         {fechasOrden.map((f) => (
-          <div key={f.key} className="grc-card ficha-fecha-card">
-            <div className="grc-mono grc-sub">{f.label.toUpperCase()}</div>
-            <div className="ficha-fecha-valor">
+          <div key={f.key} className="ficha-m-fecha">
+            <div className="ficha-m-fecha-textos">
+              <div className="ficha-m-fecha-label">{f.label.toUpperCase()}</div>
+              <div className="ficha-m-fecha-valor">{f.fecha ? fmtFecha(f.fecha) : '—'}</div>
+            </div>
+            <div className="ficha-m-fecha-acciones">
               {f.fecha ? (
-                <span className="ficha-fecha-mono">{fmtFecha(f.fecha)}</span>
+                <span className="ficha-fecha-registrada ficha-m-registrada">
+                  <IconCandado /> REGISTRADA
+                </span>
               ) : (
-                <span className="ficha-fecha-mono">—</span>
-              )}
-              <div className="ficha-card-acciones">
-                {f.fecha ? (
-                  <span className="ficha-fecha-registrada">
-                    <IconCandado /> REGISTRADA
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    className="ficha-icon-btn"
-                    title="Marcar la fecha (hoy)"
-                    aria-label={`Marcar ${f.label.toLowerCase()} hoy`}
-                    onClick={() => setConfirmFecha(f.key)}
-                  >
-                    <IconCalendario />
-                  </button>
-                )}
                 <button
                   type="button"
-                  className="ficha-icon-btn"
-                  title={f.fecha ? 'Agregar observación' : 'Primero marca la fecha'}
+                  className="ficha-icon-btn ficha-m-icon-btn"
+                  aria-label={`Marcar ${f.label.toLowerCase()} hoy`}
+                  onClick={() => setConfirmFecha(f.key)}
+                >
+                  <IconCalendario />
+                </button>
+              )}
+              {f.fecha && admiteObservaciones && (
+                <button
+                  type="button"
+                  className="ficha-icon-btn ficha-m-icon-btn"
                   aria-label={`Observación de ${f.label.toLowerCase()}`}
-                  disabled={!f.fecha || !admiteObservaciones}
                   onClick={() => abrirObservacion(f.tipoObs)}
                 >
                   <IconLapiz />
                 </button>
-              </div>
+              )}
             </div>
-            <div className="ficha-fecha-nota">{f.nota}</div>
           </div>
         ))}
 
-        <div className="grc-card ficha-fecha-card">
-          <div className="grc-mono grc-sub">DÍAS ESTIMADOS DE ENTREGA</div>
+        <div className="ficha-m-fecha">
           {orden.diasEstimadoEntrega != null ? (
             <>
-              <div className="ficha-fecha-valor">
-                <span className="ficha-fecha-mono">
-                  {orden.diasEstimadoEntrega} días · entrega {fmtFecha(orden.fechaEntregaEstimada)}
-                </span>
-                <span className="ficha-fecha-registrada">
-                  <IconCandado /> REGISTRADA
-                </span>
+              <div className="ficha-m-fecha-textos">
+                <div className="ficha-m-fecha-label">DÍAS ESTIMADOS</div>
+                <div className="ficha-m-fecha-valor">
+                  {textoDias(orden.diasEstimadoEntrega)} · {fmtFechaCorta(orden.fechaEntregaEstimada)}
+                </div>
               </div>
-              <div className="ficha-fecha-nota">Campo numérico · define las alertas</div>
+              <span className="ficha-fecha-registrada ficha-m-registrada">
+                <IconCandado /> REGISTRADA
+              </span>
             </>
           ) : (
-            <>
-              <div className="ficha-fecha-dias-form">
+            <div className="ficha-m-dias">
+              <label htmlFor="ficha-m-dias-input" className="ficha-m-fecha-label">
+                DÍAS ESTIMADOS DE ENTREGA
+              </label>
+              <div className="ficha-m-dias-form">
                 <input
+                  id="ficha-m-dias-input"
                   type="number"
+                  inputMode="numeric"
                   min="1"
                   max="30"
                   step="1"
-                  aria-label="Días estimados de entrega"
                   value={diasEstimados}
                   disabled={!orden.fechaIngresoReparacion}
                   onChange={(e) => setDiasEstimados(e.target.value)}
@@ -220,121 +339,246 @@ export default function TabReparacion({ orden, onOrdenChange }) {
                   GUARDAR
                 </Button>
               </div>
-              <div className="ficha-fecha-nota">
-                {orden.fechaIngresoReparacion
-                  ? 'Campo numérico · define las alertas'
-                  : 'Primero registra el ingreso al taller'}
+              <div className="ficha-m-fecha-nota">
+                {orden.fechaIngresoReparacion ? 'Entre 1 y 30 · define las alertas' : 'Primero registra el ingreso al taller'}
               </div>
-            </>
+            </div>
           )}
         </div>
-      </div>
+      </section>
+      {errorDias && <Alert type="error">{errorDias}</Alert>}
 
-      <div className="ficha-etapas-encabezado">
-        <div className="grc-section-title">Proceso de reparación</div>
-        <div className="grc-sub" style={{ fontSize: 13 }}>
-          La flecha cambia la orden a esa etapa · el lápiz agrega una observación a una etapa ya visitada
-        </div>
-      </div>
-
+      <h2 className="ficha-m-titulo">Proceso de reparación</h2>
       {errorHistorial && <Alert type="error">{errorHistorial}</Alert>}
       {cargandoHistorial ? (
-        <Spinner label="CARGANDO HISTORIAL" />
+        <div role="status" aria-busy="true">
+          <span className="grc-visually-hidden">Cargando historial</span>
+          <Skeleton lineas={8} alto={14} />
+        </div>
       ) : (
-        <div className="ficha-etapas-grid">
-          {ETAPAS_REPARACION.map((etapa) => {
-            const histEntry = historial.find((h) => h.idEtapa === etapa.id) || null;
-            const visitada = etapasVisitadas.includes(etapa.id);
-            const enCurso = histEntry && histEntry.fechaFin === null;
-            const estado = enCurso ? 'EN CURSO' : visitada ? 'COMPLETADA' : 'PENDIENTE';
-            const color = enCurso ? 'var(--accent)' : visitada ? 'var(--green)' : 'var(--line)';
-            const tecnicoTexto = !etapaRequiereTecnico(etapa.id)
-              ? 'No requiere técnico'
-              : histEntry && histEntry.tecnico
-              ? histEntry.tecnico.nombre
-              : 'Sin asignar';
-            const fechaTexto = histEntry ? fmtFecha(histEntry.fechaInicio) : '—';
-            const mostrarCambio = !visitada && puedeCambiarEtapa;
-            const puedeObservar = visitada && admiteObservaciones;
+        <StageTimeline etapas={timeline} />
+      )}
 
-            return (
-              <div key={etapa.id} className="grc-card ficha-etapa-card" style={{ borderLeft: `3px solid ${color}` }}>
-                <div className="ficha-etapa-top">
-                  <div className="ficha-etapa-nombre">{etapa.nombre}</div>
+      <ActionBar className="ficha-m-barra">
+        <Button
+          variant="outline"
+          disabled={!obsDestino}
+          onClick={() => obsDestino && abrirObservacion(obsDestino.tipo, obsDestino.etapa || null)}
+        >
+          <IconLapizBarra /> OBSERVACIÓN
+        </Button>
+        <Button variant="primary" disabled={!puedeCambiarEtapa} onClick={abrirCambioEtapa}>
+          <IconFlechaBarra /> CAMBIAR ETAPA
+        </Button>
+      </ActionBar>
+
+      <DestinoEtapaSheet open={destinoSheet} orden={orden} onClose={() => setDestinoSheet(false)} onElegir={elegirDestino} />
+    </>
+  );
+
+  return (
+    <div className="ficha-reparacion">
+      {esMovil ? (
+        vistaMovil
+      ) : (
+        <>
+          {errorFecha && <Alert type="error">{errorFecha}</Alert>}
+          {avisoObs && <Alert type="success">{avisoObs}</Alert>}
+
+          <div className="ficha-fechas-grid">
+            {fechasOrden.map((f) => (
+              <div key={f.key} className="grc-card ficha-fecha-card">
+                <div className="grc-mono grc-sub">{f.label.toUpperCase()}</div>
+                <div className="ficha-fecha-valor">
+                  {f.fecha ? (
+                    <span className="ficha-fecha-mono">{fmtFecha(f.fecha)}</span>
+                  ) : (
+                    <span className="ficha-fecha-mono">—</span>
+                  )}
                   <div className="ficha-card-acciones">
-                    {mostrarCambio && (
+                    {f.fecha ? (
+                      <span className="ficha-fecha-registrada">
+                        <IconCandado /> REGISTRADA
+                      </span>
+                    ) : (
                       <button
                         type="button"
                         className="ficha-icon-btn"
-                        title="Cambiar a esta etapa"
-                        aria-label={`Cambiar a ${etapa.nombre}`}
-                        onClick={() => setEtapaModal(etapa)}
+                        title="Marcar la fecha (hoy)"
+                        aria-label={`Marcar ${f.label.toLowerCase()} hoy`}
+                        onClick={() => setConfirmFecha(f.key)}
                       >
-                        <IconFlecha />
+                        <IconCalendario />
                       </button>
                     )}
-                    {puedeObservar && (
+                    <button
+                      type="button"
+                      className="ficha-icon-btn"
+                      title={f.fecha ? 'Agregar observación' : 'Primero marca la fecha'}
+                      aria-label={`Observación de ${f.label.toLowerCase()}`}
+                      disabled={!f.fecha || !admiteObservaciones}
+                      onClick={() => abrirObservacion(f.tipoObs)}
+                    >
+                      <IconLapiz />
+                    </button>
+                  </div>
+                </div>
+                <div className="ficha-fecha-nota">{f.nota}</div>
+              </div>
+            ))}
+
+            <div className="grc-card ficha-fecha-card">
+              <div className="grc-mono grc-sub">DÍAS ESTIMADOS DE ENTREGA</div>
+              {orden.diasEstimadoEntrega != null ? (
+                <>
+                  <div className="ficha-fecha-valor">
+                    <span className="ficha-fecha-mono">
+                      {orden.diasEstimadoEntrega} días · entrega {fmtFecha(orden.fechaEntregaEstimada)}
+                    </span>
+                    <span className="ficha-fecha-registrada">
+                      <IconCandado /> REGISTRADA
+                    </span>
+                  </div>
+                  <div className="ficha-fecha-nota">Campo numérico · define las alertas</div>
+                </>
+              ) : (
+                <>
+                  <div className="ficha-fecha-dias-form">
+                    <input
+                      type="number"
+                      min="1"
+                      max="30"
+                      step="1"
+                      aria-label="Días estimados de entrega"
+                      value={diasEstimados}
+                      disabled={!orden.fechaIngresoReparacion}
+                      onChange={(e) => setDiasEstimados(e.target.value)}
+                    />
+                    <Button
+                      size="sm"
+                      disabled={!orden.fechaIngresoReparacion || !diasValidos}
+                      onClick={() => setConfirmDias(true)}
+                    >
+                      GUARDAR
+                    </Button>
+                  </div>
+                  <div className="ficha-fecha-nota">
+                    {orden.fechaIngresoReparacion
+                      ? 'Campo numérico · define las alertas'
+                      : 'Primero registra el ingreso al taller'}
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+
+          <div className="ficha-etapas-encabezado">
+            <div className="grc-section-title">Proceso de reparación</div>
+            <div className="grc-sub" style={{ fontSize: 13 }}>
+              La flecha cambia la orden a esa etapa · el lápiz agrega una observación a una etapa ya visitada
+            </div>
+          </div>
+
+          {errorHistorial && <Alert type="error">{errorHistorial}</Alert>}
+          {cargandoHistorial ? (
+            <Spinner label="CARGANDO HISTORIAL" />
+          ) : (
+            <div className="ficha-etapas-grid">
+              {ETAPAS_REPARACION.map((etapa) => {
+                const histEntry = historial.find((h) => h.idEtapa === etapa.id) || null;
+                const visitada = etapasVisitadas.includes(etapa.id);
+                const enCurso = histEntry && histEntry.fechaFin === null;
+                const estado = enCurso ? 'EN CURSO' : visitada ? 'COMPLETADA' : 'PENDIENTE';
+                const color = enCurso ? 'var(--accent)' : visitada ? 'var(--green)' : 'var(--line)';
+                const tecnicoTexto = !etapaRequiereTecnico(etapa.id)
+                  ? 'No requiere técnico'
+                  : histEntry && histEntry.tecnico
+                  ? histEntry.tecnico.nombre
+                  : 'Sin asignar';
+                const fechaTexto = histEntry ? fmtFecha(histEntry.fechaInicio) : '—';
+                const mostrarCambio = !visitada && puedeCambiarEtapa;
+                const puedeObservar = visitada && admiteObservaciones;
+
+                return (
+                  <div key={etapa.id} className="grc-card ficha-etapa-card" style={{ borderLeft: `3px solid ${color}` }}>
+                    <div className="ficha-etapa-top">
+                      <div className="ficha-etapa-nombre">{etapa.nombre}</div>
+                      <div className="ficha-card-acciones">
+                        {mostrarCambio && (
+                          <button
+                            type="button"
+                            className="ficha-icon-btn"
+                            title="Cambiar a esta etapa"
+                            aria-label={`Cambiar a ${etapa.nombre}`}
+                            onClick={() => setEtapaModal(etapa)}
+                          >
+                            <IconFlecha />
+                          </button>
+                        )}
+                        {puedeObservar && (
+                          <button
+                            type="button"
+                            className="ficha-icon-btn"
+                            title="Agregar observación"
+                            aria-label={`Observación de ${etapa.nombre}`}
+                            onClick={() => abrirObservacion(TIPO_OBSERVACION.ETAPA, etapa)}
+                          >
+                            <IconLapiz />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    <div className="ficha-etapa-tecnico">{tecnicoTexto}</div>
+                    <div className="ficha-etapa-pie">
+                      <span className="grc-mono" style={{ color }}>{estado}</span>
+                      <span className="grc-mono grc-muted">{fechaTexto}</span>
+                    </div>
+                  </div>
+                );
+              })}
+
+              <div
+                className="grc-card ficha-etapa-card"
+                style={{ borderLeft: `3px solid ${entregada ? 'var(--green)' : 'var(--line)'}` }}
+              >
+                <div className="ficha-etapa-top">
+                  <div className="ficha-etapa-nombre">Entregado</div>
+                  <div className="ficha-card-acciones">
+                    {puedeCambiarEtapa && (
+                      <button
+                        type="button"
+                        className="ficha-icon-btn"
+                        title="Registrar la entrega (hoy)"
+                        aria-label="Registrar la entrega hoy"
+                        onClick={() => setEntregaModal(true)}
+                      >
+                        <IconCalendario />
+                      </button>
+                    )}
+                    {entregada && admiteObservaciones && (
                       <button
                         type="button"
                         className="ficha-icon-btn"
                         title="Agregar observación"
-                        aria-label={`Observación de ${etapa.nombre}`}
-                        onClick={() => abrirObservacion(TIPO_OBSERVACION.ETAPA, etapa)}
+                        aria-label="Observación de la entrega"
+                        onClick={() => abrirObservacion(TIPO_OBSERVACION.ENTREGA)}
                       >
                         <IconLapiz />
                       </button>
                     )}
                   </div>
                 </div>
-                <div className="ficha-etapa-tecnico">{tecnicoTexto}</div>
+                <div className="ficha-etapa-tecnico">Fecha de entrega · pasa a Entregado</div>
                 <div className="ficha-etapa-pie">
-                  <span className="grc-mono" style={{ color }}>{estado}</span>
-                  <span className="grc-mono grc-muted">{fechaTexto}</span>
+                  <span className="grc-mono" style={{ color: entregada ? 'var(--green)' : 'var(--line)' }}>
+                    {entregada ? 'ENTREGADA' : 'PENDIENTE'}
+                  </span>
+                  <span className="grc-mono grc-muted">{entregada ? fmtFecha(orden.fechaEntregaReal) : '—'}</span>
                 </div>
               </div>
-            );
-          })}
-
-          <div
-            className="grc-card ficha-etapa-card"
-            style={{ borderLeft: `3px solid ${entregada ? 'var(--green)' : 'var(--line)'}` }}
-          >
-            <div className="ficha-etapa-top">
-              <div className="ficha-etapa-nombre">Entregado</div>
-              <div className="ficha-card-acciones">
-                {puedeCambiarEtapa && (
-                  <button
-                    type="button"
-                    className="ficha-icon-btn"
-                    title="Registrar la entrega (hoy)"
-                    aria-label="Registrar la entrega hoy"
-                    onClick={() => setEntregaModal(true)}
-                  >
-                    <IconCalendario />
-                  </button>
-                )}
-                {entregada && admiteObservaciones && (
-                  <button
-                    type="button"
-                    className="ficha-icon-btn"
-                    title="Agregar observación"
-                    aria-label="Observación de la entrega"
-                    onClick={() => abrirObservacion(TIPO_OBSERVACION.ENTREGA)}
-                  >
-                    <IconLapiz />
-                  </button>
-                )}
-              </div>
             </div>
-            <div className="ficha-etapa-tecnico">Fecha de entrega · pasa a Entregado</div>
-            <div className="ficha-etapa-pie">
-              <span className="grc-mono" style={{ color: entregada ? 'var(--green)' : 'var(--line)' }}>
-                {entregada ? 'ENTREGADA' : 'PENDIENTE'}
-              </span>
-              <span className="grc-mono grc-muted">{entregada ? fmtFecha(orden.fechaEntregaReal) : '—'}</span>
-            </div>
-          </div>
-        </div>
+          )}
+        </>
       )}
 
       <ConfirmDialog
@@ -356,7 +600,8 @@ export default function TabReparacion({ orden, onOrdenChange }) {
           onClose={() => setObsModal(null)}
           onSaved={() => {
             setObsModal(null);
-            setAvisoObs('Observación guardada. Puedes verla en la pestaña Observaciones.');
+            if (esMovil) toast.mostrar(MSG_OBS_GUARDADA, { tipo: 'exito' });
+            else setAvisoObs(MSG_OBS_GUARDADA);
           }}
         />
       )}
@@ -370,7 +615,7 @@ export default function TabReparacion({ orden, onOrdenChange }) {
         onConfirm={confirmarDias}
         onCancel={() => (busyDias ? null : setConfirmDias(false))}
       />
-      {errorDias && <Alert type="error">{errorDias}</Alert>}
+      {!esMovil && errorDias && <Alert type="error">{errorDias}</Alert>}
 
       {entregaModal && (
         <EntregaModal
