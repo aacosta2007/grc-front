@@ -32,7 +32,8 @@ export default function Layout() {
   const esSuper = esSuperAdmin(usuario.rol);
   const enTaller = esSuper && Boolean(tallerActivo);
   const [titulo, subtitulo] = tituloPara(pathname, rol, esMovil);
-  const modulos = modulosPara(rol);
+  // En modo taller el módulo Usuarios (global) mostraría usuarios de todos los talleres.
+  const modulos = modulosPara(rol).filter((m) => !(enTaller && m.id === 'usuarios'));
 
   // La hoja "Más" se cierra al navegar
   useEffect(() => setMasAbierto(false), [pathname]);
@@ -182,6 +183,7 @@ export default function Layout() {
         onClose={() => setMasAbierto(false)}
         usuario={usuario}
         rol={rol}
+        ocultarUsuarios={enTaller}
         onNuevaOrden={() => {
           setMasAbierto(false);
           navigate('/nueva-orden');

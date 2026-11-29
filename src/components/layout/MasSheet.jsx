@@ -5,8 +5,12 @@ import { Link } from 'react-router-dom';
 import { BottomSheet } from '../mobile';
 import { modulosPara, puedeEditarTecnicos } from '../../utils/permissions';
 
-export default function MasSheet({ open, onClose, usuario, rol, onNuevaOrden, onCerrarSesion }) {
-  const ids = new Set(modulosPara(rol).map((m) => m.id));
+export default function MasSheet({ open, onClose, usuario, rol, ocultarUsuarios = false, onNuevaOrden, onCerrarSesion }) {
+  const ids = new Set(
+    modulosPara(rol)
+      .filter((m) => !(ocultarUsuarios && m.id === 'usuarios'))
+      .map((m) => m.id)
+  );
 
   return (
     <BottomSheet open={open} onClose={onClose} title="Más opciones" subtitle="Servimacromotor · GRC Colisión">
