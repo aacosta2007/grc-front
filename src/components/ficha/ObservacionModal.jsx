@@ -20,7 +20,7 @@ export default function ObservacionModal({ orden, tipo, etapa = null, entregada 
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState('');
 
-  const puedeGuardar = !guardando && !!nota.trim();
+  const puedeGuardar = !guardando && !adjuntos.procesando && !!nota.trim();
 
   const guardar = async () => {
     if (!puedeGuardar) return;

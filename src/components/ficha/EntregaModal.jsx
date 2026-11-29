@@ -22,7 +22,7 @@ export default function EntregaModal({ orden, onClose, onSaved }) {
   const fotosSinNota = adjuntos.fotos.length > 0 && !nota.trim();
 
   const guardar = async () => {
-    if (guardando || fotosSinNota) return;
+    if (guardando || fotosSinNota || adjuntos.procesando) return;
     setGuardando(true);
     setError('');
     try {
@@ -68,7 +68,7 @@ export default function EntregaModal({ orden, onClose, onSaved }) {
             <Button variant="outline" onClick={onClose} disabled={guardando}>
               CANCELAR
             </Button>
-            <Button variant="primary" onClick={guardar} disabled={guardando || fotosSinNota}>
+            <Button variant="primary" onClick={guardar} disabled={guardando || fotosSinNota || adjuntos.procesando}>
               {guardando ? 'GUARDANDO…' : 'REGISTRAR ENTREGA'}
             </Button>
           </>
@@ -124,7 +124,7 @@ export default function EntregaModal({ orden, onClose, onSaved }) {
           <Button variant="outline" onClick={onClose} disabled={guardando}>
             CANCELAR
           </Button>
-          <Button variant="primary" onClick={guardar} disabled={guardando || fotosSinNota}>
+          <Button variant="primary" onClick={guardar} disabled={guardando || fotosSinNota || adjuntos.procesando}>
             {guardando ? 'GUARDANDO…' : 'ENTREGAR VEHÍCULO'}
           </Button>
         </div>

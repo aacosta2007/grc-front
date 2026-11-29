@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { FOTO_TIPOS, MSG_FOTOS_SIN_NOTA } from '../utils/constants';
+import { FOTO_TIPOS, FOTOS_MAX_CANTIDAD, MSG_FOTOS_SIN_NOTA } from '../utils/constants';
 import { useEsMovil } from '../hooks/useMediaQuery';
 import '../styles/AdjuntarFotos.css';
 
@@ -21,8 +21,9 @@ const IconGaleria = () => (
 // Selector de fotos con preview, compartido por observaciones, cambio de etapa, entrega e ingresos.
 // adjuntos: el resultado de useFotosAdjuntas(). sinNota: la nota está vacía (fotos sin nota → aviso).
 // En móvil (≤900 px) se divide en "Tomar foto" (cámara trasera) y "Galería"; la validación es la misma.
+// Las fotos se comprimen antes de aceptarse: mientras tanto se muestra el avance y el contador N/150.
 export default function AdjuntarFotos({ adjuntos, disabled = false, sinNota = false }) {
-  const { fotos, agregar, quitar, error } = adjuntos;
+  const { fotos, agregar, quitar, error, procesando, progreso, max = FOTOS_MAX_CANTIDAD } = adjuntos;
   const esMovil = useEsMovil();
   const camaraRef = useRef(null);
   const galeriaRef = useRef(null);
@@ -81,11 +82,11 @@ export default function AdjuntarFotos({ adjuntos, disabled = false, sinNota = fa
             aria-hidden="true"
             data-testid="adjfotos-galeria"
           />
-          <div className="adjfotos-ayuda">JPEG/PNG · máx. 10 MB c/u</div>
+          <div className="adjfotos-ayuda">JPEG/PNG · hasta {max} fotos</div>
         </>
       ) : (
         <label className={`adjfotos-btn${disabled ? ' is-disabled' : ''}`}>
-          ADJUNTAR FOTOS · JPEG/PNG, MÁX. 10 MB C/U
+          ADJUNTAR FOTOS · JPEG/PNG, HASTA {max}
           <input
             type="file"
             accept={FOTO_TIPOS.join(',')}
@@ -95,6 +96,21 @@ export default function AdjuntarFotos({ adjuntos, disabled = false, sinNota = fa
             className="grc-visually-hidden"
           />
         </label>
+      )}
+
+      {(procesando || fotos.length > 0) && (
+        <div className="adjfotos-estado" aria-live="polite">
+          {procesando && progreso ? (
+            <span className="adjfotos-procesando">
+              Comprimiendo fotos… {progreso.hechas}/{progreso.total}
+            </span>
+          ) : (
+            <span />
+          )}
+          <span className="adjfotos-contador">
+            {fotos.length}/{max}
+          </span>
+        </div>
       )}
 
       {fotos.length > 0 && (

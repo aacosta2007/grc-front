@@ -106,3 +106,18 @@
   .adjfotos-error { font-size: 13px; color: var(--red-text); }
   .adjfotos-aviso { font-size: 13px; }
 }
+
+/* Avance de la compresión y contador N/150 */
+.adjfotos-estado {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--sub);
+}
+.adjfotos-procesando { color: var(--accent); }
+.adjfotos-contador { margin-left: auto; }
