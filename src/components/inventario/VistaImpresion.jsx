@@ -18,7 +18,7 @@ const imagenesListas = (raiz) =>
 
 // Vista previa de la hoja (tamaño carta) sobre la app. Al imprimir, el CSS de @media print oculta
 // todo lo demás (sidebar, encabezado, botones) y deja solo las hojas.
-// No llama a window.print() hasta que cargaron las firmas y las fotos (object URLs de 2.4).
+// No llama a window.print() hasta que cargaron las firmas (object URLs de 2.4).
 export default function VistaImpresion({ numero, acta, archivos, onCerrar }) {
   const hojasRef = useRef(null);
   const [preparando, setPreparando] = useState(false);
