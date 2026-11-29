@@ -203,6 +203,27 @@ describe('TabInventario · formulario', () => {
   });
 });
 
+describe('TabInventario · dos personas a la vez', () => {
+  it('ante el 409 genérico recarga y muestra el acta que guardó la otra persona', async () => {
+    inventarioService.getInventario.mockResolvedValueOnce(null).mockResolvedValueOnce(acta);
+    inventarioService.crearInventario.mockRejectedValue(Object.assign(new Error('El registro ya existe'), { status: 409 }));
+    pintar();
+    fireEvent.change(await screen.findByLabelText('KILOMETRAJE'), { target: { value: '10' } });
+    fireEvent.click(screen.getByRole('radio', { name: 'Nivel Lleno' }));
+    fireEvent.click(screen.getByRole('button', { name: 'SIN DAÑOS VISIBLES' }));
+    fireEvent.click(screen.getByRole('button', { name: 'TODOS BUENOS' }));
+    fireEvent.click(screen.getByRole('button', { name: 'TODO SÍ' }));
+    fireEvent.click(screen.getByRole('button', { name: /Firmar FIRMA TALLER/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Firmar FIRMA CLIENTE/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'FINALIZAR E IMPRIMIR' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'GUARDAR E IMPRIMIR' }));
+
+    expect(await screen.findByText(/Otra persona ya registró el inventario/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'VISTA PREVIA / IMPRIMIR' })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+
 describe('TabInventario · eliminar', () => {
   it('pide motivo, elimina y recarga la ficha', async () => {
     const recargar = vi.fn();

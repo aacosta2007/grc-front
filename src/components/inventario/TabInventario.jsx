@@ -25,6 +25,7 @@ export default function TabInventario({ orden, recargar, irATab }) {
   const [error, setError] = useState('');
   const [imprimiendo, setImprimiendo] = useState(false);
   const [eliminando, setEliminando] = useState(false);
+  const [aviso, setAviso] = useState('');
   const archivos = useArchivosInventario(acta);
 
   const cargar = useCallback(async () => {
@@ -47,6 +48,19 @@ export default function TabInventario({ orden, recargar, irATab }) {
   }, [cargar]);
 
   const cerrarImpresion = useCallback(() => setImprimiendo(false), []);
+
+  // 409 al crear: si el acta ya existe (otra persona la guardó primero), se muestra esa
+  const resolverConflicto = async () => {
+    try {
+      const existente = await inventarioService.getInventario(orden.id);
+      if (!existente) return false;
+      setActa(existente);
+      setAviso('Otra persona ya registró el inventario de esta orden. Este es el acta guardada; el formulario no se envió.');
+      return true;
+    } catch {
+      return false;
+    }
+  };
 
   if (cargando) return <Spinner label="CARGANDO INVENTARIO" />;
   if (error) {
@@ -87,6 +101,7 @@ export default function TabInventario({ orden, recargar, irATab }) {
         <InventarioForm
           orden={orden}
           catalogo={catalogo || []}
+          onConflicto={resolverConflicto}
           onCreada={(nueva) => {
             setActa(nueva);
             setImprimiendo(true);
@@ -99,6 +114,11 @@ export default function TabInventario({ orden, recargar, irATab }) {
 
   return (
     <div className="inv-tab">
+      {aviso && (
+        <Alert type="info" style={{ marginBottom: 14 }}>
+          {aviso}
+        </Alert>
+      )}
       <ActaInventario
         orden={orden}
         acta={acta}

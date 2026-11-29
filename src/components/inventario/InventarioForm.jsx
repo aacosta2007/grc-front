@@ -50,7 +50,9 @@ function EstadoChip({ listo, enCurso }) {
 
 // Formulario del acta (orden ACTIVA, sin entregar, con ingreso al taller y sin acta).
 // La hoja completa se arma siempre desde el catálogo; al guardar se manda un solo multipart.
-export default function InventarioForm({ orden, catalogo, onCreada }) {
+// onConflicto(): ante un 409 al crear, la pestaña revisa si otra persona ya guardó el acta
+// (el backend responde un 409 genérico si dos la crean a la vez). Devuelve true si la mostró.
+export default function InventarioForm({ orden, catalogo, onCreada, onConflicto }) {
   const esMovil = useEsMovil();
   const { usuario } = useAuth();
   const [estado, setEstado] = useState(() => estadoInicial(orden));
@@ -111,6 +113,7 @@ export default function InventarioForm({ orden, catalogo, onCreada }) {
       adjuntos.limpiar();
       onCreada(acta);
     } catch (e) {
+      if (e.status === 409 && onConflicto && (await onConflicto())) return;
       // No se guardó nada: se conserva todo para reintentar
       setConfirmar(false);
       setGuardando(false);

@@ -21,6 +21,13 @@ class ApiError extends Error {
 }
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
+const nombreUsuario = (id) => (db.usuarios.find((u) => u.id === id) || {}).nombre || '—';
+// dd/MM/yyyy HH:mm, como el texto de la observación del backend
+const fechaHoraCorta = (iso) => {
+  const d = new Date(iso);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+};
 const now = () => new Date().toISOString();
 
 const { TESTIGO, VIDRIO, ACCESORIO, CARROCERIA } = CATEGORIA_INVENTARIO;
@@ -67,7 +74,7 @@ const inventarios = () => {
 
 const getOrden = (idOrden) => {
   const o = db.ordenes.find((x) => x.id === Number(idOrden));
-  if (!o) throw new ApiError('La orden no existe', 404);
+  if (!o) throw new ApiError(`No existe la orden de reparación con id ${idOrden}`, 404);
   return o;
 };
 const ordenAbierta = (o) => o.estado === ESTADO_ORDEN.ACTIVA && !o.fechaEntregaReal;
@@ -125,7 +132,8 @@ function aRespuesta(inv) {
     detalles,
     danos,
     piezasConDano: danos.length,
-    imagenes: inv.imagenes.map((img) => ({ id: img.id, url: `/api/inventario/imagenes/${img.id}`, nombre: img.nombre, fecha: img.fecha })),
+    // Como el backend: sin `nombre`
+    imagenes: inv.imagenes.map((img) => ({ id: img.id, url: `/api/inventario/imagenes/${img.id}`, fecha: img.fecha })),
   };
 }
 
@@ -138,7 +146,7 @@ export async function getInventario(idOrden) {
   await delay();
   getOrden(idOrden);
   const inv = inventarios().find((i) => i.idOrden === Number(idOrden));
-  if (!inv) throw new ApiError('La orden no tiene inventario', 404);
+  if (!inv) throw new ApiError(`La orden ${idOrden} no tiene inventario`, 404);
   return aRespuesta(inv);
 }
 
@@ -223,7 +231,7 @@ export async function eliminarInventario(idOrden, motivo, usuario) {
   const texto = (motivo || '').trim();
   if (!texto) throw Object.assign(new ApiError('Escribe el motivo', 400), { campos: { motivo: 'Obligatorio' } });
   // Se borran el acta, sus fotos y sus firmas; queda una observación automática
-  lista.splice(idx, 1);
+  const [inv] = lista.splice(idx, 1);
   db.observaciones.push({
     id: nextId(db.observaciones),
     idOrden: orden.id,
@@ -231,7 +239,7 @@ export async function eliminarInventario(idOrden, motivo, usuario) {
     tipo: TIPO_OBSERVACION.INGRESO_TALLER,
     idUsuario: usuario.id,
     fecha: now(),
-    texto: `Inventario N.º ${orden.id} eliminado. Motivo: ${texto}`,
+    texto: `Inventario de ingreso eliminado (registrado el ${fechaHoraCorta(inv.createAt)} por ${nombreUsuario(inv.idUsuario)}). Motivo: ${texto}`,
     visibleCliente: false,
     ubicacion: null,
     imagenes: [],
