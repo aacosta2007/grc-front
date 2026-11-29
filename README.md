@@ -21,7 +21,7 @@ npm run dev
 | ASESOR (inactivo) | jlara@servimacromotor.co | asesor123 |
 | SUPER_ADMIN | superadmin@servimacromotor.co | superadmin123 |
 
-Los datos simulados se guardan en `localStorage` (`grc_mock_db_v2`); bórralo para restaurar los datos iniciales.
+Los datos simulados se guardan en `localStorage` (`grc_mock_db_v3`); bórralo para restaurar los datos iniciales.
 
 ## Backend
 

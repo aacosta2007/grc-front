@@ -161,35 +161,138 @@ export async function login(correo, password) {
   return { token: `mock-token-${u.id}-${Date.now()}`, usuario: usuarioPublico(u) };
 }
 
-// Consola global del superadmin
+// ─────────────────────────── Consola global (superadmin) ───────────────────────────
+
+const nextIdTaller = () => db.talleres.reduce((max, t) => Math.max(max, t.idTaller), 0) + 1;
+
+const usuarioBackend = (u) => ({
+  idUsuario: u.id,
+  nombre: u.nombre,
+  email: u.correo,
+  rol: u.rol,
+  activo: u.activo,
+  idTaller: u.idTaller ?? null,
+  nombreTaller: u.nombreTaller ?? null,
+});
+
+const validarTaller = (t, idActual = null) => {
+  if (!t.nombre || !t.nombre.trim()) throw new ApiError('El nombre del taller es obligatorio');
+  if (db.talleres.some((x) => x.nombre.toLowerCase() === t.nombre.trim().toLowerCase() && x.idTaller !== idActual)) {
+    throw new ApiError('Ya existe un taller con ese nombre');
+  }
+  if (t.correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t.correo)) throw new ApiError('Correo inválido');
+};
+
 export async function getTalleres() {
   await delay();
-  return [
-    { idTaller: 1, nombre: 'Servimacromotor', rif: '900.123.456-7', correo: 'contacto@servimacromotor.co', telefono: '300 111 2233', activo: true },
-    { idTaller: 2, nombre: 'Taller Norte', rif: '901.222.333-4', correo: 'contacto@tallernorte.co', telefono: '310 444 5566', activo: true },
-  ];
+  return db.talleres.map(clone);
+}
+
+export async function getTaller(id) {
+  await delay();
+  const t = db.talleres.find((x) => x.idTaller === Number(id));
+  if (!t) throw new ApiError('Taller no encontrado', 404);
+  return clone(t);
+}
+
+export async function crearTaller(data) {
+  await delay();
+  validarTaller(data);
+  const t = {
+    idTaller: nextIdTaller(),
+    nombre: data.nombre.trim(),
+    rif: (data.rif || '').trim() || null,
+    correo: (data.correo || '').trim() || null,
+    telefono: (data.telefono || '').trim() || null,
+    activo: true,
+  };
+  db.talleres.push(t);
+  persist();
+  return clone(t);
+}
+
+export async function actualizarTaller(id, data) {
+  await delay();
+  const t = db.talleres.find((x) => x.idTaller === Number(id));
+  if (!t) throw new ApiError('Taller no encontrado', 404);
+  validarTaller(data, t.idTaller);
+  Object.assign(t, {
+    nombre: data.nombre.trim(),
+    rif: (data.rif || '').trim() || null,
+    correo: (data.correo || '').trim() || null,
+    telefono: (data.telefono || '').trim() || null,
+  });
+  persist();
+  return clone(t);
+}
+
+export async function suspenderTaller(id) {
+  await delay();
+  const t = db.talleres.find((x) => x.idTaller === Number(id));
+  if (!t) throw new ApiError('Taller no encontrado', 404);
+  t.activo = false;
+  persist();
+  return clone(t);
+}
+
+export async function reactivarTaller(id) {
+  await delay();
+  const t = db.talleres.find((x) => x.idTaller === Number(id));
+  if (!t) throw new ApiError('Taller no encontrado', 404);
+  t.activo = true;
+  persist();
+  return clone(t);
+}
+
+export async function getUsuariosDeTaller(id) {
+  await delay();
+  return db.usuarios.filter((u) => u.idTaller === Number(id)).map(usuarioBackend);
+}
+
+// { nombre, correo, rol, password }
+export async function crearUsuarioEnTaller(idTaller, data) {
+  await delay();
+  const taller = db.talleres.find((t) => t.idTaller === Number(idTaller));
+  if (!taller) throw new ApiError('Taller no encontrado', 404);
+  validarUsuario(data);
+  const u = {
+    id: nextId(db.usuarios),
+    nombre: data.nombre.trim(),
+    correo: data.correo.trim().toLowerCase(),
+    rol: data.rol,
+    activo: true,
+    password: data.password,
+    idTaller: taller.idTaller,
+    nombreTaller: taller.nombre,
+  };
+  db.usuarios.push(u);
+  persist();
+  return usuarioBackend(u);
 }
 
 export async function getDashboard() {
   await delay();
   const r = await getResumenDashboard();
-  const talleres = [
-    {
-      idTaller: 1, nombre: 'Servimacromotor', activo: true,
-      ordenesActivas: r.enTaller + r.fuera, enTaller: r.enTaller, fuera: r.fuera,
-      criticos: r.criticos, vencidos: r.vencidos, proximos: r.proximos, enProceso: r.enProceso,
+  const talleres = db.talleres.map((t) => {
+    const servi = t.idTaller === 1;
+    return {
+      idTaller: t.idTaller,
+      nombre: t.nombre,
+      activo: t.activo,
+      ordenesActivas: servi ? r.enTaller + r.fuera : 0,
+      enTaller: servi ? r.enTaller : 0,
+      fuera: servi ? r.fuera : 0,
+      criticos: servi ? r.criticos : 0,
+      vencidos: servi ? r.vencidos : 0,
+      proximos: servi ? r.proximos : 0,
+      enProceso: servi ? r.enProceso : 0,
       entregadasMes: 0,
-      usuariosActivos: db.usuarios.filter((u) => u.idTaller === 1 && u.activo).length,
-      tecnicosActivos: db.tecnicos.filter((t) => t.activo).length,
-      vehiculos: db.vehiculos.length,
-      clientes: db.clientes.length,
-    },
-    {
-      idTaller: 2, nombre: 'Taller Norte', activo: true,
-      ordenesActivas: 0, enTaller: 0, fuera: 0, criticos: 0, vencidos: 0, proximos: 0, enProceso: 0,
-      entregadasMes: 0, usuariosActivos: 0, tecnicosActivos: 0, vehiculos: 0, clientes: 0,
-    },
-  ];
+      usuariosActivos: db.usuarios.filter((u) => u.idTaller === t.idTaller && u.activo).length,
+      tecnicosActivos: servi ? db.tecnicos.filter((x) => x.activo).length : 0,
+      vehiculos: servi ? db.vehiculos.length : 0,
+      clientes: servi ? db.clientes.length : 0,
+    };
+  });
   const suma = (campo) => talleres.reduce((acc, t) => acc + t[campo], 0);
   return {
     ordenesActivas: suma('ordenesActivas'),

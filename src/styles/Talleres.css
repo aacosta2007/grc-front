@@ -75,3 +75,49 @@
   font-weight: 600;
   margin-bottom: 4px;
 }
+
+.talleres-encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.talleres-encabezado > *:first-child {
+  flex: 1 1 320px;
+}
+
+.talleres-acciones {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.talleres-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 640px;
+  margin-top: 12px;
+}
+
+.talleres-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+@media (max-width: 600px) {
+  .talleres-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.talleres-form-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}

@@ -18,6 +18,8 @@ import ValoracionOrdenPage from './pages/ValoracionOrdenPage';
 import TecnicosPage from './pages/TecnicosPage';
 import UsuariosPage from './pages/UsuariosPage';
 import TalleresPage from './pages/TalleresPage';
+import TallerFormPage from './pages/TallerFormPage';
+import TallerUsuariosPage from './pages/TallerUsuariosPage';
 import NoAutorizadoPage from './pages/NoAutorizadoPage';
 
 function RaizRedirect() {
@@ -47,6 +49,9 @@ export default function App() {
               }
             >
               <Route path="/talleres" element={conAcceso('talleres', <TalleresPage />)} />
+              <Route path="/talleres/nuevo" element={conAcceso('talleres', <TallerFormPage />)} />
+              <Route path="/talleres/:id/editar" element={conAcceso('talleres', <TallerFormPage />)} />
+              <Route path="/talleres/:id/usuarios" element={conAcceso('talleres', <TallerUsuariosPage />)} />
               <Route path="/alertas" element={conAcceso('alertas', <AlertasPage />)} />
               <Route path="/alertas/avisos/:tipo" element={conAcceso('alertas', <AvisosPage />)} />
               <Route path="/backlog" element={conAcceso('backlog', <BacklogPage />)} />

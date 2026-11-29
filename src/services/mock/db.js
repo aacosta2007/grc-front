@@ -4,7 +4,7 @@
 import { ETAPAS, UBICACION, ESTADO_ORDEN, ACCION_PIEZA } from '../../utils/constants';
 import { placeholderFoto } from './placeholders';
 
-const STORAGE_KEY = 'grc_mock_db_v2';
+const STORAGE_KEY = 'grc_mock_db_v3';
 const MS_DIA = 24 * 60 * 60 * 1000;
 const MS_HORA = 60 * 60 * 1000;
 
@@ -24,6 +24,11 @@ const USUARIOS = [
   { id: 4, nombre: 'Mónica Salazar', correo: 'msalazar@servimacromotor.co', rol: 'ASESOR', activo: true, password: 'asesor123', ...TALLER_MOCK },
   { id: 5, nombre: 'Jorge Enrique Lara', correo: 'jlara@servimacromotor.co', rol: 'ASESOR', activo: false, password: 'asesor123', ...TALLER_MOCK },
   { id: 6, nombre: 'Super Administrador', correo: 'superadmin@servimacromotor.co', rol: 'SUPER_ADMIN', activo: true, password: 'superadmin123', idTaller: null, nombreTaller: null },
+];
+
+const TALLERES = [
+  { idTaller: 1, nombre: 'Servimacromotor', rif: '900.123.456-7', correo: 'contacto@servimacromotor.co', telefono: '300 111 2233', activo: true },
+  { idTaller: 2, nombre: 'Taller Norte', rif: '901.222.333-4', correo: 'contacto@tallernorte.co', telefono: '310 444 5566', activo: true },
 ];
 
 const TECNICOS = [
@@ -247,6 +252,7 @@ function seed() {
   const { ordenes, historial } = construirOrdenes();
   return {
     usuarios: USUARIOS.map((u) => ({ ...u })),
+    talleres: TALLERES.map((t) => ({ ...t })),
     tecnicos: TECNICOS.map((t) => ({ ...t })),
     clientes: CLIENTES.map((c) => ({ ...c })),
     vehiculos: VEHICULOS.map((v) => ({ ...v })),

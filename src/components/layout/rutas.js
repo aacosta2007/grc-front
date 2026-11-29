@@ -17,6 +17,7 @@ export function tipoPantalla(pathname) {
   if (modulo === 'valoracion' && sub) return 'tarea';
   if (modulo === 'alertas' && sub === 'avisos' && extra) return 'detalle';
   if (modulo === 'ficha' && sub) return 'detalle';
+  if (modulo === 'talleres' && sub) return 'detalle';
   return 'raiz';
 }
 
@@ -54,6 +55,11 @@ export function tituloPara(pathname, rol, movil = false) {
     return ['Técnicos', puedeEditarTecnicos(rol) ? base : 'CATÁLOGO DE TÉCNICOS · SOLO LECTURA'];
   }
   if (modulo === 'usuarios') return ['Usuarios', movil ? 'CUENTAS Y ROLES' : 'CUENTAS Y ROLES DEL SISTEMA'];
-  if (modulo === 'talleres') return ['Talleres', movil ? 'CONSOLA GLOBAL' : 'CONSOLA GLOBAL DE TALLERES'];
+  if (modulo === 'talleres') {
+    if (sub === 'nuevo') return ['Nuevo taller', movil ? 'ALTA DE TALLER' : 'REGISTRO DE UN TALLER'];
+    if (extra === 'editar') return ['Editar taller', movil ? 'DATOS DEL TALLER' : 'DATOS DEL TALLER'];
+    if (extra === 'usuarios') return ['Usuarios del taller', movil ? 'CUENTAS DEL TALLER' : 'CUENTAS DEL TALLER'];
+    return ['Talleres', movil ? 'CONSOLA GLOBAL' : 'CONSOLA GLOBAL DE TALLERES'];
+  }
   return ['Servimacromotor', 'GRC'];
 }
