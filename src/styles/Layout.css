@@ -184,3 +184,19 @@
     letter-spacing: 0.08em; text-transform: uppercase;
   }
 }
+
+/* Banner del superadmin cuando "entra" a un taller (drill-down). */
+.grc-banner-taller {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  background: var(--accent-bg-soft);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--text);
+}

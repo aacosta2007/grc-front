@@ -3,10 +3,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { BottomSheet } from '../mobile';
-import { modulosPara, puedeEditarTecnicos } from '../../utils/permissions';
+import { modulosParaNav, puedeEditarTecnicos } from '../../utils/permissions';
 
-export default function MasSheet({ open, onClose, usuario, onNuevaOrden, onCerrarSesion }) {
-  const ids = new Set(modulosPara(usuario.rol).map((m) => m.id));
+export default function MasSheet({ open, onClose, usuario, rol, tallerActivo = null, onNuevaOrden, onCerrarSesion }) {
+  const modulos = modulosParaNav(rol, tallerActivo);
+  const ids = new Set(modulos.map((m) => m.id));
+  const usuarios = modulos.find((m) => m.id === 'usuarios' || m.id === 'usuarios-taller');
 
   return (
     <BottomSheet open={open} onClose={onClose} title="Más opciones" subtitle="Servimacromotor · GRC Colisión">
@@ -25,14 +27,14 @@ export default function MasSheet({ open, onClose, usuario, onNuevaOrden, onCerra
           <Link to="/tecnicos" className="grc-mas-fila" onClick={onClose}>
             <span>Técnicos</span>
             <span className="grc-mas-nota">
-              {!puedeEditarTecnicos(usuario.rol) && 'SOLO LECTURA '}
+              {!puedeEditarTecnicos(rol) && 'SOLO LECTURA '}
               <span aria-hidden="true">›</span>
             </span>
           </Link>
         )}
-        {ids.has('usuarios') && (
-          <Link to="/usuarios" className="grc-mas-fila" onClick={onClose}>
-            <span>Usuarios</span>
+        {usuarios && (
+          <Link to={usuarios.path} className="grc-mas-fila" onClick={onClose}>
+            <span>{usuarios.label}</span>
             <span className="grc-mas-nota" aria-hidden="true">
               ›
             </span>

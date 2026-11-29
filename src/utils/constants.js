@@ -22,6 +22,7 @@ export const FONTS = {
 };
 
 export const ROLES = {
+  SUPER_ADMIN: 'SUPER_ADMIN',
   ADMIN: 'ADMIN',
   GERENTE: 'GERENTE',
   ASESOR: 'ASESOR',

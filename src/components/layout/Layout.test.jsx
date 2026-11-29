@@ -141,3 +141,29 @@ describe('Layout escritorio', () => {
     expect(screen.getByRole('button', { name: 'NUEVA ORDEN' })).toBeInTheDocument();
   });
 });
+
+describe('Layout en modo taller (superadmin)', () => {
+  it('el menú muestra "Usuarios del taller" apuntando al taller activo, no el Usuarios global', () => {
+    simularPantalla(false);
+    useAuth.mockReturnValue({
+      usuario: usuarioCon('SUPER_ADMIN'),
+      rol: 'ADMIN',
+      tallerActivo: { id: 5, nombre: 'Taller Cinco' },
+      salirTaller: vi.fn(),
+      logout,
+    });
+    render(
+      <MemoryRouter initialEntries={['/alertas']}>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route path="/alertas" element={<div>Página alertas</div>} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole('link', { name: /Usuarios del taller/ })).toHaveAttribute('href', '/talleres/5/usuarios');
+    expect(screen.queryByRole('link', { name: /^Usuarios$/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Taller Cinco');
+  });
+});

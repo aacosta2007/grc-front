@@ -3,7 +3,7 @@
 import { db, persist, nextId, delay } from './db';
 import {
   ETAPA_ENTREGADO_ID, UBICACION, ESTADO_ORDEN, ETAPAS_CARGA,
-  DIAS_PROXIMO_A_VENCER, accionLlevaGravedad, FILTROS_VALORACION, ROLES_ASIGNABLES,
+  DIAS_PROXIMO_A_VENCER, accionLlevaGravedad, FILTROS_VALORACION, ROLES_ASIGNABLES, ROLES,
   getEtapa, etapaRequiereTecnico, TIPO_OBSERVACION, TIPO_OBSERVACION_LABEL, MSG_FOTOS_SIN_NOTA,
 } from '../../utils/constants';
 import { diffDias, addDias } from '../../utils/format';
@@ -155,10 +155,156 @@ export async function login(correo, password) {
   await delay(350);
   const u = db.usuarios.find((x) => x.correo.toLowerCase() === String(correo).trim().toLowerCase());
   // Mensaje genérico: no revela si falló el correo o la contraseña.
-  if (!u || u.password !== password || !u.activo || !ROLES_ASIGNABLES.includes(u.rol)) {
+  if (!u || u.password !== password || !u.activo || u.rol === ROLES.TECNICO) {
     throw new ApiError('Credenciales inválidas. Verifica tus datos e inténtalo de nuevo.', 401);
   }
   return { token: `mock-token-${u.id}-${Date.now()}`, usuario: usuarioPublico(u) };
+}
+
+// ─────────────────────────── Consola global (superadmin) ───────────────────────────
+
+const nextIdTaller = () => db.talleres.reduce((max, t) => Math.max(max, t.idTaller), 0) + 1;
+
+const usuarioBackend = (u) => ({
+  idUsuario: u.id,
+  nombre: u.nombre,
+  email: u.correo,
+  rol: u.rol,
+  activo: u.activo,
+  idTaller: u.idTaller ?? null,
+  nombreTaller: u.nombreTaller ?? null,
+});
+
+const validarTaller = (t, idActual = null) => {
+  if (!t.nombre || !t.nombre.trim()) throw new ApiError('El nombre del taller es obligatorio');
+  if (db.talleres.some((x) => x.nombre.toLowerCase() === t.nombre.trim().toLowerCase() && x.idTaller !== idActual)) {
+    throw new ApiError('Ya existe un taller con ese nombre');
+  }
+  if (t.correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t.correo)) throw new ApiError('Correo inválido');
+};
+
+export async function getTalleres() {
+  await delay();
+  return db.talleres.map(clone);
+}
+
+export async function getTaller(id) {
+  await delay();
+  const t = db.talleres.find((x) => x.idTaller === Number(id));
+  if (!t) throw new ApiError('Taller no encontrado', 404);
+  return clone(t);
+}
+
+export async function crearTaller(data) {
+  await delay();
+  validarTaller(data);
+  const t = {
+    idTaller: nextIdTaller(),
+    nombre: data.nombre.trim(),
+    rif: (data.rif || '').trim() || null,
+    correo: (data.correo || '').trim() || null,
+    telefono: (data.telefono || '').trim() || null,
+    activo: true,
+  };
+  db.talleres.push(t);
+  persist();
+  return clone(t);
+}
+
+export async function actualizarTaller(id, data) {
+  await delay();
+  const t = db.talleres.find((x) => x.idTaller === Number(id));
+  if (!t) throw new ApiError('Taller no encontrado', 404);
+  validarTaller(data, t.idTaller);
+  Object.assign(t, {
+    nombre: data.nombre.trim(),
+    rif: (data.rif || '').trim() || null,
+    correo: (data.correo || '').trim() || null,
+    telefono: (data.telefono || '').trim() || null,
+  });
+  persist();
+  return clone(t);
+}
+
+export async function suspenderTaller(id) {
+  await delay();
+  const t = db.talleres.find((x) => x.idTaller === Number(id));
+  if (!t) throw new ApiError('Taller no encontrado', 404);
+  t.activo = false;
+  persist();
+  return clone(t);
+}
+
+export async function reactivarTaller(id) {
+  await delay();
+  const t = db.talleres.find((x) => x.idTaller === Number(id));
+  if (!t) throw new ApiError('Taller no encontrado', 404);
+  t.activo = true;
+  persist();
+  return clone(t);
+}
+
+export async function getUsuariosDeTaller(id) {
+  await delay();
+  return db.usuarios.filter((u) => u.idTaller === Number(id)).map(usuarioBackend);
+}
+
+// { nombre, correo, rol, password }
+export async function crearUsuarioEnTaller(idTaller, data) {
+  await delay();
+  const taller = db.talleres.find((t) => t.idTaller === Number(idTaller));
+  if (!taller) throw new ApiError('Taller no encontrado', 404);
+  validarUsuario(data);
+  const u = {
+    id: nextId(db.usuarios),
+    nombre: data.nombre.trim(),
+    correo: data.correo.trim().toLowerCase(),
+    rol: data.rol,
+    activo: true,
+    password: data.password,
+    idTaller: taller.idTaller,
+    nombreTaller: taller.nombre,
+  };
+  db.usuarios.push(u);
+  persist();
+  return usuarioBackend(u);
+}
+
+export async function getDashboard() {
+  await delay();
+  const r = await getResumenDashboard();
+  const talleres = db.talleres.map((t) => {
+    const servi = t.idTaller === 1;
+    return {
+      idTaller: t.idTaller,
+      nombre: t.nombre,
+      activo: t.activo,
+      ordenesActivas: servi ? r.enTaller + r.fuera : 0,
+      enTaller: servi ? r.enTaller : 0,
+      fuera: servi ? r.fuera : 0,
+      criticos: servi ? r.criticos : 0,
+      vencidos: servi ? r.vencidos : 0,
+      proximos: servi ? r.proximos : 0,
+      enProceso: servi ? r.enProceso : 0,
+      entregadasMes: 0,
+      usuariosActivos: db.usuarios.filter((u) => u.idTaller === t.idTaller && u.activo).length,
+      tecnicosActivos: servi ? db.tecnicos.filter((x) => x.activo).length : 0,
+      vehiculos: servi ? db.vehiculos.length : 0,
+      clientes: servi ? db.clientes.length : 0,
+    };
+  });
+  const suma = (campo) => talleres.reduce((acc, t) => acc + t[campo], 0);
+  return {
+    ordenesActivas: suma('ordenesActivas'),
+    enTaller: suma('enTaller'),
+    fuera: suma('fuera'),
+    criticos: suma('criticos'),
+    vencidos: suma('vencidos'),
+    proximos: suma('proximos'),
+    enProceso: suma('enProceso'),
+    entregadasMes: suma('entregadasMes'),
+    talleres,
+  };
 }
 
 // ─────────────────────────── Órdenes ───────────────────────────
@@ -604,7 +750,7 @@ const validarUsuario = (u, idActual = null, requierePassword = true) => {
 export async function crearUsuario(data) {
   await delay();
   validarUsuario(data);
-  const u = { id: nextId(db.usuarios), nombre: data.nombre.trim(), correo: data.correo.trim().toLowerCase(), rol: data.rol, activo: true, password: data.password };
+  const u = { id: nextId(db.usuarios), nombre: data.nombre.trim(), correo: data.correo.trim().toLowerCase(), rol: data.rol, activo: true, password: data.password, idTaller: 1, nombreTaller: 'Servimacromotor' };
   db.usuarios.push(u);
   persist();
   return usuarioPublico(clone(u));

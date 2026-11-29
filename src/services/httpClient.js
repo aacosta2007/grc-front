@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { getToken, setSession } from './session';
+import { getToken, getTallerActivo, setSession } from './session';
 
 // Con REACT_APP_USE_MOCK=false las peticiones van al backend real (REACT_APP_API_URL).
 export const USE_MOCK = import.meta.env.REACT_APP_USE_MOCK !== 'false';
@@ -11,13 +11,19 @@ const http = axios.create({
 http.interceptors.request.use((config) => {
   const token = getToken();
   if (token) config.headers.Authorization = `Bearer ${token}`;
+  // Drill-down del superadmin: pide el taller activo al backend (el backend lo ignora para otros roles).
+  const tallerActivo = getTallerActivo();
+  if (tallerActivo && tallerActivo.id) config.headers['X-Taller-Id'] = String(tallerActivo.id);
   return config;
 });
 
 http.interceptors.response.use(
   (res) => res.data,
   (error) => {
-    if (error.response && error.response.status === 401) {
+    const url = (error.config && error.config.url) || '';
+    const esLogin = url.includes('/auth/login');
+    // Un login fallido (401) no debe borrar una sesión existente ni redirigir.
+    if (error.response && error.response.status === 401 && !esLogin) {
       setSession(null);
       if (!window.location.pathname.startsWith('/login')) window.location.assign('/login');
     }
