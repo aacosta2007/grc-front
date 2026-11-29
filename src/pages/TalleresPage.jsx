@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import * as tallerService from '../services/tallerService';
-import { Alert, Button, Card, CardHeader, ConfirmDialog, Empty, Spinner, Tag } from '../components/ui';
+import { Alert, Button, Card, CardHeader, ConfirmDialog, Empty, Field, Mono, Spinner, Tag } from '../components/ui';
+import '../styles/Usuarios.css';
 import '../styles/Talleres.css';
 
 const TOTALES = [
@@ -15,15 +16,24 @@ const TOTALES = [
   ['entregadasMes', 'ENTREGADAS DEL MES'],
 ];
 
-// Consola global del superadmin: métricas consolidadas, alta/edición de talleres,
-// suspensión y acceso a los usuarios de cada taller.
+const FORM_VACIO = { nombre: '', rif: '', telefono: '', correo: '' };
+
+// Consola global del superadmin: totales consolidados + lista de talleres con
+// formulario de alta/edición al lado (mismo patrón que UsuariosPage).
 export default function TalleresPage() {
   const navigate = useNavigate();
+
   const [data, setData] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
-  const [aviso, setAviso] = useState(null);
-  const [confirmar, setConfirmar] = useState(null); // { taller, tipo: 'suspender' | 'reactivar' }
+
+  const [editando, setEditando] = useState(null); // taller | null
+  const [form, setForm] = useState(FORM_VACIO);
+  const [guardando, setGuardando] = useState(false);
+  const [formError, setFormError] = useState(null);
+  const [successMsg, setSuccessMsg] = useState(null);
+
+  const [confirmar, setConfirmar] = useState(null); // { taller, tipo }
   const [procesando, setProcesando] = useState(false);
 
   const cargar = async () => {
@@ -42,14 +52,50 @@ export default function TalleresPage() {
     cargar();
   }, []);
 
+  const nuevoTaller = () => {
+    setEditando(null);
+    setForm(FORM_VACIO);
+    setFormError(null);
+    setSuccessMsg(null);
+  };
+
+  const onEditar = (t) => {
+    setEditando(t);
+    setForm({ nombre: t.nombre, rif: t.rif || '', telefono: t.telefono || '', correo: t.correo || '' });
+    setFormError(null);
+    setSuccessMsg(null);
+  };
+
+  const onSubmit = async (e) => {
+    e.preventDefault();
+    setFormError(null);
+    setSuccessMsg(null);
+    if (!form.nombre.trim()) {
+      setFormError('El nombre del taller es obligatorio');
+      return;
+    }
+
+    const msg = editando ? 'Taller actualizado correctamente.' : 'Taller creado correctamente.';
+    setGuardando(true);
+    try {
+      if (editando) await tallerService.actualizarTaller(editando.idTaller, form);
+      else await tallerService.crearTaller(form);
+      nuevoTaller();
+      setSuccessMsg(msg);
+      await cargar();
+    } catch (err) {
+      setFormError(err.message);
+    } finally {
+      setGuardando(false);
+    }
+  };
+
   const ejecutar = async () => {
     if (!confirmar) return;
     setProcesando(true);
-    setAviso(null);
     try {
       if (confirmar.tipo === 'suspender') await tallerService.suspenderTaller(confirmar.taller.idTaller);
       else await tallerService.reactivarTaller(confirmar.taller.idTaller);
-      setAviso(confirmar.tipo === 'suspender' ? 'Taller suspendido.' : 'Taller reactivado.');
       setConfirmar(null);
       await cargar();
     } catch (err) {
@@ -61,15 +107,14 @@ export default function TalleresPage() {
   };
 
   const esSuspender = confirmar && confirmar.tipo === 'suspender';
+  const talleresVisibles = data
+    ? editando
+      ? data.talleres.filter((t) => t.idTaller === editando.idTaller)
+      : data.talleres
+    : [];
 
   return (
     <div className="talleres-page">
-      <div className="talleres-encabezado">
-        <Alert type="info">Consola global del superadministrador · métricas en vivo de todos los talleres.</Alert>
-        <Button onClick={() => navigate('/talleres/nuevo')}>NUEVO TALLER</Button>
-      </div>
-
-      {aviso && <Alert type="success">{aviso}</Alert>}
       {cargando && <Spinner label="CARGANDO DASHBOARD" />}
       {!cargando && error && <Alert type="error">{error}</Alert>}
 
@@ -84,93 +129,145 @@ export default function TalleresPage() {
             ))}
           </div>
 
-          <Card>
-            <CardHeader title={`TALLERES (${data.talleres.length})`} />
+          <div className="usuarios-grid">
+            <Card>
+              <CardHeader
+                title={editando ? 'Taller en edición' : `Talleres (${talleresVisibles.length})`}
+                actions={
+                  <div className="usuarios-header-actions">
+                    <Mono color="var(--sub)">{talleresVisibles.length} TALLERES</Mono>
+                  </div>
+                }
+              />
 
-            {data.talleres.length === 0 && <Empty>No hay talleres registrados.</Empty>}
-
-            {data.talleres.length > 0 && (
-              <div className="talleres-tabla-wrap">
-                <table className="talleres-tabla">
-                  <thead>
-                    <tr>
-                      <th>Taller</th>
-                      <th className="num">Activas</th>
-                      <th className="num">En taller</th>
-                      <th className="num">Fuera</th>
-                      <th className="num">Críticos</th>
-                      <th className="num">Vencidos</th>
-                      <th className="num">Próximos</th>
-                      <th className="num">Entregadas (mes)</th>
-                      <th className="num">Usuarios</th>
-                      <th className="num">Técnicos</th>
-                      <th className="num">Vehículos</th>
-                      <th className="num">Clientes</th>
-                      <th>Acciones</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.talleres.map((t) => (
-                      <tr key={t.idTaller}>
-                        <td>
-                          <div className="talleres-nombre">{t.nombre}</div>
-                          <Tag color={t.activo ? 'var(--green)' : 'var(--red)'}>
-                            {t.activo ? 'ACTIVO' : 'SUSPENDIDO'}
-                          </Tag>
-                        </td>
-                        <td className="num">{t.ordenesActivas}</td>
-                        <td className="num">{t.enTaller}</td>
-                        <td className="num">{t.fuera}</td>
-                        <td className="num">{t.criticos}</td>
-                        <td className="num">{t.vencidos}</td>
-                        <td className="num">{t.proximos}</td>
-                        <td className="num">{t.entregadasMes}</td>
-                        <td className="num">{t.usuariosActivos}</td>
-                        <td className="num">{t.tecnicosActivos}</td>
-                        <td className="num">{t.vehiculos}</td>
-                        <td className="num">{t.clientes}</td>
-                        <td>
-                          <div className="talleres-acciones">
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => navigate(`/talleres/${t.idTaller}/usuarios`)}
-                            >
-                              USUARIOS
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => navigate(`/talleres/${t.idTaller}/editar`)}
-                            >
-                              EDITAR
-                            </Button>
-                            {t.activo ? (
-                              <Button
-                                size="sm"
-                                variant="danger"
-                                onClick={() => setConfirmar({ taller: t, tipo: 'suspender' })}
-                              >
-                                SUSPENDER
-                              </Button>
-                            ) : (
-                              <Button
-                                size="sm"
-                                variant="primary"
-                                onClick={() => setConfirmar({ taller: t, tipo: 'reactivar' })}
-                              >
-                                REACTIVAR
-                              </Button>
-                            )}
-                          </div>
-                        </td>
+              {talleresVisibles.length === 0 ? (
+                <Empty>No hay talleres registrados.</Empty>
+              ) : (
+                <div className="usuarios-table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Taller</th>
+                        <th>Contacto</th>
+                        <th>Activas</th>
+                        <th>Críticos</th>
+                        <th>Acciones</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {talleresVisibles.map((t) => (
+                        <tr key={t.idTaller}>
+                          <td>
+                            <div className="talleres-nombre">{t.nombre}</div>
+                            <Tag color={t.activo ? 'var(--green)' : 'var(--red)'}>
+                              {t.activo ? 'ACTIVO' : 'SUSPENDIDO'}
+                            </Tag>
+                          </td>
+                          <td style={{ color: 'var(--sub)', fontSize: 12.5 }}>
+                            <div>{t.correo || '—'}</div>
+                            <Mono color="var(--muted)">{t.telefono || '—'}</Mono>
+                          </td>
+                          <td className="grc-mono">{t.ordenesActivas}</td>
+                          <td className="grc-mono">{t.criticos}</td>
+                          <td>
+                            <div className="usuarios-acciones">
+                              <Button size="sm" variant="outline" onClick={() => navigate(`/talleres/${t.idTaller}/usuarios`)}>
+                                USUARIOS
+                              </Button>
+                              <Button size="sm" variant="outline" onClick={() => onEditar(t)}>
+                                EDITAR
+                              </Button>
+                              {t.activo ? (
+                                <Button
+                                  size="sm"
+                                  variant="danger"
+                                  onClick={() => setConfirmar({ taller: t, tipo: 'suspender' })}
+                                >
+                                  SUSPENDER
+                                </Button>
+                              ) : (
+                                <Button
+                                  size="sm"
+                                  variant="primary"
+                                  onClick={() => setConfirmar({ taller: t, tipo: 'reactivar' })}
+                                >
+                                  REACTIVAR
+                                </Button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </Card>
+
+            <Card className="usuarios-form-card">
+              <div className="usuarios-form-header">
+                <span className="grc-panel-title">{editando ? 'Editar taller' : 'Registrar taller'}</span>
+                {editando && (
+                  <button type="button" className="usuarios-nuevo-btn" onClick={nuevoTaller}>
+                    + NUEVO
+                  </button>
+                )}
               </div>
-            )}
-          </Card>
+
+              {successMsg && (
+                <div style={{ marginTop: 12 }}>
+                  <Alert type="success">{successMsg}</Alert>
+                </div>
+              )}
+              {formError && (
+                <div style={{ marginTop: 12 }}>
+                  <Alert type="error">{formError}</Alert>
+                </div>
+              )}
+
+              <form onSubmit={onSubmit}>
+                <Field label="NOMBRE" htmlFor="taller-nombre" style={{ marginTop: 14 }}>
+                  <input
+                    id="taller-nombre"
+                    value={form.nombre}
+                    onChange={(e) => setForm((f) => ({ ...f, nombre: e.target.value }))}
+                    maxLength={100}
+                    required
+                  />
+                </Field>
+                <Field label="RIF" htmlFor="taller-rif" style={{ marginTop: 13 }}>
+                  <input
+                    id="taller-rif"
+                    value={form.rif}
+                    onChange={(e) => setForm((f) => ({ ...f, rif: e.target.value }))}
+                    maxLength={20}
+                  />
+                </Field>
+                <Field label="TELÉFONO" htmlFor="taller-telefono" style={{ marginTop: 13 }}>
+                  <input
+                    id="taller-telefono"
+                    value={form.telefono}
+                    onChange={(e) => setForm((f) => ({ ...f, telefono: e.target.value }))}
+                    maxLength={16}
+                  />
+                </Field>
+                <Field label="CORREO" htmlFor="taller-correo" style={{ marginTop: 13 }}>
+                  <input
+                    id="taller-correo"
+                    type="email"
+                    inputMode="email"
+                    value={form.correo}
+                    onChange={(e) => setForm((f) => ({ ...f, correo: e.target.value }))}
+                    maxLength={100}
+                  />
+                </Field>
+
+                <Button type="submit" block disabled={guardando} style={{ marginTop: 16 }}>
+                  {guardando ? 'GUARDANDO…' : editando ? 'GUARDAR CAMBIOS' : 'CREAR TALLER'}
+                </Button>
+              </form>
+            </Card>
+          </div>
         </>
       )}
 

@@ -84,6 +84,11 @@
   flex-wrap: wrap;
 }
 
+.talleres-volver {
+  display: flex;
+  align-items: center;
+}
+
 .talleres-encabezado > *:first-child {
   flex: 1 1 320px;
 }

@@ -56,8 +56,6 @@ export function tituloPara(pathname, rol, movil = false) {
   }
   if (modulo === 'usuarios') return ['Usuarios', movil ? 'CUENTAS Y ROLES' : 'CUENTAS Y ROLES DEL SISTEMA'];
   if (modulo === 'talleres') {
-    if (sub === 'nuevo') return ['Nuevo taller', movil ? 'ALTA DE TALLER' : 'REGISTRO DE UN TALLER'];
-    if (extra === 'editar') return ['Editar taller', movil ? 'DATOS DEL TALLER' : 'DATOS DEL TALLER'];
     if (extra === 'usuarios') return ['Usuarios del taller', movil ? 'CUENTAS DEL TALLER' : 'CUENTAS DEL TALLER'];
     return ['Talleres', movil ? 'CONSOLA GLOBAL' : 'CONSOLA GLOBAL DE TALLERES'];
   }
