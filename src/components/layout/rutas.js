@@ -54,5 +54,6 @@ export function tituloPara(pathname, rol, movil = false) {
     return ['Técnicos', puedeEditarTecnicos(rol) ? base : 'CATÁLOGO DE TÉCNICOS · SOLO LECTURA'];
   }
   if (modulo === 'usuarios') return ['Usuarios', movil ? 'CUENTAS Y ROLES' : 'CUENTAS Y ROLES DEL SISTEMA'];
+  if (modulo === 'talleres') return ['Talleres', movil ? 'CONSOLA GLOBAL' : 'CONSOLA GLOBAL DE TALLERES'];
   return ['Servimacromotor', 'GRC'];
 }

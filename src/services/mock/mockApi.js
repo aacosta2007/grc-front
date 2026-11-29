@@ -3,7 +3,7 @@
 import { db, persist, nextId, delay } from './db';
 import {
   ETAPA_ENTREGADO_ID, UBICACION, ESTADO_ORDEN, ETAPAS_CARGA,
-  DIAS_PROXIMO_A_VENCER, accionLlevaGravedad, FILTROS_VALORACION, ROLES_ASIGNABLES,
+  DIAS_PROXIMO_A_VENCER, accionLlevaGravedad, FILTROS_VALORACION, ROLES_ASIGNABLES, ROLES,
   getEtapa, etapaRequiereTecnico, TIPO_OBSERVACION, TIPO_OBSERVACION_LABEL, MSG_FOTOS_SIN_NOTA,
 } from '../../utils/constants';
 import { diffDias, addDias } from '../../utils/format';
@@ -155,10 +155,19 @@ export async function login(correo, password) {
   await delay(350);
   const u = db.usuarios.find((x) => x.correo.toLowerCase() === String(correo).trim().toLowerCase());
   // Mensaje genérico: no revela si falló el correo o la contraseña.
-  if (!u || u.password !== password || !u.activo || !ROLES_ASIGNABLES.includes(u.rol)) {
+  if (!u || u.password !== password || !u.activo || u.rol === ROLES.TECNICO) {
     throw new ApiError('Credenciales inválidas. Verifica tus datos e inténtalo de nuevo.', 401);
   }
   return { token: `mock-token-${u.id}-${Date.now()}`, usuario: usuarioPublico(u) };
+}
+
+// Consola global del superadmin
+export async function getTalleres() {
+  await delay();
+  return [
+    { idTaller: 1, nombre: 'Servimacromotor', rif: '900.123.456-7', correo: 'contacto@servimacromotor.co', telefono: '300 111 2233', activo: true },
+    { idTaller: 2, nombre: 'Taller Norte', rif: '901.222.333-4', correo: 'contacto@tallernorte.co', telefono: '310 444 5566', activo: true },
+  ];
 }
 
 // ─────────────────────────── Órdenes ───────────────────────────
@@ -604,7 +613,7 @@ const validarUsuario = (u, idActual = null, requierePassword = true) => {
 export async function crearUsuario(data) {
   await delay();
   validarUsuario(data);
-  const u = { id: nextId(db.usuarios), nombre: data.nombre.trim(), correo: data.correo.trim().toLowerCase(), rol: data.rol, activo: true, password: data.password };
+  const u = { id: nextId(db.usuarios), nombre: data.nombre.trim(), correo: data.correo.trim().toLowerCase(), rol: data.rol, activo: true, password: data.password, idTaller: 1, nombreTaller: 'Servimacromotor' };
   db.usuarios.push(u);
   persist();
   return usuarioPublico(clone(u));

@@ -17,7 +17,10 @@ http.interceptors.request.use((config) => {
 http.interceptors.response.use(
   (res) => res.data,
   (error) => {
-    if (error.response && error.response.status === 401) {
+    const url = (error.config && error.config.url) || '';
+    const esLogin = url.includes('/auth/login');
+    // Un login fallido (401) no debe borrar una sesión existente ni redirigir.
+    if (error.response && error.response.status === 401 && !esLogin) {
       setSession(null);
       if (!window.location.pathname.startsWith('/login')) window.location.assign('/login');
     }

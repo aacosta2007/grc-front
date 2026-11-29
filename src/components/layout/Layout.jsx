@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { modulosPara, puedeEditarTecnicos } from '../../utils/permissions';
+import { modulosPara, puedeEditarTecnicos, esSuperAdmin } from '../../utils/permissions';
 import { fmtHora } from '../../utils/format';
 import { useEsMovil } from '../../hooks/useMediaQuery';
 import { ConfirmDialog } from '../ui';
@@ -31,6 +31,7 @@ export default function Layout() {
   const tipo = tipoPantalla(pathname);
   const [titulo, subtitulo] = tituloPara(pathname, usuario.rol, esMovil);
   const modulos = modulosPara(usuario.rol);
+  const esSuper = esSuperAdmin(usuario.rol);
 
   // La hoja "Más" se cierra al navegar
   useEffect(() => setMasAbierto(false), [pathname]);
@@ -58,9 +59,9 @@ export default function Layout() {
         <div className="grc-sidebar-brand">
           <div className="grc-brand-row">
             <div className="grc-brand-mark" />
-            <div className="grc-brand-name">SERVIMACROMOTOR</div>
+            <div className="grc-brand-name">{esSuper ? 'GRC' : (usuario.nombreTaller || 'SERVIMACROMOTOR')}</div>
           </div>
-          <div className="grc-brand-sub">GRC · COLISIÓN</div>
+          <div className="grc-brand-sub">{esSuper ? 'CONSOLA GLOBAL' : 'GRC · COLISIÓN'}</div>
         </div>
 
         <nav className="grc-nav" aria-label="Módulos">
@@ -70,10 +71,12 @@ export default function Layout() {
               {m.id === 'tecnicos' && !puedeEditarTecnicos(usuario.rol) && <span className="grc-nav-note">LECTURA</span>}
             </NavLink>
           ))}
-          <div className="grc-nav-item is-disabled" aria-disabled="true">
-            <span>Clientes</span>
-            <span className="grc-nav-note">PRÓXIMO</span>
-          </div>
+          {!esSuper && (
+            <div className="grc-nav-item is-disabled" aria-disabled="true">
+              <span>Clientes</span>
+              <span className="grc-nav-note">PRÓXIMO</span>
+            </div>
+          )}
         </nav>
 
         <div className="grc-sidebar-user">
@@ -123,7 +126,7 @@ export default function Layout() {
               <span className="grc-dot" style={{ background: 'var(--green)', width: 7, height: 7 }} />
               <span>SINCRONIZADO · {fmtHora(ahora)}</span>
             </div>
-            <button className="grc-btn grc-btn-primary" onClick={() => navigate('/nueva-orden')}>
+            <button className="grc-btn grc-btn-primary" onClick={() => navigate('/nueva-orden')} hidden={esSuper}>
               NUEVA ORDEN
             </button>
             <div className="grc-header-divider grc-hide-mobile" />
@@ -144,7 +147,9 @@ export default function Layout() {
       </main>
 
       {/* Solo móvil: así el escritorio no consulta los críticos. En tareas no hay barra inferior. */}
-      {esMovil && tipo !== 'tarea' && <BottomNav rol={usuario.rol} masAbierto={masAbierto} onMas={() => setMasAbierto(true)} />}
+      {esMovil && tipo !== 'tarea' && !esSuper && (
+        <BottomNav rol={usuario.rol} masAbierto={masAbierto} onMas={() => setMasAbierto(true)} />
+      )}
 
       <MasSheet
         open={masAbierto}

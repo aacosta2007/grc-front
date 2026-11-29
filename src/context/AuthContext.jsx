@@ -18,11 +18,21 @@ export function AuthProvider({ children }) {
     setUsuario(null);
   }, []);
 
-  const value = useMemo(() => ({ usuario, rol: usuario ? usuario.rol : null, login, logout }), [usuario, login, logout]);
+  // Taller de la sesión (null para el superadmin).
+  const taller = useMemo(
+    () => (usuario && usuario.idTaller ? { id: usuario.idTaller, nombre: usuario.nombreTaller } : null),
+    [usuario]
+  );
+
+  const value = useMemo(
+    () => ({ usuario, rol: usuario ? usuario.rol : null, taller, login, logout }),
+    [usuario, taller, login, logout]
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-// { usuario: {id,nombre,correo,rol,activo} | null, rol, login(correo, password), logout() }
+// { usuario: {id,nombre,correo,rol,activo,idTaller,nombreTaller} | null,
+//   rol, taller: {id,nombre} | null, login(correo, password), logout() }
 export function useAuth() {
   const ctx = useContext(AuthContext);
   if (!ctx) throw new Error('useAuth debe usarse dentro de <AuthProvider>');

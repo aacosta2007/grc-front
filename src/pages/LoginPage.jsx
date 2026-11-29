@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { esSuperAdmin } from '../utils/permissions';
 import { Alert, Field } from '../components/ui';
 import '../styles/Login.css';
 
@@ -14,7 +15,7 @@ export default function LoginPage() {
   const [cargando, setCargando] = useState(false);
 
   useEffect(() => {
-    if (usuario) navigate('/alertas', { replace: true });
+    if (usuario) navigate(esSuperAdmin(usuario.rol) ? '/talleres' : '/alertas', { replace: true });
   }, [usuario, navigate]);
 
   const onSubmit = async (e) => {
@@ -23,8 +24,8 @@ export default function LoginPage() {
     setError('');
     setCargando(true);
     try {
-      await login(correo, password);
-      navigate('/alertas', { replace: true });
+      const u = await login(correo, password);
+      navigate(esSuperAdmin(u.rol) ? '/talleres' : '/alertas', { replace: true });
     } catch (err) {
       setError((err && err.message) || 'No se pudo iniciar sesión. Intenta de nuevo.');
       setCargando(false);

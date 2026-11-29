@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import Layout from './components/layout/Layout';
 import { ToastProvider } from './components/mobile';
+import { esSuperAdmin } from './utils/permissions';
 
 import LoginPage from './pages/LoginPage';
 import AlertasPage from './pages/AlertasPage';
@@ -16,11 +17,13 @@ import ValoracionPage from './pages/ValoracionPage';
 import ValoracionOrdenPage from './pages/ValoracionOrdenPage';
 import TecnicosPage from './pages/TecnicosPage';
 import UsuariosPage from './pages/UsuariosPage';
+import TalleresPage from './pages/TalleresPage';
 import NoAutorizadoPage from './pages/NoAutorizadoPage';
 
 function RaizRedirect() {
   const { usuario } = useAuth();
-  return <Navigate to={usuario ? '/alertas' : '/login'} replace />;
+  if (!usuario) return <Navigate to="/login" replace />;
+  return <Navigate to={esSuperAdmin(usuario.rol) ? '/talleres' : '/alertas'} replace />;
 }
 
 // Envuelve una página con el control de acceso de su módulo
@@ -43,6 +46,7 @@ export default function App() {
                 </ToastProvider>
               }
             >
+              <Route path="/talleres" element={conAcceso('talleres', <TalleresPage />)} />
               <Route path="/alertas" element={conAcceso('alertas', <AlertasPage />)} />
               <Route path="/alertas/avisos/:tipo" element={conAcceso('alertas', <AvisosPage />)} />
               <Route path="/backlog" element={conAcceso('backlog', <BacklogPage />)} />
