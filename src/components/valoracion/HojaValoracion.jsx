@@ -91,7 +91,7 @@ export default function HojaValoracion({ orden, valoracion, onSaved, onCancel })
   const fotos = [...fotosGuardadas, ...adjuntos.fotos];
   const bloques = useMemo(() => agruparBloques(piezas), [piezas]);
   const cantidadesValidas = piezas.every((p) => cantidadValida(p.cantidad) !== null);
-  const puedeGuardar = piezas.length > 0 && cantidadesValidas && !guardando;
+  const puedeGuardar = piezas.length > 0 && cantidadesValidas && !guardando && !adjuntos.procesando;
   const puedeAgregar = piezaNombre.trim() !== '' && cantidadValida(piezaCantidad) !== null;
 
   const estadoActual = !valoracion ? FILTROS_VALORACION.SIN_VALORAR : valoracion.cargadaCesvi ? FILTROS_VALORACION.CARGADAS : FILTROS_VALORACION.SIN_CARGAR;
@@ -194,6 +194,13 @@ export default function HojaValoracion({ orden, valoracion, onSaved, onCancel })
         : 'Al guardar se genera el PDF de la hoja y el ZIP de fotografías.';
 
   // Entradas de archivo ocultas: cámara trasera y galería/archivos (las comparten escritorio y móvil)
+  // El tope de 150 es por envío: cuenta solo las fotos nuevas, no las ya guardadas
+  const estadoFotosNuevas = adjuntos.procesando && adjuntos.progreso
+    ? ` · COMPRIMIENDO ${adjuntos.progreso.hechas}/${adjuntos.progreso.total}`
+    : adjuntos.fotos.length > 0
+      ? ` · NUEVAS ${adjuntos.fotos.length}/${adjuntos.max}`
+      : '';
+
   const inputsArchivo = (
     <>
       <input
@@ -309,6 +316,7 @@ export default function HojaValoracion({ orden, valoracion, onSaved, onCancel })
             </span>
             <span className="hoja-movil-conteo">
               {fotos.length} {fotos.length === 1 ? 'FOTO' : 'FOTOS'}
+              {estadoFotosNuevas}
             </span>
           </div>
           <div className="hoja-movil-fotos-botones">
@@ -574,6 +582,7 @@ export default function HojaValoracion({ orden, valoracion, onSaved, onCancel })
               </span>
               <Mono color="var(--sub)">
                 {fotos.length} {fotos.length === 1 ? 'FOTO' : 'FOTOS'}
+                {estadoFotosNuevas}
               </Mono>
             </div>
             <div className="hoja-fotos-botones">

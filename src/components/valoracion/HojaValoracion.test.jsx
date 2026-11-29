@@ -175,12 +175,12 @@ describe('HojaValoracion · móvil', () => {
 
     const foto = new File(['x'], 'golpe.jpg', { type: 'image/jpeg' });
     fireEvent.change(camara, { target: { files: [foto] } });
-    expect(screen.getByText('1 FOTO')).toBeInTheDocument();
+    expect(await screen.findByText(/^1 FOTO/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Quitar foto golpe.jpg' })).toBeInTheDocument();
 
     fireEvent.change(screen.getByTestId('hoja-input-galeria'), { target: { files: [new File(['x'], 'nota.txt', { type: 'text/plain' })] } });
-    expect(screen.getByText(/Solo se admiten fotos JPEG o PNG: nota.txt/)).toBeInTheDocument();
-    expect(screen.getByText('1 FOTO')).toBeInTheDocument();
+    expect(await screen.findByText(/Solo se admiten fotos JPEG o PNG: nota.txt/)).toBeInTheDocument();
+    expect(await screen.findByText(/^1 FOTO/)).toBeInTheDocument();
 
     fireEvent.click(botonGuardar());
     expect(screen.getByRole('button', { name: 'GUARDANDO…' })).toBeDisabled();
@@ -189,10 +189,10 @@ describe('HojaValoracion · móvil', () => {
     expect(valoracionService.subirImagenes).toHaveBeenCalledWith(5, [foto]);
   });
 
-  it('quita una foto nueva sin subirla', () => {
+  it('quita una foto nueva sin subirla', async () => {
     render(<HojaValoracion orden={orden} valoracion={valoracion} onSaved={vi.fn()} />);
     fireEvent.change(screen.getByTestId('hoja-input-galeria'), { target: { files: [new File(['x'], 'a.png', { type: 'image/png' })] } });
-    fireEvent.click(screen.getByRole('button', { name: 'Quitar foto a.png' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Quitar foto a.png' }));
     expect(screen.getByText('0 FOTOS')).toBeInTheDocument();
   });
 });

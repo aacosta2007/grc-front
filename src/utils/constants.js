@@ -161,6 +161,10 @@ export const TIPO_OBSERVACION_LABEL = {
 // Límites de notas y fotos (mismos que valida el backend)
 export const NOTA_MAX = 500;
 export const FOTO_TIPOS = ['image/jpeg', 'image/png'];
-export const FOTO_MAX_BYTES = 10 * 1024 * 1024; // 10 MB por foto
-export const FOTOS_MAX_TOTAL_BYTES = 60 * 1024 * 1024; // 60 MB por envío
+export const FOTO_MAX_BYTES = 10 * 1024 * 1024; // 10 MB por foto (ya comprimida)
+export const FOTOS_MAX_TOTAL_BYTES = 200 * 1024 * 1024; // 200 MB por envío (nginx y Spring tienen el mismo tope)
+export const FOTOS_MAX_CANTIDAD = 150; // fotos por envío (el backend responde 409 si se pasa)
+// Compresión en el navegador antes de subir (utils/comprimirImagen.js)
+export const FOTO_LADO_MAX_PX = 1920;
+export const FOTO_CALIDAD_JPEG = 0.8;
 export const MSG_FOTOS_SIN_NOTA = 'Para adjuntar fotos escribe una nota.';

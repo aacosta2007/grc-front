@@ -149,7 +149,7 @@ export default function TabObservaciones({ orden }) {
   // Devuelve true si se guardó (en móvil cierra la hoja y muestra el toast)
   const guardar = async (e) => {
     if (e) e.preventDefault();
-    if (!opcion || guardando) return false;
+    if (!opcion || guardando || adjuntos.procesando) return false;
     if (!texto.trim()) {
       setErrorForm(fotosSinNota ? 'Para adjuntar fotos escribe una nota.' : 'Escribe el texto de la observación.');
       return false;
@@ -227,7 +227,7 @@ export default function TabObservaciones({ orden }) {
               <Button
                 variant="primary"
                 onClick={guardarDesdeHoja}
-                disabled={!hayOpciones || guardando || fotosSinNota || !texto.trim()}
+                disabled={!hayOpciones || guardando || adjuntos.procesando || fotosSinNota || !texto.trim()}
               >
                 {guardando ? 'GUARDANDO…' : 'GUARDAR'}
               </Button>
@@ -345,7 +345,7 @@ export default function TabObservaciones({ orden }) {
 
         {errorForm && <Alert type="error">{errorForm}</Alert>}
 
-        <Button type="submit" block disabled={!hayOpciones || guardando || fotosSinNota} style={{ marginTop: 14 }}>
+        <Button type="submit" block disabled={!hayOpciones || guardando || adjuntos.procesando || fotosSinNota} style={{ marginTop: 14 }}>
           {guardando ? 'GUARDANDO…' : 'GUARDAR OBSERVACIÓN'}
         </Button>
       </form>

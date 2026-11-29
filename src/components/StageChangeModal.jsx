@@ -50,7 +50,7 @@ export default function StageChangeModal({ orden, etapaDestino, onClose, onSaved
   }, [requiereTecnico, etapaDestino.especialidad, intentoTecnicos]);
 
   const fotosSinNota = adjuntos.fotos.length > 0 && !nota.trim();
-  const puedeGuardar = !guardando && (!requiereTecnico || !!idTecnico) && !fotosSinNota;
+  const puedeGuardar = !guardando && !adjuntos.procesando && (!requiereTecnico || !!idTecnico) && !fotosSinNota;
 
   const guardar = async () => {
     if (!puedeGuardar) return;
