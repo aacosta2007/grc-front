@@ -1,13 +1,16 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { tieneAccesoWeb } from '../utils/permissions';
+import { esSuperAdmin, tieneAccesoWeb } from '../utils/permissions';
 import { Button, Mono } from '../components/ui';
 
 export default function NoAutorizadoPage() {
   const { usuario, logout } = useAuth();
   const navigate = useNavigate();
   const sinAccesoWeb = usuario && !tieneAccesoWeb(usuario.rol);
+  // El superadmin no debería llegar aquí; si ocurre, su destino válido es la consola.
+  const esSuper = usuario && esSuperAdmin(usuario.rol);
+  const destino = esSuper ? '/talleres' : '/alertas';
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 32 }}>
@@ -20,7 +23,9 @@ export default function NoAutorizadoPage() {
             : 'Tu rol no tiene permiso para abrir este módulo.'}
         </p>
         <div style={{ display: 'flex', gap: 8, marginTop: 18 }}>
-          {usuario && !sinAccesoWeb && <Button onClick={() => navigate('/alertas')}>IR A ALERTAS</Button>}
+          {usuario && !sinAccesoWeb && (
+            <Button onClick={() => navigate(destino)}>{esSuper ? 'IR A TALLERES' : 'IR A ALERTAS'}</Button>
+          )}
           <Button
             variant="outline"
             onClick={() => {
