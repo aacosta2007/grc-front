@@ -18,4 +18,13 @@ describe('aFormData', () => {
     expect(aFormData({ x: 1 }).getAll('archivos')).toEqual([]);
     expect(aFormData({ x: 1 }, null).getAll('archivos')).toEqual([]);
   });
+
+  it('agrega las partes extra con su nombre de archivo', async () => {
+    const png = new Blob(['firma'], { type: 'image/png' });
+    const form = aFormData({ x: 1 }, [], { firmaTaller: { blob: png, nombre: 'firma-taller.png' } });
+    const parte = form.get('firmaTaller');
+    expect(parte.name).toBe('firma-taller.png');
+    expect(parte.type).toBe('image/png');
+    expect(await parte.text()).toBe('firma');
+  });
 });

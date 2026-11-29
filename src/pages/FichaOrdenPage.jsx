@@ -10,11 +10,13 @@ import TabReparacion from '../components/ficha/TabReparacion';
 import TabObservaciones from '../components/ficha/TabObservaciones';
 import TabFotografias from '../components/ficha/TabFotografias';
 import ValoracionPanel from '../components/valoracion/ValoracionPanel';
+import TabInventario from '../components/inventario/TabInventario';
 import '../styles/Ficha.css';
 
 const TABS = [
   { id: 'info', label: 'Información' },
   { id: 'rep', label: 'Reparación' },
+  { id: 'inv', label: 'Inventario' },
   { id: 'val', label: 'Valoración' },
   { id: 'obs', label: 'Observaciones' },
   { id: 'fotos', label: 'Fotografías' },
@@ -23,6 +25,7 @@ const TABS = [
 // En móvil Reparación va primero (es lo que se consulta de pie en el taller)
 const TABS_MOVIL = [
   { id: 'rep', label: 'Reparación' },
+  { id: 'inv', label: 'Inventario' },
   { id: 'info', label: 'Información' },
   { id: 'val', label: 'Valoración' },
   { id: 'obs', label: 'Observaciones' },
@@ -45,7 +48,7 @@ function estadoChip(orden) {
   return { texto: `${etapa}${dias}${sufijo}`, clase };
 }
 
-// Ficha completa de una orden: cabecera fija + 5 pestañas sincronizadas con ?tab=
+// Ficha completa de una orden: cabecera fija + 6 pestañas sincronizadas con ?tab=
 export default function FichaOrdenPage() {
   const { idOrden } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -172,6 +175,7 @@ export default function FichaOrdenPage() {
       <div className="ficha-tab-content" role="tabpanel" id={`ficha-panel-${tabActual}`} aria-labelledby={`ficha-tab-${tabActual}`}>
         {tabActual === 'info' && <TabInformacion orden={orden} />}
         {tabActual === 'rep' && <TabReparacion orden={orden} onOrdenChange={setOrden} recargar={cargar} />}
+        {tabActual === 'inv' && <TabInventario orden={orden} recargar={cargar} irATab={irATab} />}
         {tabActual === 'val' && <ValoracionPanel idOrden={orden.id} />}
         {tabActual === 'obs' && <TabObservaciones orden={orden} onOrdenChange={setOrden} recargar={cargar} />}
         {tabActual === 'fotos' && <TabFotografias orden={orden} />}

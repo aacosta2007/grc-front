@@ -54,12 +54,13 @@ export async function subirImagenes(idObservacion, archivos) {
 export const getImagenBlob = (idImagen) =>
   http.get(`/observacion/imagenes/${idImagen}`, { responseType: 'blob' });
 
-// Descarga una foto de la galería según su origen (valoración u observación).
+// Descarga una foto de la galería según su origen (valoración, inventario u observación).
+const RUTA_FOTO = { valoracion: '/valoracion', inventario: '/inventario', observacion: '/observacion' };
 export const getFotoBlob = (tipo, id) =>
-  http.get(`${tipo === 'valoracion' ? '/valoracion' : '/observacion'}/imagenes/${id}`, { responseType: 'blob' });
+  http.get(`${RUTA_FOTO[tipo] || '/observacion'}/imagenes/${id}`, { responseType: 'blob' });
 
 // Galería consolidada de solo lectura:
-// [{ id, tipo ('valoracion'|'observacion'), url, nombre, origen ('Valoración' | nombre de etapa | 'Ingreso a cotizar' | 'Ingreso al taller' | 'Entrega'), fecha }]
+// [{ id, tipo ('valoracion'|'inventario'|'observacion'), url, nombre, origen ('Valoración' | 'Inventario' | nombre de etapa | 'Ingreso a cotizar' | 'Ingreso al taller' | 'Entrega'), fecha }]
 export const getFotosOrden = (idOrden) =>
   USE_MOCK
     ? mock.getFotosOrden(idOrden)
