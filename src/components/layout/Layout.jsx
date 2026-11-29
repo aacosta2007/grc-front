@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { modulosPara, puedeEditarTecnicos, esSuperAdmin } from '../../utils/permissions';
+import { modulosParaNav, puedeEditarTecnicos, esSuperAdmin } from '../../utils/permissions';
 import { fmtHora } from '../../utils/format';
 import { useEsMovil } from '../../hooks/useMediaQuery';
 import { ConfirmDialog, Button } from '../ui';
@@ -32,8 +32,8 @@ export default function Layout() {
   const esSuper = esSuperAdmin(usuario.rol);
   const enTaller = esSuper && Boolean(tallerActivo);
   const [titulo, subtitulo] = tituloPara(pathname, rol, esMovil);
-  // En modo taller el módulo Usuarios (global) mostraría usuarios de todos los talleres.
-  const modulos = modulosPara(rol).filter((m) => !(enTaller && m.id === 'usuarios'));
+  // En modo taller, "Usuarios" (global) se reemplaza por "Usuarios del taller".
+  const modulos = modulosParaNav(rol, enTaller ? tallerActivo : null);
 
   // La hoja "Más" se cierra al navegar
   useEffect(() => setMasAbierto(false), [pathname]);
@@ -183,7 +183,7 @@ export default function Layout() {
         onClose={() => setMasAbierto(false)}
         usuario={usuario}
         rol={rol}
-        ocultarUsuarios={enTaller}
+        tallerActivo={enTaller ? tallerActivo : null}
         onNuevaOrden={() => {
           setMasAbierto(false);
           navigate('/nueva-orden');

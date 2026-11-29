@@ -23,6 +23,23 @@ export const puedeAcceder = (rol, moduloId) => {
 
 export const modulosPara = (rol) => MODULOS.filter((m) => m.roles.includes(rol));
 
+// Módulos para el menú lateral / hoja "Más". En modo taller (superadmin dentro de un
+// taller) el módulo "Usuarios" es global y mostraría usuarios de TODOS los talleres; se
+// reemplaza por "Usuarios del taller", que apunta a la lista filtrada de ese taller.
+export const modulosParaNav = (rol, tallerActivo = null) =>
+  modulosPara(rol).flatMap((m) => {
+    if (tallerActivo && m.id === 'usuarios') {
+      return [
+        {
+          id: 'usuarios-taller',
+          path: `/talleres/${tallerActivo.id}/usuarios`,
+          label: 'Usuarios del taller',
+        },
+      ];
+    }
+    return [m];
+  });
+
 // Técnicos: ADMIN/GERENTE CRUD; ASESOR solo lectura
 export const puedeEditarTecnicos = (rol) => rol === ADMIN || rol === GERENTE;
 
