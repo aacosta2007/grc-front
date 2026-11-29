@@ -16,3 +16,8 @@ export async function getTalleres() {
   const data = USE_MOCK ? await mock.getTalleres() : await http.get('/taller');
   return data.map(desdeBackend);
 }
+
+// Consolidado global (solo superadmin): totales + una fila por taller.
+export async function getDashboard() {
+  return USE_MOCK ? mock.getDashboard() : http.get('/super/dashboard');
+}

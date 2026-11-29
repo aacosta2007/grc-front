@@ -170,6 +170,40 @@ export async function getTalleres() {
   ];
 }
 
+export async function getDashboard() {
+  await delay();
+  const r = await getResumenDashboard();
+  const talleres = [
+    {
+      idTaller: 1, nombre: 'Servimacromotor', activo: true,
+      ordenesActivas: r.enTaller + r.fuera, enTaller: r.enTaller, fuera: r.fuera,
+      criticos: r.criticos, vencidos: r.vencidos, proximos: r.proximos, enProceso: r.enProceso,
+      entregadasMes: 0,
+      usuariosActivos: db.usuarios.filter((u) => u.idTaller === 1 && u.activo).length,
+      tecnicosActivos: db.tecnicos.filter((t) => t.activo).length,
+      vehiculos: db.vehiculos.length,
+      clientes: db.clientes.length,
+    },
+    {
+      idTaller: 2, nombre: 'Taller Norte', activo: true,
+      ordenesActivas: 0, enTaller: 0, fuera: 0, criticos: 0, vencidos: 0, proximos: 0, enProceso: 0,
+      entregadasMes: 0, usuariosActivos: 0, tecnicosActivos: 0, vehiculos: 0, clientes: 0,
+    },
+  ];
+  const suma = (campo) => talleres.reduce((acc, t) => acc + t[campo], 0);
+  return {
+    ordenesActivas: suma('ordenesActivas'),
+    enTaller: suma('enTaller'),
+    fuera: suma('fuera'),
+    criticos: suma('criticos'),
+    vencidos: suma('vencidos'),
+    proximos: suma('proximos'),
+    enProceso: suma('enProceso'),
+    entregadasMes: suma('entregadasMes'),
+    talleres,
+  };
+}
+
 // ─────────────────────────── Órdenes ───────────────────────────
 
 export async function getOrdenes() {

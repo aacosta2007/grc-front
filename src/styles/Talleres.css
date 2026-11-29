@@ -4,6 +4,34 @@
   gap: 16px;
 }
 
+.talleres-totales {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.talleres-total {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+
+.talleres-total-valor {
+  font-family: var(--font-condensed);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.talleres-total-label {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .talleres-tabla-wrap {
   overflow-x: auto;
   margin-top: 12px;
@@ -37,7 +65,13 @@
   border-bottom: none;
 }
 
+.talleres-tabla .num {
+  text-align: right;
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
 .talleres-nombre {
   font-weight: 600;
-  margin-bottom: 2px;
+  margin-bottom: 4px;
 }
