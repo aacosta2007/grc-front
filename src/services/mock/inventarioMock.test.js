@@ -103,7 +103,7 @@ describe('inventario simulado', () => {
     await mock.eliminarInventario(ID, 'Kilometraje mal', ADMIN);
     await expect(mock.getInventario(ID)).rejects.toMatchObject({ status: 404 });
     expect(db.observaciones).toHaveLength(obsAntes + 1);
-    expect(db.observaciones.at(-1).texto).toBe(`Inventario N.º ${ID} eliminado. Motivo: Kilometraje mal`);
+    expect(db.observaciones.at(-1).texto).toMatch(/^Inventario de ingreso eliminado \(registrado el \d{2}\/\d{2}\/\d{4} \d{2}:\d{2} por .+\)\. Motivo: Kilometraje mal$/);
     await expect(mock.getImagenInventarioBlob(acta.imagenes[0].id)).rejects.toMatchObject({ status: 404 });
     expect((await getFotosOrden(ID)).some((f) => f.origen === 'Inventario')).toBe(false);
     await expect(mock.eliminarInventario(ID, 'otra vez', ADMIN)).rejects.toMatchObject({ status: 404 });
