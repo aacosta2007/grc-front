@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { getToken, setSession } from './session';
+import { getToken, getTallerActivo, setSession } from './session';
 
 // Con REACT_APP_USE_MOCK=false las peticiones van al backend real (REACT_APP_API_URL).
 export const USE_MOCK = import.meta.env.REACT_APP_USE_MOCK !== 'false';
@@ -11,6 +11,9 @@ const http = axios.create({
 http.interceptors.request.use((config) => {
   const token = getToken();
   if (token) config.headers.Authorization = `Bearer ${token}`;
+  // Drill-down del superadmin: pide el taller activo al backend (el backend lo ignora para otros roles).
+  const tallerActivo = getTallerActivo();
+  if (tallerActivo && tallerActivo.id) config.headers['X-Taller-Id'] = String(tallerActivo.id);
   return config;
 });
 

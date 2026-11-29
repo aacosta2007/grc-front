@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import * as tallerService from '../services/tallerService';
+import { useAuth } from '../context/AuthContext';
 import { Alert, Button, Card, CardHeader, ConfirmDialog, Empty, Field, Mono, Spinner, Tag } from '../components/ui';
 import '../styles/Usuarios.css';
 import '../styles/Talleres.css';
@@ -22,6 +23,7 @@ const FORM_VACIO = { nombre: '', rif: '', telefono: '', correo: '' };
 // formulario de alta/edición al lado (mismo patrón que UsuariosPage).
 export default function TalleresPage() {
   const navigate = useNavigate();
+  const { entrarTaller } = useAuth();
 
   const [data, setData] = useState(null);
   const [cargando, setCargando] = useState(true);
@@ -171,6 +173,16 @@ export default function TalleresPage() {
                           <td className="grc-mono">{t.criticos}</td>
                           <td>
                             <div className="usuarios-acciones">
+                              <Button
+                                size="sm"
+                                variant="primary"
+                                onClick={() => {
+                                  entrarTaller(t);
+                                  navigate('/alertas');
+                                }}
+                              >
+                                ENTRAR
+                              </Button>
                               <Button size="sm" variant="outline" onClick={() => navigate(`/talleres/${t.idTaller}/usuarios`)}>
                                 USUARIOS
                               </Button>

@@ -5,8 +5,8 @@ import { Link } from 'react-router-dom';
 import { BottomSheet } from '../mobile';
 import { modulosPara, puedeEditarTecnicos } from '../../utils/permissions';
 
-export default function MasSheet({ open, onClose, usuario, onNuevaOrden, onCerrarSesion }) {
-  const ids = new Set(modulosPara(usuario.rol).map((m) => m.id));
+export default function MasSheet({ open, onClose, usuario, rol, onNuevaOrden, onCerrarSesion }) {
+  const ids = new Set(modulosPara(rol).map((m) => m.id));
 
   return (
     <BottomSheet open={open} onClose={onClose} title="Más opciones" subtitle="Servimacromotor · GRC Colisión">
@@ -25,7 +25,7 @@ export default function MasSheet({ open, onClose, usuario, onNuevaOrden, onCerra
           <Link to="/tecnicos" className="grc-mas-fila" onClick={onClose}>
             <span>Técnicos</span>
             <span className="grc-mas-nota">
-              {!puedeEditarTecnicos(usuario.rol) && 'SOLO LECTURA '}
+              {!puedeEditarTecnicos(rol) && 'SOLO LECTURA '}
               <span aria-hidden="true">›</span>
             </span>
           </Link>

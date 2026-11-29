@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { modulosPara, puedeEditarTecnicos, esSuperAdmin } from '../../utils/permissions';
 import { fmtHora } from '../../utils/format';
 import { useEsMovil } from '../../hooks/useMediaQuery';
-import { ConfirmDialog } from '../ui';
+import { ConfirmDialog, Button } from '../ui';
 import BottomNav from './BottomNav';
 import MasSheet from './MasSheet';
 import { rutaPadre, tipoPantalla, tituloPara } from './rutas';
@@ -20,7 +20,7 @@ function useReloj() {
 }
 
 export default function Layout() {
-  const { usuario, logout } = useAuth();
+  const { usuario, logout, rol, tallerActivo, salirTaller } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const ahora = useReloj();
@@ -29,9 +29,10 @@ export default function Layout() {
   const [confirmarSalida, setConfirmarSalida] = useState(false);
   const { pathname } = location;
   const tipo = tipoPantalla(pathname);
-  const [titulo, subtitulo] = tituloPara(pathname, usuario.rol, esMovil);
-  const modulos = modulosPara(usuario.rol);
   const esSuper = esSuperAdmin(usuario.rol);
+  const enTaller = esSuper && Boolean(tallerActivo);
+  const [titulo, subtitulo] = tituloPara(pathname, rol, esMovil);
+  const modulos = modulosPara(rol);
 
   // La hoja "Más" se cierra al navegar
   useEffect(() => setMasAbierto(false), [pathname]);
@@ -59,19 +60,21 @@ export default function Layout() {
         <div className="grc-sidebar-brand">
           <div className="grc-brand-row">
             <div className="grc-brand-mark" />
-            <div className="grc-brand-name">{esSuper ? 'GRC' : (usuario.nombreTaller || 'SERVIMACROMOTOR')}</div>
+            <div className="grc-brand-name">
+              {enTaller ? tallerActivo.nombre : esSuper ? 'GRC' : usuario.nombreTaller || 'SERVIMACROMOTOR'}
+            </div>
           </div>
-          <div className="grc-brand-sub">{esSuper ? 'CONSOLA GLOBAL' : 'GRC · COLISIÓN'}</div>
+          <div className="grc-brand-sub">{enTaller ? 'MODO SUPERADMIN' : esSuper ? 'CONSOLA GLOBAL' : 'GRC · COLISIÓN'}</div>
         </div>
 
         <nav className="grc-nav" aria-label="Módulos">
           {modulos.map((m) => (
             <NavLink key={m.id} to={m.path} className={({ isActive }) => `grc-nav-item ${isActive ? 'is-active' : ''}`}>
               <span>{m.label}</span>
-              {m.id === 'tecnicos' && !puedeEditarTecnicos(usuario.rol) && <span className="grc-nav-note">LECTURA</span>}
+              {m.id === 'tecnicos' && !puedeEditarTecnicos(rol) && <span className="grc-nav-note">LECTURA</span>}
             </NavLink>
           ))}
-          {!esSuper && (
+          {(!esSuper || enTaller) && (
             <div className="grc-nav-item is-disabled" aria-disabled="true">
               <span>Clientes</span>
               <span className="grc-nav-note">PRÓXIMO</span>
@@ -126,7 +129,7 @@ export default function Layout() {
               <span className="grc-dot" style={{ background: 'var(--green)', width: 7, height: 7 }} />
               <span>SINCRONIZADO · {fmtHora(ahora)}</span>
             </div>
-            {esSuper ? (
+            {esSuper && !enTaller ? (
               <button className="grc-btn grc-btn-primary" onClick={() => navigate('/talleres')}>
                 NUEVO TALLER
               </button>
@@ -135,7 +138,7 @@ export default function Layout() {
                 NUEVA ORDEN
               </button>
             )}
-            {!esSuper && <div className="grc-header-divider grc-hide-mobile" />}
+            {(!esSuper || enTaller) && <div className="grc-header-divider grc-hide-mobile" />}
             <button className="grc-btn grc-btn-outline" onClick={salir}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
@@ -148,19 +151,37 @@ export default function Layout() {
         </header>
 
         <div className="grc-content">
+          {enTaller && (
+            <div className="grc-banner-taller" role="status">
+              <span>
+                Viendo taller <strong>{tallerActivo.nombre}</strong> (superadmin)
+              </span>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  salirTaller();
+                  navigate('/talleres');
+                }}
+              >
+                SALIR
+              </Button>
+            </div>
+          )}
           <Outlet />
         </div>
       </main>
 
       {/* Solo móvil: así el escritorio no consulta los críticos. En tareas no hay barra inferior. */}
-      {esMovil && tipo !== 'tarea' && !esSuper && (
-        <BottomNav rol={usuario.rol} masAbierto={masAbierto} onMas={() => setMasAbierto(true)} />
+      {esMovil && tipo !== 'tarea' && (!esSuper || enTaller) && (
+        <BottomNav rol={rol} masAbierto={masAbierto} onMas={() => setMasAbierto(true)} />
       )}
 
       <MasSheet
         open={masAbierto}
         onClose={() => setMasAbierto(false)}
         usuario={usuario}
+        rol={rol}
         onNuevaOrden={() => {
           setMasAbierto(false);
           navigate('/nueva-orden');

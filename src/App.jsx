@@ -22,9 +22,10 @@ import TallerUsuariosPage from './pages/TallerUsuariosPage';
 import NoAutorizadoPage from './pages/NoAutorizadoPage';
 
 function RaizRedirect() {
-  const { usuario } = useAuth();
+  const { usuario, tallerActivo } = useAuth();
   if (!usuario) return <Navigate to="/login" replace />;
-  return <Navigate to={esSuperAdmin(usuario.rol) ? '/talleres' : '/alertas'} replace />;
+  if (esSuperAdmin(usuario.rol) && !tallerActivo) return <Navigate to="/talleres" replace />;
+  return <Navigate to="/alertas" replace />;
 }
 
 // Envuelve una página con el control de acceso de su módulo
