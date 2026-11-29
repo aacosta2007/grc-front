@@ -168,3 +168,35 @@ export const FOTOS_MAX_CANTIDAD = 150; // fotos por envío (el backend responde 
 export const FOTO_LADO_MAX_PX = 1920;
 export const FOTO_CALIDAD_JPEG = 0.8;
 export const MSG_FOTOS_SIN_NOTA = 'Para adjuntar fotos escribe una nota.';
+
+// ─────────────────────────── Inventario de ingreso ───────────────────────────
+export const CATEGORIA_INVENTARIO = {
+  TESTIGO: 'TESTIGO',
+  VIDRIO: 'VIDRIO',
+  ACCESORIO: 'ACCESORIO',
+  CARROCERIA: 'CARROCERIA',
+};
+// Niveles de combustible, de vacío a lleno (etiqueta del diseño → valor del backend)
+export const NIVELES_COMBUSTIBLE = [
+  { id: 'RESERVA', label: 'Reserva' },
+  { id: 'UN_CUARTO', label: '1/4' },
+  { id: 'MEDIO', label: '1/2' },
+  { id: 'TRES_CUARTOS', label: '3/4' },
+  { id: 'LLENO', label: 'Lleno' },
+];
+// Tipos de daño de carrocería: una pieza puede tener varios a la vez
+export const TIPOS_DANO = [
+  { id: 'RAYON', label: 'Rayón', corto: 'R', color: '#F5C542' },
+  { id: 'ABOLLADURA', label: 'Abolladura', corto: 'A', color: '#FF6B1A' },
+  { id: 'GOLPE', label: 'Golpe', corto: 'G', color: '#E5484D' },
+  { id: 'ROTO_FALTANTE', label: 'Roto / Faltante', corto: 'X', color: '#B78CFF' },
+];
+export const KILOMETRAJE_MAX = 9999999;
+export const INV_OBSERVACIONES_MAX = 500;
+export const INV_NOMBRE_FIRMA_MAX = 100;
+export const INV_DOCUMENTO_FIRMA_MAX = 10;
+export const INV_MOTIVO_MAX = 500;
+// Las dos firmas viajan en la misma petición que las fotos: se les reserva 1 MB del total
+export const FIRMAS_BYTES_RESERVADOS = 1024 * 1024;
+export const MSG_INVENTARIO_INMUTABLE = 'El acta no se podrá modificar después de guardarla.';
+export const MSG_ARTICULOS_PERSONALES = 'La empresa no se hará responsable por artículos personales dejados dentro del vehículo.';

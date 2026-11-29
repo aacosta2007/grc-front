@@ -7,6 +7,17 @@ import {
   getEtapa, etapaRequiereTecnico, TIPO_OBSERVACION, TIPO_OBSERVACION_LABEL, MSG_FOTOS_SIN_NOTA,
 } from '../../utils/constants';
 import { diffDias, addDias } from '../../utils/format';
+import { fotosInventarioDeOrden } from './inventarioMock';
+
+// Inventario de ingreso (implementado aparte para no crecer este archivo)
+export {
+  getCatalogoInventario,
+  getInventario,
+  crearInventario,
+  eliminarInventario,
+  getImagenInventarioBlob,
+  getFirmaInventarioBlob,
+} from './inventarioMock';
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const now = () => new Date().toISOString();
@@ -444,7 +455,7 @@ export async function crearObservacion(
   return { ...clone(obs), autor: nombreUsuario(obs.idUsuario), etapa: etiquetaObservacion(obs) };
 }
 
-// Vista consolidada de solo lectura: fotos de valoración + observaciones
+// Vista consolidada de solo lectura: fotos de valoración + observaciones + inventario
 export async function getFotosOrden(idOrden) {
   await delay();
   const id = Number(idOrden);
@@ -454,6 +465,7 @@ export async function getFotosOrden(idOrden) {
   db.observaciones
     .filter((o) => o.idOrden === id)
     .forEach((o) => o.imagenes.forEach((img) => fotos.push({ id: `obs-${o.id}-${img.id}`, url: img.url, nombre: img.nombre, origen: etiquetaObservacion(o), fecha: o.fecha })));
+  fotos.push(...fotosInventarioDeOrden(id));
   return fotos;
 }
 

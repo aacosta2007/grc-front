@@ -27,4 +27,8 @@ export const puedeEditarTecnicos = (rol) => rol === ADMIN || rol === GERENTE;
 // Usuarios: solo ADMIN/GERENTE
 export const puedeGestionarUsuarios = (rol) => rol === ADMIN || rol === GERENTE;
 
+// Inventario de ingreso: lo crean ADMIN, GERENTE y ASESOR; solo ADMIN/GERENTE lo eliminan
+export const puedeCrearInventario = (rol) => rol === ADMIN || rol === GERENTE || rol === ASESOR;
+export const puedeEliminarInventario = (rol) => rol === ADMIN || rol === GERENTE;
+
 export const tieneAccesoWeb = (rol) => rol === ADMIN || rol === GERENTE || rol === ASESOR;

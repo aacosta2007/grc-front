@@ -10,6 +10,7 @@ vi.mock('../components/ficha/TabReparacion', () => ({ default: () => <div>PANEL 
 vi.mock('../components/ficha/TabObservaciones', () => ({ default: () => <div>PANEL OBS</div> }));
 vi.mock('../components/ficha/TabFotografias', () => ({ default: () => <div>PANEL FOTOS</div> }));
 vi.mock('../components/valoracion/ValoracionPanel', () => ({ default: () => <div>PANEL VAL</div> }));
+vi.mock('../components/inventario/TabInventario', () => ({ default: () => <div>PANEL INV</div> }));
 
 import * as ordenService from '../services/ordenService';
 
@@ -63,6 +64,7 @@ describe('FichaOrdenPage', () => {
     expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual([
       'Información',
       'Reparación',
+      'Inventario',
       'Valoración',
       'Observaciones',
       'Fotografías',
@@ -90,5 +92,7 @@ describe('FichaOrdenPage', () => {
     expect(screen.getByText('PANEL FOTOS')).toBeInTheDocument();
     fireEvent.keyDown(screen.getByRole('tab', { name: 'Fotos' }), { key: 'Home' });
     expect(screen.getByText('PANEL REP')).toBeInTheDocument();
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'Reparación' }), { key: 'ArrowRight' });
+    expect(screen.getByText('PANEL INV')).toBeInTheDocument();
   });
 });
