@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import * as tallerService from '../services/tallerService';
 import { useAuth } from '../context/AuthContext';
-import { Alert, Button, Card, CardHeader, ConfirmDialog, Empty, Field, Mono, Spinner, Tag } from '../components/ui';
+import { Alert, Button, Card, CardHeader, ConfirmDialog, EmptyState, Field, Mono, Spinner, Tag } from '../components/ui';
 import '../styles/Usuarios.css';
 import '../styles/Talleres.css';
 
@@ -143,7 +143,13 @@ export default function TalleresPage() {
               />
 
               {talleresVisibles.length === 0 ? (
-                <Empty>No hay talleres registrados.</Empty>
+                <EmptyState
+                  enTarjeta
+                  icon="taller"
+                  titulo="Aún no hay talleres"
+                  texto="Registra el primer taller para empezar a crear sus usuarios y órdenes."
+                  accion={{ label: 'REGISTRAR EL PRIMERO →', onClick: () => document.getElementById('taller-nombre')?.focus() }}
+                />
               ) : (
                 <div className="usuarios-table-wrap">
                   <table>

@@ -1,7 +1,7 @@
 import React, { useEffect, useId, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import * as dashboardService from '../services/dashboardService';
-import { Alert, Card, Spinner } from '../components/ui';
+import { Alert, Card, EmptyState, Spinner } from '../components/ui';
 import { Skeleton } from '../components/mobile';
 import { useEsMovil } from '../hooks/useMediaQuery';
 import { ETAPAS_CARGA } from '../utils/constants';
@@ -111,7 +111,13 @@ export default function AlertasPage() {
   const movsVisibles = movsExpandido ? movimientos : movimientos.slice(0, MOSTRAR_INICIAL);
   const hayMasMovs = movimientos.length > MOSTRAR_INICIAL;
   const textoVerMas = movsExpandido ? 'VER MENOS' : 'VER MÁS';
-  const sinMovs = movsVisibles.length === 0 && <div className="grc-empty">SIN MOVIMIENTOS EN LAS ÚLTIMAS 24 HORAS</div>;
+  const sinMovs =
+    movsVisibles.length === 0 &&
+    (esMovil ? (
+      <div className="grc-empty">SIN MOVIMIENTOS EN LAS ÚLTIMAS 24 HORAS</div>
+    ) : (
+      <EmptyState compacto titulo="Sin movimientos" texto="No hubo cambios de etapa en las últimas 24 horas." />
+    ));
 
   const filasCarga = ETAPAS_CARGA.map((nombre) => {
     const c = carga.find((x) => x.etapa === nombre) || { etapa: nombre, n: 0 };

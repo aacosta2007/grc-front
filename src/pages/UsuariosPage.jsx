@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import * as usuarioService from '../services/usuarioService';
-import { Alert, Button, Card, CardHeader, ConfirmDialog, Empty, Field, Mono, Spinner, Tag } from '../components/ui';
+import { Alert, Button, Card, CardHeader, ConfirmDialog, Empty, EmptyState, Field, Mono, Spinner, Tag } from '../components/ui';
 import { BottomSheet, SkeletonCard, Switch, useToast } from '../components/mobile';
 import { useEsMovil } from '../hooks/useMediaQuery';
 import { ROLES_ASIGNABLES } from '../utils/constants';
@@ -405,7 +405,13 @@ export default function UsuariosPage() {
             <Spinner />
           </div>
         ) : usuarios.length === 0 ? (
-          <Empty>SIN USUARIOS REGISTRADOS</Empty>
+          <EmptyState
+            enTarjeta
+            icon="persona"
+            titulo="Aún no hay usuarios"
+            texto="Crea las cuentas del equipo para que puedan entrar al sistema con su rol."
+            accion={puedeGestionar ? { label: 'CREAR EL PRIMERO →', onClick: () => document.getElementById('usr-nombre')?.focus() } : undefined}
+          />
         ) : (
           <div className="usuarios-table-wrap">
             <table>

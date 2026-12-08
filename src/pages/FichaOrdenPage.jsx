@@ -177,8 +177,8 @@ export default function FichaOrdenPage() {
         {tabActual === 'rep' && <TabReparacion orden={orden} onOrdenChange={setOrden} recargar={cargar} />}
         {tabActual === 'inv' && <TabInventario orden={orden} recargar={cargar} irATab={irATab} />}
         {tabActual === 'val' && <ValoracionPanel idOrden={orden.id} />}
-        {tabActual === 'obs' && <TabObservaciones orden={orden} onOrdenChange={setOrden} recargar={cargar} />}
-        {tabActual === 'fotos' && <TabFotografias orden={orden} />}
+        {tabActual === 'obs' && <TabObservaciones orden={orden} onOrdenChange={setOrden} recargar={cargar} irATab={irATab} />}
+        {tabActual === 'fotos' && <TabFotografias orden={orden} irATab={irATab} />}
       </div>
     </div>
   );
