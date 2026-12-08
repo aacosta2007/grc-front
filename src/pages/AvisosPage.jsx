@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import * as dashboardService from '../services/dashboardService';
-import { Alert, Empty, Spinner } from '../components/ui';
+import { Alert, Empty, EmptyState, Spinner } from '../components/ui';
 import { FilterChips, SkeletonCard, Switch } from '../components/mobile';
 import { useEsMovil } from '../hooks/useMediaQuery';
 import { TIPOS_AVISO } from '../utils/constants';
@@ -211,7 +211,9 @@ export default function AvisosPage() {
           </div>
 
           <div className="avisos-list">
-            {ordenes.length === 0 && <Empty>SIN AVISOS EN ESTE GRUPO</Empty>}
+            {ordenes.length === 0 && (
+              <EmptyState compacto titulo="Sin avisos en este grupo" texto="Ninguna orden cumple esta condición en este momento." />
+            )}
             {ordenes.map((orden) => {
               const color = colorFila(orden);
               const hito = orden.etapaActual || orden.columna || 'Sin ingreso al taller';

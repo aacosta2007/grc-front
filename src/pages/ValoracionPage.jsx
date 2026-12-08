@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Alert, Card, Empty, Mono, PlacaSearch, Spinner } from '../components/ui';
+import { Alert, Card, Empty, EmptyState, Mono, PlacaSearch, Spinner } from '../components/ui';
 import { FilterChips, SkeletonCard } from '../components/mobile';
 import { useEsMovil } from '../hooks/useMediaQuery';
 import * as ordenService from '../services/ordenService';
@@ -12,6 +12,16 @@ import { colorTextoTag } from '../components/valoracion/colorTextoTag';
 import '../styles/Valoracion.css';
 
 const FILTROS = [FILTROS_VALORACION.SIN_VALORAR, FILTROS_VALORACION.SIN_CARGAR, FILTROS_VALORACION.CARGADAS];
+
+// Estado vacío de escritorio por filtro
+const VACIO_FILTRO = {
+  [FILTROS_VALORACION.SIN_VALORAR]: ['No hay órdenes sin valorar', 'Todas las órdenes ya tienen hoja de valoración.'],
+  [FILTROS_VALORACION.SIN_CARGAR]: [
+    'No hay órdenes sin cargar a CESVI',
+    'Todas las órdenes valoradas ya están cargadas, o aún no se ha valorado ninguna.',
+  ],
+  [FILTROS_VALORACION.CARGADAS]: ['Aún no hay órdenes cargadas a CESVI', 'Cuando marques una hoja como cargada a CESVI aparecerá aquí.'],
+};
 
 // Móvil: la fila de la tabla como tarjeta (mismos datos y misma acción)
 function ValoracionTarjeta({ orden, onAbrir }) {
@@ -226,7 +236,22 @@ export default function ValoracionPage() {
             <Spinner label="CARGANDO ÓRDENES" />
           )
         ) : filas.length === 0 ? (
-          <Empty>No hay órdenes en este filtro.</Empty>
+          esMovil ? (
+            <Empty>No hay órdenes en este filtro.</Empty>
+          ) : (
+            (() => {
+              const [titulo, texto] = VACIO_FILTRO[filtro];
+              const otro = filtros.find((f) => f.id !== filtro && f.n > 0);
+              return (
+                <EmptyState
+                  compacto
+                  titulo={titulo}
+                  texto={texto}
+                  secundaria={otro ? { label: `Ver ${otro.label} (${otro.n}) →`, onClick: () => irAFiltro(otro.id) } : undefined}
+                />
+              );
+            })()
+          )
         ) : esMovil ? (
           <div className="val-tarjetas">
             {filas.map((v) => (

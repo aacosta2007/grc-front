@@ -83,6 +83,89 @@ export function Empty({ children }) {
   return <div className="grc-empty">{children}</div>;
 }
 
+// Íconos de trazo del estado vacío (24×24, heredan el color).
+const EMPTY_ICONS = {
+  hoja: (
+    <>
+      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z" />
+      <path d="M14 3v5h5M9 13h6M9 17h4" />
+    </>
+  ),
+  inventario: (
+    <>
+      <rect x="5" y="4" width="14" height="17" rx="2" />
+      <path d="M9 4V3h6v1M9 10l1.5 1.5L13 9M9 16h6" />
+    </>
+  ),
+  nota: (
+    <>
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z" />
+      <path d="M8 9h8M8 13h5" />
+    </>
+  ),
+  camara: (
+    <>
+      <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3Z" />
+      <circle cx="12" cy="13" r="3" />
+    </>
+  ),
+  persona: (
+    <>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21a8 8 0 0 1 16 0" />
+    </>
+  ),
+  taller: (
+    <>
+      <path d="M3 21V9l9-6 9 6v12" />
+      <path d="M8 21v-7h8v7M8 17h8" />
+    </>
+  ),
+  llave: (
+    <path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4Z" />
+  ),
+};
+
+// Estado vacío de escritorio: tarjeta centrada con ícono, título, texto y acciones opcionales.
+// `accion` / `secundaria`: { label, onClick }. `nota`: línea mono bajo los botones.
+// `compacto`: sin borde ni ícono (filtros sin resultados); admite `secundaria` como enlace a otro filtro.
+// `enTarjeta`: dentro de una grc-card (sin borde punteado propio).
+export function EmptyState({ icon, titulo, texto, accion, secundaria, nota, compacto = false, enTarjeta = false }) {
+  const icono = !compacto && icon && EMPTY_ICONS[icon];
+  return (
+    <div
+      role="status"
+      className={`grc-empty-state${compacto ? ' grc-empty-state--compacto' : ''}${enTarjeta ? ' grc-empty-state--tarjeta' : ''}`}
+    >
+      {icono && (
+        <span className="grc-empty-state-icono" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            {icono}
+          </svg>
+        </span>
+      )}
+      <h3 className="grc-empty-state-titulo">{titulo}</h3>
+      {texto && <p className="grc-empty-state-texto">{texto}</p>}
+      {compacto && secundaria && (
+        <button type="button" className="grc-empty-state-enlace" onClick={secundaria.onClick}>
+          {secundaria.label}
+        </button>
+      )}
+      {!compacto && (accion || secundaria) && (
+        <div className="grc-empty-state-acciones">
+          {accion && <Button onClick={accion.onClick}>{accion.label}</Button>}
+          {secundaria && (
+            <Button variant="outline" onClick={secundaria.onClick}>
+              {secundaria.label}
+            </Button>
+          )}
+        </div>
+      )}
+      {nota && <div className="grc-empty-state-nota">{nota}</div>}
+    </div>
+  );
+}
+
 // Modal accesible: cierra con Escape y clic en el fondo.
 export function Modal({ open, onClose, title, subtitle, children, width = 460, labelledBy = 'grc-modal-title' }) {
   useEffect(() => {

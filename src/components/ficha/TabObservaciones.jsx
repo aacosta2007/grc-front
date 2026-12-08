@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import * as observacionService from '../../services/observacionService';
-import { Alert, Button, Spinner, Empty } from '../ui';
+import { Alert, Button, Spinner, EmptyState } from '../ui';
 import { ActionBar, BottomSheet, FilterChips, SkeletonCard, Switch, useToast } from '../mobile';
 import AdjuntarFotos from '../AdjuntarFotos';
 import useFotosAdjuntas from '../../hooks/useFotosAdjuntas';
@@ -78,10 +78,11 @@ function ObservacionItem({ o }) {
 
 // HU-25 · Timeline de observaciones de la orden + formulario para registrar una nueva.
 // Móvil (≤900 px): historial a ancho completo y el formulario en una hoja inferior ("NUEVA OBSERVACIÓN").
-export default function TabObservaciones({ orden }) {
+export default function TabObservaciones({ orden, irATab }) {
   const esMovil = useEsMovil();
   const toast = useToast();
   const [hojaAbierta, setHojaAbierta] = useState(false);
+  const textoRef = useRef(null);
   const [observaciones, setObservaciones] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
@@ -291,7 +292,20 @@ export default function TabObservaciones({ orden }) {
         </div>
         {cargando && <Spinner label="CARGANDO" />}
         {error && <Alert type="error">{error}</Alert>}
-        {!cargando && !error && observaciones.length === 0 && <Empty>Esta orden aún no tiene observaciones.</Empty>}
+        {!cargando && !error && observaciones.length === 0 && (
+          <EmptyState
+            enTarjeta
+            icon="nota"
+            titulo="Sin observaciones"
+            texto={
+              hayOpciones
+                ? 'Registra novedades del taller o mensajes para el cliente. Cada observación queda en esta línea de tiempo con su etapa y sus fotos.'
+                : 'Esta orden aún no tiene ingreso a cotizar, ingreso al taller ni etapas. Registra una fecha de ingreso para poder escribir observaciones.'
+            }
+            accion={hayOpciones ? { label: 'ESCRIBIR LA PRIMERA →', onClick: () => textoRef.current?.focus() } : undefined}
+            secundaria={!hayOpciones && irATab ? { label: 'IR A REPARACIÓN', onClick: () => irATab('rep') } : undefined}
+          />
+        )}
         {!cargando &&
           observaciones.map((o) => <ObservacionItem key={o.id} o={o} />)}
       </div>
@@ -321,6 +335,7 @@ export default function TabObservaciones({ orden }) {
           <label htmlFor="obs-texto">OBSERVACIÓN</label>
           <textarea
             id="obs-texto"
+            ref={textoRef}
             rows={4}
             maxLength={NOTA_MAX}
             placeholder="Detalle para el cliente o para el taller"

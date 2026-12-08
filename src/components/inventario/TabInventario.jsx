@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Alert, Button, Empty, Spinner } from '../ui';
+import { Alert, Button, Empty, EmptyState, Spinner } from '../ui';
 import { useToast } from '../mobile';
 import InventarioForm from './InventarioForm';
 import ActaInventario from './ActaInventario';
 import VistaImpresion from './VistaImpresion';
 import EliminarInventarioModal from './EliminarInventarioModal';
 import useArchivosInventario from '../../hooks/useArchivosInventario';
+import { useEsMovil } from '../../hooks/useMediaQuery';
 import { useAuth } from '../../context/AuthContext';
 import * as inventarioService from '../../services/inventarioService';
 import { puedeCrearInventario, puedeEliminarInventario } from '../../utils/permissions';
@@ -18,6 +19,8 @@ import '../../styles/Inventario.css';
 //   orden entregada o no ACTIVA → solo lectura, o "Esta orden no tiene inventario"
 export default function TabInventario({ orden, recargar, irATab }) {
   const { rol } = useAuth();
+  const esMovil = useEsMovil();
+  const [creando, setCreando] = useState(false); // escritorio: el formulario se abre tras pulsar CREAR INVENTARIO
   const toast = useToast();
   const [acta, setActa] = useState(null);
   const [catalogo, setCatalogo] = useState(null);
@@ -77,9 +80,22 @@ export default function TabInventario({ orden, recargar, irATab }) {
   const vista = vistaPestana(orden, acta);
   const numero = orden.numero ?? orden.id;
 
-  if (vista === 'cerrada-sin-acta') return <Empty>Esta orden no tiene inventario.</Empty>;
+  if (vista === 'cerrada-sin-acta') {
+    if (esMovil) return <Empty>Esta orden no tiene inventario.</Empty>;
+    return <EmptyState icon="inventario" titulo="Sin inventario" texto="Esta orden no tiene inventario. Se cerró sin registrar el acta." />;
+  }
 
   if (vista === 'sin-ingreso') {
+    if (!esMovil) {
+      return (
+        <EmptyState
+          icon="inventario"
+          titulo="Falta el ingreso al taller"
+          texto="Marca primero el ingreso al taller (pestaña Reparación). El acta de inventario se hace al ingresar a reparación."
+          secundaria={irATab ? { label: 'IR A REPARACIÓN', onClick: () => irATab('rep') } : undefined}
+        />
+      );
+    }
     return (
       <div className="inv-tab">
         <Alert type="info">
@@ -95,7 +111,27 @@ export default function TabInventario({ orden, recargar, irATab }) {
   }
 
   if (vista === 'formulario') {
-    if (!puedeCrearInventario(rol)) return <Empty>Esta orden todavía no tiene inventario.</Empty>;
+    if (!puedeCrearInventario(rol)) {
+      if (esMovil) return <Empty>Esta orden todavía no tiene inventario.</Empty>;
+      return (
+        <EmptyState
+          icon="inventario"
+          titulo="Sin acta de inventario"
+          texto="Esta orden todavía no tiene inventario. Lo registra un administrador o el jefe de taller."
+        />
+      );
+    }
+    if (!esMovil && !creando) {
+      return (
+        <EmptyState
+          icon="inventario"
+          titulo="Sin acta de inventario"
+          texto="Esta orden todavía no tiene inventario. Regístralo al ingresar el vehículo para dejar constancia de su estado."
+          accion={{ label: '+ CREAR INVENTARIO', onClick: () => setCreando(true) }}
+          nota="Kilometraje · combustible · carrocería · accesorios · firmas"
+        />
+      );
+    }
     return (
       <div className="inv-tab">
         <InventarioForm
@@ -135,6 +171,7 @@ export default function TabInventario({ orden, recargar, irATab }) {
           onEliminado={() => {
             setEliminando(false);
             setActa(null);
+            setCreando(false);
             toast.mostrar('Inventario eliminado', { tipo: 'exito' });
             // Recarga la ficha: aparece la observación automática con el motivo
             recargar();

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { puedeEditarTecnicos } from '../utils/permissions';
 import * as tecnicoService from '../services/tecnicoService';
-import { Alert, Button, Card, CardHeader, ConfirmDialog, Empty, Field, Mono, Spinner, Tag } from '../components/ui';
+import { Alert, Button, Card, CardHeader, ConfirmDialog, Empty, EmptyState, Field, Mono, Spinner, Tag } from '../components/ui';
 import { BottomSheet, SkeletonCard, Switch, useToast } from '../components/mobile';
 import { useEsMovil } from '../hooks/useMediaQuery';
 import { ESPECIALIDAD_LABEL, ESPECIALIDADES } from '../utils/constants';
@@ -372,7 +372,13 @@ export default function TecnicosPage() {
             <Spinner />
           </div>
         ) : tecnicos.length === 0 ? (
-          <Empty>SIN TÉCNICOS REGISTRADOS</Empty>
+          <EmptyState
+            enTarjeta
+            icon="persona"
+            titulo="Aún no hay técnicos"
+            texto="Registra a los técnicos del taller para asignarles las órdenes en cada etapa de la reparación."
+            accion={puedeEditar ? { label: 'REGISTRAR EL PRIMERO →', onClick: () => document.getElementById('tec-nombre')?.focus() } : undefined}
+          />
         ) : (
           <div className="tecnicos-table-wrap">
             <table>

@@ -73,6 +73,8 @@ const acta = {
 };
 
 const pintar = (props = {}) => render(<TabInventario orden={orden} recargar={vi.fn()} irATab={vi.fn()} {...props} />);
+// Escritorio: sin acta se ve el estado vacío; el formulario se abre con CREAR INVENTARIO
+const abrirFormulario = async () => fireEvent.click(await screen.findByRole('button', { name: '+ CREAR INVENTARIO' }));
 
 beforeEach(() => {
   useAuth.mockReturnValue({ rol: 'ADMIN', usuario: { id: 1, nombre: 'Andrés Villalba', rol: 'ADMIN' } });
@@ -91,10 +93,19 @@ describe('TabInventario · estados', () => {
     expect(screen.queryByRole('button', { name: /FINALIZAR/ })).not.toBeInTheDocument();
   });
 
+  it('sin acta muestra el estado vacío y el formulario se abre con CREAR INVENTARIO', async () => {
+    inventarioService.getInventario.mockResolvedValue(null);
+    pintar();
+    expect(await screen.findByText('Sin acta de inventario')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'FINALIZAR E IMPRIMIR' })).not.toBeInTheDocument();
+    await abrirFormulario();
+    expect(await screen.findByRole('button', { name: 'FINALIZAR E IMPRIMIR' })).toBeInTheDocument();
+  });
+
   it('orden entregada y sin acta: "Esta orden no tiene inventario"', async () => {
     inventarioService.getInventario.mockResolvedValue(null);
     pintar({ orden: { ...orden, estado: 'ENTREGADA', fechaEntregaReal: '2026-11-28T10:00:00' } });
-    expect(await screen.findByText('Esta orden no tiene inventario.')).toBeInTheDocument();
+    expect(await screen.findByText(/Esta orden no tiene inventario/)).toBeInTheDocument();
   });
 
   it('con acta: solo lectura con varios daños por pieza y sin eliminar para el ASESOR', async () => {
@@ -122,6 +133,7 @@ describe('TabInventario · formulario', () => {
     inventarioService.getInventario.mockResolvedValue(null);
     inventarioService.crearInventario.mockResolvedValue(acta);
     pintar();
+    await abrirFormulario();
 
     const finalizar = await screen.findByRole('button', { name: 'FINALIZAR E IMPRIMIR' });
     expect(finalizar).toBeDisabled();
@@ -187,6 +199,7 @@ describe('TabInventario · formulario', () => {
     inventarioService.getInventario.mockResolvedValue(null);
     inventarioService.crearInventario.mockRejectedValue(Object.assign(new Error('La orden ya tiene inventario'), { status: 409 }));
     pintar();
+    await abrirFormulario();
     fireEvent.change(await screen.findByLabelText('KILOMETRAJE'), { target: { value: '0' } });
     fireEvent.click(screen.getByRole('radio', { name: 'Nivel Lleno' }));
     fireEvent.click(screen.getByRole('button', { name: 'SIN DAÑOS VISIBLES' }));
@@ -208,6 +221,7 @@ describe('TabInventario · dos personas a la vez', () => {
     inventarioService.getInventario.mockResolvedValueOnce(null).mockResolvedValueOnce(acta);
     inventarioService.crearInventario.mockRejectedValue(Object.assign(new Error('El registro ya existe'), { status: 409 }));
     pintar();
+    await abrirFormulario();
     fireEvent.change(await screen.findByLabelText('KILOMETRAJE'), { target: { value: '10' } });
     fireEvent.click(screen.getByRole('radio', { name: 'Nivel Lleno' }));
     fireEvent.click(screen.getByRole('button', { name: 'SIN DAÑOS VISIBLES' }));

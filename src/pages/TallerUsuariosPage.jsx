@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import * as tallerService from '../services/tallerService';
 import * as usuarioService from '../services/usuarioService';
-import { Alert, Button, Card, CardHeader, ConfirmDialog, Empty, Field, Mono, Spinner, Tag } from '../components/ui';
+import { Alert, Button, Card, CardHeader, ConfirmDialog, EmptyState, Field, Mono, Spinner, Tag } from '../components/ui';
 import { ROLES_ASIGNABLES } from '../utils/constants';
 import '../styles/Usuarios.css';
 import '../styles/Talleres.css';
@@ -236,7 +236,13 @@ export default function TallerUsuariosPage() {
               <Spinner />
             </div>
           ) : visibles.length === 0 ? (
-            <Empty>SIN USUARIOS REGISTRADOS</Empty>
+            <EmptyState
+              enTarjeta
+              icon="persona"
+              titulo="Aún no hay usuarios"
+              texto="Crea las cuentas del equipo de este taller para que puedan entrar al sistema con su rol."
+              accion={{ label: 'CREAR EL PRIMERO →', onClick: () => document.getElementById('tu-nombre')?.focus() }}
+            />
           ) : (
             <div className="usuarios-table-wrap">
               <table>

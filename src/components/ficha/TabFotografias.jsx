@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import * as observacionService from '../../services/observacionService';
-import { Alert, Button, Spinner, Empty, Modal } from '../ui';
+import { Alert, Button, Spinner, Empty, EmptyState, Modal } from '../ui';
 import { BottomSheet } from '../mobile';
 import { useEsMovil } from '../../hooks/useMediaQuery';
 import { fmtFecha } from '../../utils/format';
@@ -40,7 +40,7 @@ function FotoImagen({ foto, className, alt, fallback = null }) {
 // HU-26 · Galería consolidada de solo lectura (valoración + observaciones). El backend manda el origen ya
 // etiquetado: "Valoración", el nombre de la etapa, "Ingreso a cotizar", "Ingreso al taller" o "Entrega".
 // Móvil (≤900 px): cuadrícula 2 columnas y visor en hoja inferior con ANTERIOR / SIGUIENTE fijos al pie.
-export default function TabFotografias({ orden }) {
+export default function TabFotografias({ orden, irATab }) {
   const esMovil = useEsMovil();
   const [fotos, setFotos] = useState([]);
   const [cargando, setCargando] = useState(true);
@@ -69,7 +69,18 @@ export default function TabFotografias({ orden }) {
 
   if (cargando) return <Spinner label="CARGANDO GALERÍA" />;
   if (error) return <Alert type="error">{error}</Alert>;
-  if (fotos.length === 0) return <Empty>ESTA ORDEN AÚN NO TIENE FOTOGRAFÍAS</Empty>;
+  if (fotos.length === 0) {
+    if (esMovil) return <Empty>ESTA ORDEN AÚN NO TIENE FOTOGRAFÍAS</Empty>;
+    return (
+      <EmptyState
+        icon="camara"
+        titulo="Sin fotografías"
+        texto="Esta galería reúne las fotos de la orden. Se agregan desde la hoja de valoración o al registrar una observación."
+        accion={irATab ? { label: 'IR A VALORACIÓN', onClick: () => irATab('val') } : undefined}
+        secundaria={irATab ? { label: 'IR A OBSERVACIONES', onClick: () => irATab('obs') } : undefined}
+      />
+    );
+  }
 
   const foto = visorIdx != null ? fotos[visorIdx] : null;
   const irAnterior = () => setVisorIdx((i) => (i - 1 + fotos.length) % fotos.length);

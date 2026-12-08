@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Alert, Button, Spinner } from '../ui';
+import { Alert, Button, EmptyState, Spinner } from '../ui';
 import { SkeletonCard } from '../mobile';
 import { useEsMovil } from '../../hooks/useMediaQuery';
 import * as ordenService from '../../services/ordenService';
@@ -22,6 +22,7 @@ export default function ValoracionPanel({ idOrden, onBack, tarea = false, editar
   const [orden, setOrden] = useState(null);
   const [valoracion, setValoracion] = useState(null);
   const [modo, setModo] = useState('hoja'); // 'hoja' | 'pdf'
+  const [creando, setCreando] = useState(false); // escritorio: la hoja nueva se abre tras pulsar CREAR HOJA
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
 
@@ -64,6 +65,17 @@ export default function ValoracionPanel({ idOrden, onBack, tarea = false, editar
         </div>
       );
     }
+    // Escritorio, pestaña de la Ficha: estado vacío antes de abrir la hoja nueva
+    if (!esMovil && !tarea && !valoracion && !creando) {
+      return (
+        <EmptyState
+          icon="hoja"
+          titulo="Sin hoja de valoración"
+          texto="Esta orden todavía no tiene piezas valoradas. Crea la hoja para registrar piezas, fotos y el diagnóstico del daño."
+          accion={{ label: '+ CREAR HOJA', onClick: () => setCreando(true) }}
+        />
+      );
+    }
     return (
       <HojaValoracion
         orden={orden}
@@ -72,7 +84,7 @@ export default function ValoracionPanel({ idOrden, onBack, tarea = false, editar
           setValoracion(v);
           setModo('pdf');
         }}
-        onCancel={valoracion ? () => setModo('pdf') : onBack}
+        onCancel={valoracion ? () => setModo('pdf') : tarea ? onBack : () => setCreando(false)}
       />
     );
   }
