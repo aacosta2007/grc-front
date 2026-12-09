@@ -6,12 +6,14 @@ import AdjuntarFotos from '../AdjuntarFotos';
 import useFotosAdjuntas from '../../hooks/useFotosAdjuntas';
 import { useEsMovil } from '../../hooks/useMediaQuery';
 import { fmtFechaHora } from '../../utils/format';
+import { IconoCalendario } from '../agenda/agendaUi';
 import {
   ESTADO_ORDEN,
   ETAPA_ENTREGADO_ID,
   NOTA_MAX,
   TIPO_OBSERVACION,
   TIPO_OBSERVACION_LABEL,
+  TIPOS_CITA,
   getEtapa,
 } from '../../utils/constants';
 
@@ -47,6 +49,19 @@ function ImagenAdjunta({ imagen }) {
   return <img src={url} alt={imagen.nombre || 'Foto adjunta'} className="ficha-obs-thumb" />;
 }
 
+// Marca "Agenda" de las observaciones que crea el sistema al agendar, mover o cerrar una cita.
+// El tipo de cita viene en la observación (tipoCita).
+function MarcaAgenda({ tipoCita }) {
+  const t = TIPOS_CITA[tipoCita];
+  return (
+    <span className="ficha-obs-agenda" style={t ? { '--tipo': t.color } : undefined}>
+      <IconoCalendario />
+      AGENDA
+      {t && <span className="ficha-obs-agenda-tipo">· {t.corto}</span>}
+    </span>
+  );
+}
+
 // Una observación del historial (mismo markup en escritorio y móvil; el CSS la adapta).
 function ObservacionItem({ o }) {
   return (
@@ -54,7 +69,7 @@ function ObservacionItem({ o }) {
       <div className="ficha-obs-cabecera">
         <span className="ficha-obs-autor">{o.autor}</span>
         <span className="grc-mono grc-muted">{fmtFechaHora(o.fecha)}</span>
-        <span className="ficha-obs-etapa">{o.etapa}</span>
+        {o.tipo === TIPO_OBSERVACION.AGENDA ? <MarcaAgenda tipoCita={o.tipoCita} /> : <span className="ficha-obs-etapa">{o.etapa}</span>}
         {o.visibleCliente && <span className="ficha-obs-badge">ENVIADA AL CLIENTE</span>}
       </div>
       <div className="ficha-obs-texto">{o.texto}</div>

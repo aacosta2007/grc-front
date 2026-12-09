@@ -1,10 +1,11 @@
 import React from 'react';
 import { fmtPlaca, fmtFecha } from '../../utils/format';
+import SeccionCitas from '../agenda/SeccionCitas';
 import KeyValueList from './KeyValueList';
 import { getEtapa, etapaRequiereTecnico, UBICACION, ESTADO_ORDEN } from '../../utils/constants';
 
 // HU-22 (detalle) · Vista de solo lectura con los datos consolidados de la orden.
-export default function TabInformacion({ orden }) {
+export default function TabInformacion({ orden, irATab, onCambio }) {
   const etapa = getEtapa(orden.idEtapaActual);
   const tecnicoTexto = orden.tecnicoActual
     ? orden.tecnicoActual.nombre
@@ -62,6 +63,7 @@ export default function TabInformacion({ orden }) {
 
   return (
     <div className="ficha-info-grid">
+      <SeccionCitas orden={orden} irATab={irATab} onCambio={onCambio} />
       {bloques.map((b) => (
         <KeyValueList key={b.titulo} titulo={b.titulo} filas={b.filas} />
       ))}

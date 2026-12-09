@@ -44,6 +44,7 @@ describe('getObservaciones', () => {
       visibleCliente: true,
       imagenes: [],
       tipo: 'ETAPA',
+      tipoCita: null,
     });
     expect(lista[1]).toMatchObject({ idEtapa: null, etapa: 'Entrega', tipo: 'ENTREGA' });
   });
@@ -109,5 +110,19 @@ describe('crearObservacion', () => {
       archivos: [new File(['a'], 'a.jpg', { type: 'image/jpeg' })],
     });
     expect(http.post.mock.calls.map((c) => c[0])).toEqual(['/orden/17/observaciones']);
+  });
+});
+
+describe('observaciones de agenda', () => {
+  it('pasan el tipo de cita que manda el backend (null en las demás)', async () => {
+    http.get.mockResolvedValue([
+      obsDto({ idObservacion: 9, tipo: 'AGENDA', tipoCita: 'ENTREGA', idEtapa: null, nombreEtapa: 'Agenda' }),
+      obsDto({ tipo: 'ETAPA' }),
+    ]);
+
+    const [agenda, etapa] = await observacionService.getObservaciones(17);
+
+    expect(agenda).toMatchObject({ tipo: 'AGENDA', tipoCita: 'ENTREGA', etapa: 'Agenda' });
+    expect(etapa.tipoCita).toBeNull();
   });
 });

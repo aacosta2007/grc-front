@@ -313,3 +313,21 @@ describe('getOrdenesKanban', () => {
     expect(tablero.map((o) => o.alerta)).toEqual(['vencido', 'critico', 'proximo']);
   });
 });
+
+describe('buscarOrdenesActivas (agendar cita)', () => {
+  it('busca en el servidor con GET /orden/buscar?q= y adapta cada orden', async () => {
+    http.get.mockResolvedValue([ordenDto()]);
+
+    const lista = await ordenService.buscarOrdenesActivas('  KLM 482 ');
+
+    expect(http.get).toHaveBeenCalledTimes(1);
+    expect(http.get).toHaveBeenCalledWith('/orden/buscar', { params: { q: 'KLM 482' } });
+    expect(lista).toHaveLength(1);
+    expect(lista[0].id).toBe(ordenDto().idOrdenReparacion);
+  });
+
+  it('con menos de 2 caracteres no llama al servidor', async () => {
+    expect(await ordenService.buscarOrdenesActivas('k')).toEqual([]);
+    expect(http.get).not.toHaveBeenCalled();
+  });
+});

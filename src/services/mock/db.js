@@ -4,7 +4,7 @@
 import { ETAPAS, UBICACION, ESTADO_ORDEN, ACCION_PIEZA } from '../../utils/constants';
 import { placeholderFoto } from './placeholders';
 
-const STORAGE_KEY = 'grc_mock_db_v3';
+const STORAGE_KEY = 'grc_mock_db_v4';
 const MS_DIA = 24 * 60 * 60 * 1000;
 const MS_HORA = 60 * 60 * 1000;
 
@@ -40,6 +40,10 @@ const TECNICOS = [
   { id: 6, nombre: 'Álvaro Peñaloza', documento: '19884120', celular: '313 900 5514', correo: null, especialidad: 'ARMADOR', activo: true },
   { id: 7, nombre: 'Carlos Mario Betancur', documento: '71554901', celular: '318 227 6640', correo: null, especialidad: 'CONTROL_CALIDAD', activo: true },
   { id: 8, nombre: 'Fredy Alonso Castaño', documento: '93112004', celular: '312 870 3321', correo: null, especialidad: 'LATONERO', activo: true },
+  { id: 9, nombre: 'Carlos Gómez Restrepo', documento: '1017223344', celular: '300 410 2288', correo: null, especialidad: 'ASESOR_SERVICIO', activo: true },
+  { id: 10, nombre: 'Ana Ruiz Cano', documento: '43998112', celular: '312 551 0934', correo: null, especialidad: 'ASESOR_SERVICIO', activo: true },
+  { id: 11, nombre: 'Julián Mesa Toro', documento: '98765432', celular: '311 880 7766', correo: null, especialidad: 'VALORADOR_DANOS', activo: true },
+  { id: 12, nombre: 'Sara Henao Lopera', documento: '1036778123', celular: '304 119 6650', correo: null, especialidad: 'VALORADOR_DANOS', activo: true },
 ];
 
 const CLIENTES = [

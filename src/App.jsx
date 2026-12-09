@@ -15,6 +15,8 @@ import FichaOrdenPage from './pages/FichaOrdenPage';
 import NuevaOrdenPage from './pages/NuevaOrdenPage';
 import ValoracionPage from './pages/ValoracionPage';
 import ValoracionOrdenPage from './pages/ValoracionOrdenPage';
+import AgendasPage from './pages/AgendasPage';
+import ConfiguracionPage from './pages/ConfiguracionPage';
 import TecnicosPage from './pages/TecnicosPage';
 import UsuariosPage from './pages/UsuariosPage';
 import TalleresPage from './pages/TalleresPage';
@@ -58,6 +60,8 @@ export default function App() {
               <Route path="/nueva-orden" element={conAcceso('nueva', <NuevaOrdenPage />)} />
               <Route path="/valoracion" element={conAcceso('valoracion', <ValoracionPage />)} />
               <Route path="/valoracion/:idOrden" element={conAcceso('valoracion', <ValoracionOrdenPage />)} />
+              <Route path="/agendas" element={conAcceso('agendas', <AgendasPage />)} />
+              <Route path="/configuracion" element={conAcceso('configuracion', <ConfiguracionPage />)} />
               <Route path="/tecnicos" element={conAcceso('tecnicos', <TecnicosPage />)} />
               <Route path="/usuarios" element={conAcceso('usuarios', <UsuariosPage />)} />
             </Route>

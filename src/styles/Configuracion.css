@@ -1,0 +1,21 @@
+.config-page { display: flex; flex-direction: column; gap: 24px; }
+.config-nav { display: flex; gap: 8px; flex-wrap: wrap; }
+.config-nav-enlace { padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); text-decoration: none; font-size: 13px; min-height: 36px; display: inline-flex; align-items: center; }
+.config-seccion-titulo { margin: 0 0 12px; font-family: 'Barlow Condensed', sans-serif; font-size: 24px; letter-spacing: .03em; font-weight: 600; }
+.config-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: start; }
+.config-cuerpo { padding: 14px 16px 16px; }
+.config-texto { margin: 0 0 12px; font-size: 13px; color: var(--sub); line-height: 1.45; }
+.config-lista { list-style: none; margin: 12px 0 0; padding: 0; }
+.config-horario-fila { padding: 10px 0; border-top: 1px solid var(--line-soft); }
+.config-horario-fila:first-child { border-top: 0; }
+.config-horas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.config-horas label { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: .1em; color: var(--sub); margin-bottom: 4px; }
+.config-domingo { display: flex; justify-content: space-between; align-items: center; min-height: var(--tap, 44px); }
+.config-domingo-nombre { font-size: 14px; }
+.config-acciones { margin-top: 14px; display: flex; justify-content: flex-end; }
+.config-form-alta { display: grid; gap: 10px; }
+.config-cerrado { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line-soft); }
+.config-cerrado:first-child { border-top: 0; }
+.config-cerrado-textos { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.config-cerrado-fecha { font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
+.config-cerrado-motivo { font-size: 13px; color: var(--sub); overflow-wrap: anywhere; }

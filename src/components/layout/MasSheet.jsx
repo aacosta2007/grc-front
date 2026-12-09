@@ -23,6 +23,14 @@ export default function MasSheet({ open, onClose, usuario, rol, tallerActivo = n
       )}
 
       <div className="grc-mas-lista">
+        {ids.has('agendas') && (
+          <Link to="/agendas" className="grc-mas-fila" onClick={onClose}>
+            <span>Agendas</span>
+            <span className="grc-mas-nota" aria-hidden="true">
+              ›
+            </span>
+          </Link>
+        )}
         {ids.has('tecnicos') && (
           <Link to="/tecnicos" className="grc-mas-fila" onClick={onClose}>
             <span>Técnicos</span>
@@ -35,6 +43,14 @@ export default function MasSheet({ open, onClose, usuario, rol, tallerActivo = n
         {usuarios && (
           <Link to={usuarios.path} className="grc-mas-fila" onClick={onClose}>
             <span>{usuarios.label}</span>
+            <span className="grc-mas-nota" aria-hidden="true">
+              ›
+            </span>
+          </Link>
+        )}
+        {ids.has('configuracion') && (
+          <Link to="/configuracion" className="grc-mas-fila" onClick={onClose}>
+            <span>Configuración</span>
             <span className="grc-mas-nota" aria-hidden="true">
               ›
             </span>
