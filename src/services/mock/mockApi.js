@@ -8,6 +8,7 @@ import {
 } from '../../utils/constants';
 import { diffDias, addDias } from '../../utils/format';
 import { fotosInventarioDeOrden } from './inventarioMock';
+import { completarCitaDeOrden } from './agendaMock';
 
 // Inventario de ingreso (implementado aparte para no crecer este archivo)
 export {
@@ -385,6 +386,7 @@ export async function cambiarEtapa({ idOrden, idEtapa, idTecnico = null, nota = 
     });
   }
   const tec = tecnicoMin(Number(idTecnico));
+  if (esEntrega) completarCitaDeOrden(orden.id, 'ENTREGA', usuario);
   registrarMovimiento(
     orden, 'CAMBIO_ETAPA',
     `Pasó de ${anterior ? anterior.nombre : 'Asignado'} a ${destino.nombre}` +
@@ -420,6 +422,7 @@ export async function marcarIngresoCotizar(idOrden, { nota = '', notificar = fal
   const ts = now();
   orden.fechaIngresoCotizar = ts;
   await observacionDeIngreso(orden, TIPO_OBSERVACION.INGRESO_COTIZAR, { nota, notificar, archivos }, usuario, ts);
+  completarCitaDeOrden(orden.id, 'INGRESO_COTIZAR', usuario);
   registrarMovimiento(orden, 'FECHA', 'Fecha de ingreso a cotizar marcada');
   persist();
   return vistaOrden(orden);
@@ -434,6 +437,7 @@ export async function marcarIngresoReparacion(idOrden, { nota = '', notificar = 
   orden.fechaIngresoReparacion = ts;
   orden.ubicacionActual = UBICACION.EN_TALLER;
   await observacionDeIngreso(orden, TIPO_OBSERVACION.INGRESO_TALLER, { nota, notificar, archivos }, usuario, ts);
+  completarCitaDeOrden(orden.id, 'INGRESO_REPARACION', usuario);
   registrarMovimiento(orden, 'FECHA', 'Ingreso al taller registrado · queda en Asignado');
   persist();
   return vistaOrden(orden);
@@ -575,6 +579,7 @@ export async function crearObservacion(
   const orden = getOrdenRaw(idOrden);
   if (!texto || !texto.trim()) throw new ApiError('Escribe la nota de la observación');
   validarNotaFotos(texto, archivos);
+  if (tipo === TIPO_OBSERVACION.AGENDA) throw new ApiError('Las observaciones de agenda las crea el sistema', 409);
   const entregada = orden.estado === ESTADO_ORDEN.ENTREGADA;
   if (tipo === TIPO_OBSERVACION.ETAPA) {
     const visitadas = db.historialEtapas.filter((h) => h.idOrden === orden.id).map((h) => h.idEtapa);
@@ -657,7 +662,10 @@ export async function guardarValoracion(idOrden, data, usuario) {
       cargadaCesvi: false, cargadaCesviAt: null, idUsuario: usuario ? usuario.id : null, creadaAt: ts, actualizadaAt: ts,
     };
     db.valoraciones.push(v);
-    if (!orden.fechaIngresoCotizar) orden.fechaIngresoCotizar = ts; // se marca automáticamente
+    if (!orden.fechaIngresoCotizar) {
+      orden.fechaIngresoCotizar = ts; // se marca automáticamente
+      completarCitaDeOrden(orden.id, 'INGRESO_COTIZAR', usuario);
+    }
     registrarMovimiento(orden, 'VALORACION', `Valoración creada · ${norm.length} piezas, ${imagenes.length} fotos`);
   }
   persist();

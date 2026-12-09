@@ -82,6 +82,15 @@ export default function FichaOrdenPage() {
     cargar();
   }, [cargar]);
 
+  // Refresca la orden sin pantalla de carga (p. ej. cuando una cita cumplida marca una fecha)
+  const refrescarOrden = useCallback(async () => {
+    try {
+      setOrden(await ordenService.getOrden(idOrden));
+    } catch (e) {
+      /* se conserva la orden que ya se ve */
+    }
+  }, [idOrden]);
+
   const irATab = (id) => {
     const next = new URLSearchParams(searchParams);
     next.set('tab', id);
@@ -173,7 +182,7 @@ export default function FichaOrdenPage() {
       </div>
 
       <div className="ficha-tab-content" role="tabpanel" id={`ficha-panel-${tabActual}`} aria-labelledby={`ficha-tab-${tabActual}`}>
-        {tabActual === 'info' && <TabInformacion orden={orden} />}
+        {tabActual === 'info' && <TabInformacion orden={orden} irATab={irATab} onCambio={refrescarOrden} />}
         {tabActual === 'rep' && <TabReparacion orden={orden} onOrdenChange={setOrden} recargar={cargar} />}
         {tabActual === 'inv' && <TabInventario orden={orden} recargar={cargar} irATab={irATab} />}
         {tabActual === 'val' && <ValoracionPanel idOrden={orden.id} />}

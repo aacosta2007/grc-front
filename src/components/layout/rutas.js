@@ -54,6 +54,8 @@ export function tituloPara(pathname, rol, movil = false) {
     const base = movil ? 'CATÁLOGO DE TÉCNICOS' : 'CATÁLOGO DE TÉCNICOS DEL TALLER';
     return ['Técnicos', puedeEditarTecnicos(rol) ? base : 'CATÁLOGO DE TÉCNICOS · SOLO LECTURA'];
   }
+  if (modulo === 'agendas') return ['Agendas', movil ? 'CITAS DEL TALLER' : 'CITAS DE VALORACIÓN, INGRESO Y ENTREGA'];
+  if (modulo === 'configuracion') return ['Configuración del taller', movil ? 'AGENDA Y HORARIOS' : 'AGENDA, HORARIOS Y DÍAS CERRADOS'];
   if (modulo === 'usuarios') return ['Usuarios', movil ? 'CUENTAS Y ROLES' : 'CUENTAS Y ROLES DEL SISTEMA'];
   if (modulo === 'talleres') {
     if (extra === 'usuarios') return ['Usuarios del taller', movil ? 'CUENTAS DEL TALLER' : 'CUENTAS DEL TALLER'];

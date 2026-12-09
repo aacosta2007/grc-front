@@ -12,8 +12,11 @@ export const MODULOS = [
   { id: 'ficha', path: '/ficha', label: 'Buscar placa', roles: [ADMIN, GERENTE, ASESOR] },
   { id: 'nueva', path: '/nueva-orden', label: 'Nueva orden', roles: [ADMIN, GERENTE, ASESOR] },
   { id: 'valoracion', path: '/valoracion', label: 'Valoración', roles: [ADMIN, GERENTE, ASESOR] },
+  { id: 'agendas', path: '/agendas', label: 'Agendas', roles: [ADMIN, GERENTE, ASESOR] },
   { id: 'tecnicos', path: '/tecnicos', label: 'Técnicos', roles: [ADMIN, GERENTE, ASESOR] },
   { id: 'usuarios', path: '/usuarios', label: 'Usuarios', roles: [ADMIN, GERENTE] },
+  // SUPER_ADMIN entra dentro de un taller como ADMIN (rol efectivo)
+  { id: 'configuracion', path: '/configuracion', label: 'Configuración', roles: [ADMIN, GERENTE] },
 ];
 
 export const puedeAcceder = (rol, moduloId) => {
@@ -49,6 +52,9 @@ export const puedeGestionarUsuarios = (rol) => rol === ADMIN || rol === GERENTE;
 // Inventario de ingreso: lo crean ADMIN, GERENTE y ASESOR; solo ADMIN/GERENTE lo eliminan
 export const puedeCrearInventario = (rol) => rol === ADMIN || rol === GERENTE || rol === ASESOR;
 export const puedeEliminarInventario = (rol) => rol === ADMIN || rol === GERENTE;
+
+// Configuración del taller (horario de la agenda, días cerrados): ADMIN/GERENTE (y SUPER_ADMIN dentro de un taller)
+export const puedeConfigurarAgenda = (rol) => rol === ADMIN || rol === GERENTE;
 
 // Consola global de talleres: solo el superadmin.
 export const esSuperAdmin = (rol) => rol === SUPER_ADMIN;

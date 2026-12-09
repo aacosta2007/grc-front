@@ -9,8 +9,9 @@ const observacionDesdeBackend = (o) => ({
   id: o.idObservacion,
   idOrden: o.idOrdenReparacion,
   idEtapa: o.idEtapa,
-  etapa: o.nombreEtapa || 'Entrega', // ya viene la etiqueta: etapa, "Ingreso a cotizar", "Ingreso al taller" o "Entrega"
+  etapa: o.tipo === TIPO_OBSERVACION.AGENDA ? 'Agenda' : o.nombreEtapa || 'Entrega', // ya viene la etiqueta: etapa, "Ingreso a cotizar", "Ingreso al taller" o "Entrega"
   tipo: o.tipo || (o.idEtapa ? TIPO_OBSERVACION.ETAPA : TIPO_OBSERVACION.ENTREGA),
+  tipoCita: o.tipoCita || null, // solo en las observaciones AGENDA
   autor: o.autor,
   fecha: o.createAt,
   texto: o.nota,
@@ -18,7 +19,7 @@ const observacionDesdeBackend = (o) => ({
   imagenes: (o.imagenes || []).map((i) => ({ id: i.id, url: i.url, nombre: i.nombre || '' })),
 });
 
-// [{ id, idOrden, idEtapa, etapa, tipo, autor, fecha, texto, visibleCliente, imagenes:[{id,url,nombre}] }]
+// [{ id, idOrden, idEtapa, etapa, tipo, tipoCita, autor, fecha, texto, visibleCliente, imagenes:[{id,url,nombre}] }]
 export const getObservaciones = (idOrden) =>
   USE_MOCK
     ? mock.getObservaciones(idOrden)

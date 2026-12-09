@@ -82,6 +82,27 @@ export const buscarOrdenPorPlaca = async (placa) => {
   return ordenDesdeBackend(elegida);
 };
 
+// Órdenes activas sin entregar que coinciden con el texto (placa, nombre del cliente o documento).
+// Una placa puede tener varias órdenes activas: se devuelven todas. Se usa al agendar una cita.
+// Backend: GET /orden/buscar?q= (máx. 20; filtra en el servidor). El mock filtra en el cliente.
+const sinTildes = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+export const buscarOrdenesActivas = async (texto) => {
+  const q = sinTildes(texto).trim();
+  if (q.length < 2) return [];
+  if (!USE_MOCK) return (await http.get('/orden/buscar', { params: { q: String(texto).trim() } })).map(ordenDesdeBackend);
+  const todas = await mock.getOrdenes();
+  const placa = q.replace(/[^a-z0-9]/g, '');
+  return todas
+    .filter((o) => o.estado === ESTADO_ORDEN.ACTIVA && !o.fechaEntregaReal)
+    .filter(
+      (o) =>
+        (placa && sinTildes(o.placa).includes(placa)) ||
+        sinTildes(o.cliente && o.cliente.nombre).includes(q) ||
+        String((o.cliente && o.cliente.documento) || '').includes(q)
+    )
+    .slice(0, 8);
+};
+
 // Tablero: órdenes activas con ingreso al taller (columna "Asignado", la de su etapa o "Entregado").
 // Una sola petición: técnico, días y alertas ya vienen calculados en cada orden.
 export const getOrdenesKanban = async () => {

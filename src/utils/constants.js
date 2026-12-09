@@ -39,6 +39,9 @@ export const ESPECIALIDADES = [
   'ALISTADOR',
   'PINTOR',
   'CONTROL_CALIDAD',
+  // Solo para responsables de citas: no se ofrecen al asignar técnico en etapas
+  'ASESOR_SERVICIO',
+  'VALORADOR_DANOS',
 ];
 
 export const ESPECIALIDAD_LABEL = {
@@ -48,6 +51,8 @@ export const ESPECIALIDAD_LABEL = {
   ALISTADOR: 'Alistador',
   PINTOR: 'Pintor',
   CONTROL_CALIDAD: 'Control de calidad',
+  ASESOR_SERVICIO: 'Asesor de servicio',
+  VALORADOR_DANOS: 'Valorador de daños',
 };
 
 // Catálogo de las 10 etapas reales, en orden de flujo.
@@ -150,6 +155,7 @@ export const TIPO_OBSERVACION = {
   INGRESO_COTIZAR: 'INGRESO_COTIZAR',
   INGRESO_TALLER: 'INGRESO_TALLER',
   ENTREGA: 'ENTREGA',
+  AGENDA: 'AGENDA', // la crea solo el sistema (POST /observacion con AGENDA → 409)
 };
 
 // Etiqueta de las observaciones sin etapa (las de ETAPA usan el nombre de la etapa)
@@ -157,6 +163,7 @@ export const TIPO_OBSERVACION_LABEL = {
   INGRESO_COTIZAR: 'Ingreso a cotizar',
   INGRESO_TALLER: 'Ingreso al taller',
   ENTREGA: 'Entrega',
+  AGENDA: 'Agenda',
 };
 
 // Límites de notas y fotos (mismos que valida el backend)
@@ -201,3 +208,76 @@ export const INV_MOTIVO_MAX = 500;
 export const FIRMAS_BYTES_RESERVADOS = 1024 * 1024;
 export const MSG_INVENTARIO_INMUTABLE = 'El acta no se podrá modificar después de guardarla.';
 export const MSG_ARTICULOS_PERSONALES = 'La empresa no se hará responsable por artículos personales dejados dentro del vehículo.';
+
+// ─────────────────────────── Agendas (citas) ───────────────────────────
+// Colores por tipo propuestos por el diseño (Claude Design).
+export const TIPOS_CITA = {
+  INGRESO_COTIZAR: {
+    id: 'INGRESO_COTIZAR',
+    label: 'Valoración',
+    corto: 'VALORACIÓN',
+    mini: 'VAL',
+    obs: 'valoración',
+    color: 'oklch(0.78 0.11 232)',
+    accion: 'Marcar ingreso a valoración',
+    confirmar: 'CONFIRMAR INGRESO',
+    fechaLabel: 'FECHA DE INGRESO A VALORACIÓN',
+    hecho: 'Ingreso a valoración registrado.',
+    especialidad: 'VALORADOR_DANOS',
+    sub: 'O COTIZACIÓN',
+  },
+  INGRESO_REPARACION: {
+    id: 'INGRESO_REPARACION',
+    label: 'Ingreso a reparación',
+    corto: 'INGRESO',
+    mini: 'ING',
+    obs: 'ingreso a reparación',
+    color: 'oklch(0.74 0.14 300)',
+    accion: 'Marcar ingreso a reparación',
+    confirmar: 'CONFIRMAR INGRESO',
+    fechaLabel: 'FECHA DE INGRESO A REPARACIÓN',
+    hecho: 'Ingreso a reparación registrado.',
+    especialidad: 'ASESOR_SERVICIO',
+    sub: 'A REPARACIÓN',
+  },
+  ENTREGA: {
+    id: 'ENTREGA',
+    label: 'Entrega',
+    corto: 'ENTREGA',
+    mini: 'ENT',
+    obs: 'entrega',
+    color: 'oklch(0.86 0.13 95)',
+    accion: 'Hacer entrega',
+    confirmar: 'CONFIRMAR ENTREGA',
+    fechaLabel: 'FECHA DE ENTREGA',
+    hecho: 'Entrega registrada.',
+    especialidad: 'ASESOR_SERVICIO',
+    sub: 'DEL VEHÍCULO',
+  },
+};
+export const TIPOS_CITA_LISTA = Object.values(TIPOS_CITA);
+
+export const ESTADOS_CITA = {
+  PROGRAMADA: { id: 'PROGRAMADA', label: 'PROGRAMADA', color: '#BFBFBF' },
+  CUMPLIDA: { id: 'CUMPLIDA', label: 'CUMPLIDA', color: '#3FB950' },
+  CANCELADA: { id: 'CANCELADA', label: 'CANCELADA', color: '#8F8F8F' },
+  NO_ASISTIO: { id: 'NO_ASISTIO', label: 'NO ASISTIÓ', color: '#8F8F8F' },
+  VENCIDA: { id: 'VENCIDA', label: 'VENCIDA', color: '#F2777B' }, // calculado: PROGRAMADA con fecha pasada
+};
+
+// 'DIA' solo existe en el front: viaja como franja null
+export const FRANJAS_CITA = [
+  { id: 'MANANA', label: 'Mañana' },
+  { id: 'TARDE', label: 'Tarde' },
+  { id: 'DIA', label: 'En el transcurso del día' },
+];
+
+export const NOTA_CITA_MAX = 140;
+export const MOTIVO_CITA_MAX = 300;
+export const MOTIVOS_CANCELACION = [
+  'El cliente la canceló',
+  'Aseguradora no autorizó',
+  'Cliente reprogramará',
+  'Vehículo no disponible',
+  'Otro',
+];
