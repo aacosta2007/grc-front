@@ -8,8 +8,8 @@ import { useEsMovil } from '../../hooks/useMediaQuery';
 import { NOTA_MAX } from '../../utils/constants';
 import '../../styles/StageChangeModal.css';
 
-// Entrega del vehículo: registra la fecha de entrega real (una sola vez). La orden sigue activa
-// (columna "Entregado") pero ya no admite cambios de etapa ni de fechas.
+// Entrega del vehículo: registra la fecha de entrega real (una sola vez) y cierra la orden (CERRADA, columna
+// "Entregado"): ya no admite cambios de etapa ni de fechas, solo observaciones de taller o de entrega.
 // Escritorio: modal centrado. Móvil (≤900 px): hoja inferior con CANCELAR / REGISTRAR ENTREGA fijos al pie.
 export default function EntregaModal({ orden, onClose, onSaved }) {
   const esMovil = useEsMovil();
@@ -39,8 +39,8 @@ export default function EntregaModal({ orden, onClose, onSaved }) {
     }
   };
 
-  const titulo = `${orden.placa} → Entregado`;
-  const subtitulo = `Desde ${orden.etapaActual || 'Asignado'} · la orden pasa a Entregado y no podrá editarse.`;
+  const titulo = `Entregar y cerrar · ${orden.placa}`;
+  const subtitulo = `Desde ${orden.etapaActual || 'Asignado'} · la orden queda CERRADA (entregada) y ya no podrá editarse.`;
   const campoNota = (
     <Field label="Nota de entrega · opcional" htmlFor="entrega-nota">
       <textarea
@@ -69,7 +69,7 @@ export default function EntregaModal({ orden, onClose, onSaved }) {
               CANCELAR
             </Button>
             <Button variant="primary" onClick={guardar} disabled={guardando || fotosSinNota || adjuntos.procesando}>
-              {guardando ? 'GUARDANDO…' : 'REGISTRAR ENTREGA'}
+              {guardando ? 'GUARDANDO…' : 'ENTREGAR Y CERRAR'}
             </Button>
           </>
         }
@@ -87,7 +87,7 @@ export default function EntregaModal({ orden, onClose, onSaved }) {
               onChange={setNotificar}
               disabled={guardando}
               label="Notificar al cliente por WhatsApp"
-              descripcion='La nota queda en Observaciones como "Entrega".'
+              descripcion='La nota queda en Observaciones como "Entrega". Al confirmar, la orden queda CERRADA.'
             />
           </div>
           <Alert type="error" style={{ marginTop: 14 }}>
@@ -114,7 +114,7 @@ export default function EntregaModal({ orden, onClose, onSaved }) {
           />
           <span>Notificar al cliente por WhatsApp</span>
         </label>
-        <div className="stagechange-hint">La nota queda en Observaciones como "Entrega".</div>
+        <div className="stagechange-hint">La nota queda en Observaciones como "Entrega". Al confirmar, la orden queda CERRADA.</div>
 
         <Alert type="error" style={{ marginTop: 14 }}>
           {error}
@@ -125,7 +125,7 @@ export default function EntregaModal({ orden, onClose, onSaved }) {
             CANCELAR
           </Button>
           <Button variant="primary" onClick={guardar} disabled={guardando || fotosSinNota || adjuntos.procesando}>
-            {guardando ? 'GUARDANDO…' : 'ENTREGAR VEHÍCULO'}
+            {guardando ? 'GUARDANDO…' : 'ENTREGAR Y CERRAR'}
           </Button>
         </div>
       </div>

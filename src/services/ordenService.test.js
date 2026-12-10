@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('./httpClient', () => ({
-  default: { get: vi.fn(), post: vi.fn(), patch: vi.fn() },
+  default: { get: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn() },
   USE_MOCK: false,
 }));
 
@@ -149,14 +149,34 @@ describe('getOrden', () => {
     });
   });
 
-  it('una orden entregada no va al tablero y conserva sus etapas visitadas', async () => {
+  it('una orden cerrada sin entrega no va al tablero y conserva sus etapas visitadas', async () => {
     rutasGet({
-      '/orden/17': ordenDto({ estado: 'CERRADA', idEtapaActual: 9, etapasVisitadas: [1, 9], alerta: 'NORMAL' }),
+      '/orden/17': ordenDto({ estado: 'CERRADA', fechaDeEntregaReal: null, idEtapaActual: 9, etapasVisitadas: [1, 9], alerta: 'NORMAL' }),
     });
 
     const o = await ordenService.getOrden(17);
 
-    expect(o).toMatchObject({ estado: 'ENTREGADA', columna: null, etapasVisitadas: [1, 9], alerta: 'normal' });
+    expect(o).toMatchObject({ estado: 'CERRADA', entregada: false, columna: null, etapasVisitadas: [1, 9], alerta: 'normal' });
+  });
+
+  it('una orden entregada es CERRADA con fecha de entrega y va a la columna Entregado', async () => {
+    rutasGet({
+      '/orden/17': ordenDto({ estado: 'CERRADA', fechaDeEntregaReal: '2026-10-30', idEtapaActual: 9, etapasVisitadas: [1, 9] }),
+    });
+
+    const o = await ordenService.getOrden(17);
+
+    expect(o).toMatchObject({ estado: 'CERRADA', entregada: true, columna: 'Entregado' });
+  });
+
+  it('mapea tipo, garantías, valoración y motivo de estado', async () => {
+    rutasGet({
+      '/orden/17': ordenDto({ tipo: 'GARANTIA', idOrdenOrigen: 9, garantias: [30], valorada: true, cargadaCesvi: false, motivoEstado: 'x', fechaEstado: '2026-10-30' }),
+    });
+
+    const o = await ordenService.getOrden(17);
+
+    expect(o).toMatchObject({ tipo: 'GARANTIA', idOrdenOrigen: 9, garantias: [30], valorada: true, cargadaCesvi: false, motivoEstado: 'x' });
   });
 });
 
@@ -250,7 +270,7 @@ describe('acciones de la ficha (devuelven la orden completa)', () => {
       datos: { nota: 'Entregado sin novedad', visibleCliente: false },
       archivos: ['e.jpg'],
     });
-    expect(o).toMatchObject({ estado: 'ENTREGADA', fechaEntregaReal: '2026-10-31', ubicacionActual: 'FUERA_DE_TALLER' });
+    expect(o).toMatchObject({ estado: 'CERRADA', entregada: true, fechaEntregaReal: '2026-10-31', ubicacionActual: 'FUERA_DE_TALLER' });
     expect(o.etapasVisitadas).toEqual([1, 9]);
   });
 
@@ -265,6 +285,7 @@ describe('acciones de la ficha (devuelven la orden completa)', () => {
 describe('getOrdenesKanban', () => {
   it('hace una sola petición y deja solo las órdenes con ingreso al taller', async () => {
     rutasGet({
+      '/orden/entregadas': [],
       '/orden': [
         ordenDto({ idOrdenReparacion: 1, fechaIngresoReparacion: null, fechaDeEntregaEstimada: null, diasEnEtapa: null }), // solo cotización
         ordenDto({ idOrdenReparacion: 2, fechaIngresoReparacion: '2026-10-29', fechaDeEntregaEstimada: null, diasEnEtapa: 2 }), // Asignado
@@ -282,8 +303,9 @@ describe('getOrdenesKanban', () => {
 
     const tablero = await ordenService.getOrdenesKanban();
 
-    expect(http.get).toHaveBeenCalledTimes(1);
+    expect(http.get).toHaveBeenCalledTimes(2);
     expect(http.get).toHaveBeenCalledWith('/orden');
+    expect(http.get).toHaveBeenCalledWith('/orden/entregadas', { params: { dias: 7 } });
     expect(tablero.map((o) => o.id)).toEqual([2, 17]);
 
     const asignada = tablero.find((o) => o.id === 2);
@@ -301,6 +323,7 @@ describe('getOrdenesKanban', () => {
 
   it('usa la alerta que calcula el backend (en minúsculas)', async () => {
     rutasGet({
+      '/orden/entregadas': [],
       '/orden': [
         ordenDto({ idOrdenReparacion: 1, idEtapaActual: 2, alerta: 'VENCIDO' }),
         ordenDto({ idOrdenReparacion: 2, idEtapaActual: 1, alerta: 'CRITICO' }),
@@ -311,6 +334,36 @@ describe('getOrdenesKanban', () => {
     const tablero = await ordenService.getOrdenesKanban();
 
     expect(tablero.map((o) => o.alerta)).toEqual(['vencido', 'critico', 'proximo']);
+  });
+});
+
+describe('módulo Órdenes', () => {
+  it('getListaOrdenes manda grupo, filtros y q (solo con 2 o más caracteres)', async () => {
+    http.get.mockResolvedValue([ordenDto()]);
+
+    await ordenService.getListaOrdenes({ grupo: 'taller', valoracion: 'valoradas', q: 'ab' });
+    expect(http.get).toHaveBeenCalledWith('/orden/lista', { params: expect.objectContaining({ grupo: 'taller', valoracion: 'valoradas', q: 'ab' }) });
+
+    http.get.mockClear();
+    await ordenService.getListaOrdenes({ grupo: 'cerradas', cierre: 'entregadas', q: 'a' });
+    expect(http.get).toHaveBeenCalledWith('/orden/lista', { params: expect.objectContaining({ grupo: 'cerradas', cierre: 'entregadas', q: undefined }) });
+  });
+
+  it('cancelarOrden manda el motivo en el cuerpo del DELETE', async () => {
+    http.delete.mockResolvedValue(ordenDto({ estado: 'CANCELADA' }));
+    await ordenService.cancelarOrden(17, 'No autorizó');
+    expect(http.delete).toHaveBeenCalledWith('/orden/17', { data: { motivo: 'No autorizó' } });
+  });
+
+  it('cerrarSinEntregar y abrirGarantia mandan el motivo', async () => {
+    http.patch.mockResolvedValue(ordenDto({ estado: 'CERRADA' }));
+    await ordenService.cerrarSinEntregar(17, 'Pérdida total');
+    expect(http.patch).toHaveBeenCalledWith('/orden/17/cerrar', { motivo: 'Pérdida total' });
+
+    http.post.mockResolvedValue(ordenDto({ idOrdenReparacion: 30, tipo: 'GARANTIA', idOrdenOrigen: 17 }));
+    const g = await ordenService.abrirGarantia(17, 'Pintura');
+    expect(http.post).toHaveBeenCalledWith('/orden/17/garantia', { motivo: 'Pintura' });
+    expect(g).toMatchObject({ id: 30, tipo: 'GARANTIA', idOrdenOrigen: 17 });
   });
 });
 

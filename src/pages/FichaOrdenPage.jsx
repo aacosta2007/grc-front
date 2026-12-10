@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams, Link } from 'react-router-dom';
 import * as ordenService from '../services/ordenService';
 import { Spinner, Alert, Button } from '../components/ui';
 import { useEsMovil } from '../hooks/useMediaQuery';
@@ -37,8 +37,10 @@ const textoDias = (n) => `${n} ${n === 1 ? 'DÍA' : 'DÍAS'}`;
 // Chip "Etapa · N días" de la cabecera móvil. El color sale de orden.alerta (mismo cálculo del backend
 // que usan Alertas y el tablero) y siempre va acompañado de texto.
 function estadoChip(orden) {
-  const entregada = orden.estado === ESTADO_ORDEN.ENTREGADA || !!orden.fechaEntregaReal;
+  const entregada = !!orden.fechaEntregaReal;
   if (entregada) return { texto: 'ENTREGADO', clase: 'is-completado' };
+  if (orden.estado === ESTADO_ORDEN.CANCELADA) return { texto: 'CANCELADA', clase: 'is-normal' };
+  if (orden.estado === ESTADO_ORDEN.CERRADA) return { texto: 'CERRADA SIN ENTREGA', clase: 'is-normal' };
   const etapa = orden.etapaActual || orden.columna;
   if (!etapa) return { texto: 'SIN INGRESO AL TALLER', clase: 'is-normal' };
   const dias = orden.diasEnEtapa != null ? ` · ${textoDias(orden.diasEnEtapa)}` : '';
@@ -141,6 +143,16 @@ export default function FichaOrdenPage() {
               ENTREGA {orden.fechaEntregaEstimada ? fmtFechaCorta(orden.fechaEntregaEstimada) : '—'}
             </span>
           </div>
+          {(orden.idOrdenOrigen || orden.garantias?.length > 0) && (
+            <span className="ficha-garantia-links">
+              {orden.idOrdenOrigen && (
+                <Link to={`/ficha/${orden.idOrdenOrigen}`} className="ord-garantia-de">GARANTÍA DE OT {orden.idOrdenOrigen}</Link>
+              )}
+              {orden.garantias?.map((g) => (
+                <Link key={g} to={`/ficha/${g}`} className="ord-garantias">GARANTÍA: OT {g}</Link>
+              ))}
+            </span>
+          )}
         </div>
       ) : (
         <div className="ficha-cabecera">
@@ -149,6 +161,16 @@ export default function FichaOrdenPage() {
             <span className="ficha-cabecera-sub">
               {orden.vehiculoTexto} · {orden.cliente.nombre} · {fmtOrden(orden.numero ?? orden.id)}
             </span>
+            {(orden.idOrdenOrigen || orden.garantias?.length > 0) && (
+            <span className="ficha-garantia-links">
+              {orden.idOrdenOrigen && (
+                <Link to={`/ficha/${orden.idOrdenOrigen}`} className="ord-garantia-de">GARANTÍA DE OT {orden.idOrdenOrigen}</Link>
+              )}
+              {orden.garantias?.map((g) => (
+                <Link key={g} to={`/ficha/${g}`} className="ord-garantias">GARANTÍA: OT {g}</Link>
+              ))}
+            </span>
+          )}
           </div>
           <Button variant="outline" className="ficha-volver" onClick={() => navigate(`/ficha?placa=${orden.placa}`)}>
             ← VOLVER A BUSCAR

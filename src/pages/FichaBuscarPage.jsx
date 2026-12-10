@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import * as ordenService from '../services/ordenService';
 import { PlacaSearch, Button, Spinner, Alert } from '../components/ui';
 import { fmtPlaca, fmtOrden, fmtFecha, normalizarPlaca } from '../utils/format';
+import { etiquetaEstado } from '../utils/ordenes';
 import '../styles/Ficha.css';
 
 // HU-22 · Buscar una orden de trabajo por placa y ver su resumen antes de abrir la ficha completa.
@@ -137,7 +138,7 @@ export default function FichaBuscarPage() {
           <div className="ficha-resumen-cuerpo">
             <div className="ficha-resumen-titulo">
               <span className="grc-placa" style={{ fontSize: 30 }}>{fmtPlaca(orden.placa)}</span>
-              <span className="ficha-tag-outline">{orden.estado === 'ENTREGADA' ? 'ENTREGADO' : 'EN PROCESO'}</span>
+              <span className="ficha-tag-outline">{etiquetaEstado(orden)}</span>
               {mostrarAlerta && (
                 <span className="ficha-tag-outline" style={{ color: alertaFg, borderColor: alertaFg }}>
                   {alertaLabel}

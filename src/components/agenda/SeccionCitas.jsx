@@ -27,7 +27,7 @@ export default function SeccionCitas({ orden, irATab, onCambio }) {
   const [error, setError] = useState('');
   const [abierta, setAbierta] = useState(null);
   const [agendando, setAgendando] = useState(false);
-  const entregada = !!orden.fechaEntregaReal || orden.estado === 'ENTREGADA';
+  const entregada = !!orden.fechaEntregaReal || (!!orden.estado && orden.estado !== 'ACTIVA'); // cerrada o cancelada: no se agenda
 
   const cargar = useCallback(async () => {
     try {

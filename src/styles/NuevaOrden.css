@@ -351,3 +351,20 @@
     font-size: 16px;
   }
 }
+
+/* HU-35: resumen en vivo y avisos */
+.nueva-orden-page.nueva-orden-con-resumen { max-width: 960px; display: grid; grid-template-columns: minmax(0, 640px) minmax(240px, 1fr); gap: 16px; align-items: start; }
+.nueva-orden-resumen { padding: 16px 18px; position: sticky; top: 16px; }
+.nueva-orden-resumen-fila { display: flex; flex-direction: column; gap: 2px; padding: 8px 0; border-bottom: 1px solid var(--line-soft); }
+.nueva-orden-resumen-fila:last-child { border-bottom: none; }
+.nueva-orden-resumen-k { font-size: 10.5px; letter-spacing: 0.1em; color: var(--sub); }
+.nueva-orden-resumen-v { font-size: 14px; color: var(--text); word-break: break-word; }
+.nueva-orden-resumen-v.is-vacio { color: var(--muted); }
+.nueva-orden-conserva { margin-top: 6px; font-size: 11px; letter-spacing: 0.08em; color: var(--accent); }
+.nueva-orden-contador { margin-top: 4px; font-size: 11px; color: var(--muted); text-align: right; }
+.nueva-orden-nota-ok { margin-top: 4px; font-size: 12.5px; color: var(--green); }
+.nueva-orden-aviso-activas { margin-top: 12px; padding: 11px 13px; border: 1px solid var(--accent); background: var(--accent-bg-soft); border-radius: 8px; font-size: 13px; line-height: 1.45; }
+@media (max-width: 900px) {
+  .nueva-orden-page.nueva-orden-con-resumen { display: flex; flex-direction: column; max-width: none; }
+  .nueva-orden-resumen { position: static; }
+}

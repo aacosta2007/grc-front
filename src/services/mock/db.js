@@ -4,7 +4,7 @@
 import { ETAPAS, UBICACION, ESTADO_ORDEN, ACCION_PIEZA } from '../../utils/constants';
 import { placeholderFoto } from './placeholders';
 
-const STORAGE_KEY = 'grc_mock_db_v4';
+const STORAGE_KEY = 'grc_mock_db_v5';
 const MS_DIA = 24 * 60 * 60 * 1000;
 const MS_HORA = 60 * 60 * 1000;
 
@@ -62,6 +62,8 @@ const CLIENTES = [
   { id: 13, nombre: 'Camilo Ernesto Duque', documento: '1026553871', celular: '316 203 8847', correo: 'ceduque@correo.com' },
   { id: 14, nombre: 'Paola Andrea Ríos', documento: '1037665098', celular: '320 118 4476', correo: 'paola.rios@correo.com' },
   { id: 15, nombre: 'Mauricio Lozano Vega', documento: '79553210', celular: '315 776 0913', correo: 'mlozano@correo.com' },
+  // Cliente desactivado (para probar el aviso de "Nueva orden")
+  { id: 16, nombre: 'Jorge Lara', documento: '80123456', celular: '300 999 8877', correo: null, activo: false },
 ];
 
 const VEHICULOS = [
@@ -80,6 +82,8 @@ const VEHICULOS = [
   { id: 13, placa: 'WQA486', marca: 'Renault', modelo: 'Logan', anio: 2021, color: 'Beige', vin: null, idCliente: 13 },
   { id: 14, placa: 'NPQ447', marca: 'Kia', modelo: 'Sportage', anio: 2024, color: 'Verde', vin: null, idCliente: 14 },
   { id: 15, placa: 'TYU908', marca: 'Toyota', modelo: 'Corolla', anio: 2016, color: 'Plata', vin: null, idCliente: 15 },
+  // Vehículo desactivado (para probar el aviso de "Nueva orden")
+  { id: 16, placa: 'XYZ987', marca: 'Chevrolet', modelo: 'Spark', anio: 2015, color: 'Verde', vin: null, idCliente: 16, activo: false },
 ];
 
 // Definición compacta de órdenes. etapa = nombre de la etapa actual (null = sin
@@ -98,11 +102,20 @@ const ORDENES_DEF = [
   { id: 2479, veh: 9, etapa: 'Alistamiento de superficies', diasEnEtapa: 1, ingreso: 9, estimados: 12, cotizar: 10, tecnico: 5, creador: 3 },
   { id: 2466, veh: 10, etapa: 'Bancada', diasEnEtapa: 7, ingreso: 16, estimados: 12, cotizar: 18, tecnico: null, creador: 2 },
   { id: 2462, veh: 11, etapa: 'Listo para entregar', diasEnEtapa: 1, ingreso: 13, estimados: 15, cotizar: 15, tecnico: null, creador: 4 },
-  { id: 2455, veh: 12, etapa: 'Entregado', diasEnEtapa: 2, ingreso: 20, estimados: 18, cotizar: 22, tecnico: null, creador: 1 },
+  // Entregada: CERRADA con fecha de entrega (hace `entregadaHace` días); la etapa actual no cambia al entregar
+  { id: 2455, veh: 12, etapa: 'Listo para entregar', diasEnEtapa: 2, ingreso: 20, estimados: 18, cotizar: 22, tecnico: null, creador: 1, estado: 'CERRADA', entregadaHace: 2 },
+  // Cerrada sin entrega (pérdida total): CERRADA sin fecha de entrega
+  { id: 2457, veh: 10, etapa: 'Desarme', diasEnEtapa: 3, ingreso: 12, estimados: 15, cotizar: 14, tecnico: 3, creador: 2, estado: 'CERRADA', cierreHace: 4, motivoEstado: 'Pérdida total. La aseguradora retiró el vehículo.' },
   { id: 2485, veh: 13, etapa: 'Latonería', diasEnEtapa: 2, ingreso: 5, estimados: 14, cotizar: 6, tecnico: 8, creador: 3 },
   // Órdenes sin ingreso al taller (fuera del taller, no aparecen en el Kanban)
   { id: 2492, veh: 14, etapa: undefined, cotizar: null, creador: 2 },
   { id: 2493, veh: 15, etapa: undefined, cotizar: 1, creador: 4 },
+  // Segundo siniestro del mismo vehículo (dos órdenes activas con la placa ABC123)
+  { id: 2494, veh: 1, etapa: undefined, cotizar: 1, creador: 2 },
+  // Garantía de la orden entregada 2455
+  { id: 2456, veh: 12, etapa: undefined, cotizar: 1, creador: 2, tipo: 'GARANTIA', origen: 2455 },
+  // Cancelada
+  { id: 2458, veh: 9, etapa: undefined, cotizar: 8, creador: 4, estado: 'CANCELADA', cierreHace: 6, motivoEstado: 'La aseguradora no autorizó la reparación.' },
 ];
 
 // Técnico por defecto (primer activo de la especialidad) para etapas ya completadas
@@ -120,7 +133,9 @@ function construirOrdenes() {
   ORDENES_DEF.forEach((def) => {
     const veh = VEHICULOS.find((v) => v.id === def.veh);
     const enTaller = def.etapa !== undefined;
-    const entregado = def.etapa === 'Entregado';
+    const entregado = !!def.entregadaHace;
+    const cerrada = def.estado === 'CERRADA';
+    const cancelada = def.estado === 'CANCELADA';
     const fechaIngresoReparacion = enTaller ? haceDias(def.ingreso, 8) : null;
     const fechaEntregaEstimada =
       enTaller && def.estimados != null
@@ -132,8 +147,13 @@ function construirOrdenes() {
       id: def.id,
       idVehiculo: veh.id,
       idCliente: veh.idCliente,
-      estado: entregado ? ESTADO_ORDEN.ENTREGADA : ESTADO_ORDEN.ACTIVA,
-      ubicacionActual: enTaller && !entregado ? UBICACION.EN_TALLER : UBICACION.FUERA_DE_TALLER,
+      estado: cancelada ? ESTADO_ORDEN.CANCELADA : cerrada ? ESTADO_ORDEN.CERRADA : ESTADO_ORDEN.ACTIVA,
+      tipo: def.tipo || 'NORMAL',
+      idOrdenOrigen: def.origen || null,
+      motivoEstado: def.motivoEstado || null,
+      fechaEstado: def.cierreHace ? haceDias(def.cierreHace, 10) : entregado ? haceDias(def.entregadaHace, 10) : null,
+      fechaEntregaReal: entregado ? haceDias(def.entregadaHace, 10) : null,
+      ubicacionActual: enTaller && !cerrada && !cancelada ? UBICACION.EN_TALLER : UBICACION.FUERA_DE_TALLER,
       idEtapaActual: etapaActual ? etapaActual.id : null,
       fechaCreacion: haceDias(def.cotizar != null ? def.cotizar + 1 : 0, 7),
       fechaIngresoCotizar: def.cotizar != null ? haceDias(def.cotizar, 10) : null,
@@ -167,7 +187,9 @@ function construirOrdenes() {
       historial.push({
         id: hid++, idOrden: orden.id, idEtapa: etapaActual.id,
         idTecnico: def.tecnico != null ? def.tecnico : tecnicoPara(etapaActual),
-        idUsuario: def.creador, fechaInicio: haceDias(def.diasEnEtapa, 9), fechaFin: null,
+        idUsuario: def.creador, fechaInicio: haceDias(def.diasEnEtapa, 9),
+        // Al entregar o cerrar se cierra la etapa abierta
+        fechaFin: entregado || cerrada ? new Date(orden.fechaEstado).toISOString() : null,
       });
     }
   });

@@ -70,3 +70,34 @@ export const normalizarCedula = (v = '') => v.replace(/\D/g, '').slice(0, 10);
 export const esCedulaValida = (v = '') => /^\d{6,10}$/.test(v);
 
 export const pluralDias = (n, sufijo = 'AQUÍ') => `${n} ${n === 1 ? 'DÍA' : 'DÍAS'} ${sufijo}`.trim();
+
+// ── Datos de personas (formulario de orden y edición de cliente) ──
+
+export const sinTildes = (t = '') => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+export const soloDigitos = (v = '') => String(v || '').replace(/\D/g, '');
+
+// "1032456789" → "1.032.456.789"
+export const fmtDocumento = (d = '') => String(d || '').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+// Celular para mostrar: "+57 300 111 2233". Acepta 10 dígitos, 57 + 10 o el E.164 del backend ("+573001112233").
+export const fmtCelular = (v = '') => {
+  let d = soloDigitos(v);
+  if (d.length === 12 && d.startsWith('57')) d = d.slice(2);
+  if (d.length === 10) return `+57 ${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}`;
+  return d ? `+${d}` : '';
+};
+
+// Validaciones en vivo (mismas reglas que el backend). '' = válido o vacío.
+export const errorNombre = (v = '') =>
+  !v.trim() || /^[\p{L}' ]+$/u.test(v.trim()) ? '' : 'Solo letras y espacios.';
+
+export const errorCelular = (v = '') => {
+  if (!v.trim()) return '';
+  if (/[^\d\s+-]/.test(v)) return 'Solo números.';
+  const n = soloDigitos(v).length;
+  return n < 10 || n > 15 ? `Debe tener de 10 a 15 dígitos (lleva ${n}).` : '';
+};
+
+export const errorCorreo = (v = '') =>
+  !v.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) ? '' : 'Correo con formato inválido.';

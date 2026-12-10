@@ -233,7 +233,8 @@ export function motivoTipoNoDisponible(orden, tipo) {
   if (tipo === 'INGRESO_COTIZAR' && orden.fechaIngresoCotizar) return 'La orden ya tiene registrado el ingreso a valoración.';
   if (tipo === 'INGRESO_REPARACION' && orden.fechaIngresoReparacion) return 'La orden ya tiene registrado el ingreso a reparación.';
   if (tipo === 'ENTREGA') {
-    if (orden.fechaEntregaReal || orden.estado === 'ENTREGADA') return 'La orden ya fue entregada.';
+    if (orden.fechaEntregaReal) return 'La orden ya fue entregada.';
+    if (orden.estado && orden.estado !== 'ACTIVA') return 'La orden ya no está activa.';
     if (!orden.fechaIngresoReparacion) return 'La entrega se agenda cuando la orden ya ingresó a reparación.';
   }
   return '';

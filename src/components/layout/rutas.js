@@ -45,6 +45,7 @@ export function tituloPara(pathname, rol, movil = false) {
     if (movil && sub) return ['Ficha', `${fmtOrden(sub)} · FICHA`];
     return ['Buscar placa', movil ? 'FICHA DE LA ORDEN' : 'FICHA DE LA ORDEN DE TRABAJO'];
   }
+  if (modulo === 'ordenes') return ['Órdenes', movil ? 'ÓRDENES DEL TALLER' : 'ÓRDENES DE REPARACIÓN DEL TALLER'];
   if (modulo === 'nueva-orden') return ['Nueva orden', movil ? 'CLIENTE, VEHÍCULO Y ORDEN' : 'REGISTRO DE CLIENTE, VEHÍCULO Y ORDEN'];
   if (modulo === 'valoracion') {
     if (movil && sub) return [`Hoja · ${fmtOrden(sub)}`, 'HOJA DE VALORACIÓN'];

@@ -13,6 +13,7 @@ import BacklogPage from './pages/BacklogPage';
 import FichaBuscarPage from './pages/FichaBuscarPage';
 import FichaOrdenPage from './pages/FichaOrdenPage';
 import NuevaOrdenPage from './pages/NuevaOrdenPage';
+import OrdenesPage from './pages/OrdenesPage';
 import ValoracionPage from './pages/ValoracionPage';
 import ValoracionOrdenPage from './pages/ValoracionOrdenPage';
 import AgendasPage from './pages/AgendasPage';
@@ -57,6 +58,7 @@ export default function App() {
               <Route path="/backlog" element={conAcceso('backlog', <BacklogPage />)} />
               <Route path="/ficha" element={conAcceso('ficha', <FichaBuscarPage />)} />
               <Route path="/ficha/:idOrden" element={conAcceso('ficha', <FichaOrdenPage />)} />
+              <Route path="/ordenes" element={conAcceso('ordenes', <OrdenesPage />)} />
               <Route path="/nueva-orden" element={conAcceso('nueva', <NuevaOrdenPage />)} />
               <Route path="/valoracion" element={conAcceso('valoracion', <ValoracionPage />)} />
               <Route path="/valoracion/:idOrden" element={conAcceso('valoracion', <ValoracionOrdenPage />)} />

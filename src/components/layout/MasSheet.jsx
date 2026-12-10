@@ -1,9 +1,9 @@
-// Hoja "Más" de la barra inferior (móvil): Nueva orden, Técnicos/Usuarios según el rol,
+// Hoja "Más" de la barra inferior (móvil): Nueva orden, Valoración, Técnicos/Usuarios según el rol,
 // Clientes (PRÓXIMO), la sesión activa y Cerrar sesión. Diseño: app.dc.html (sheet "mas").
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { BottomSheet } from '../mobile';
-import { modulosParaNav, puedeEditarTecnicos } from '../../utils/permissions';
+import { modulosParaNav, puedeAcceder, puedeEditarTecnicos } from '../../utils/permissions';
 
 export default function MasSheet({ open, onClose, usuario, rol, tallerActivo = null, onNuevaOrden, onCerrarSesion }) {
   const modulos = modulosParaNav(rol, tallerActivo);
@@ -12,7 +12,7 @@ export default function MasSheet({ open, onClose, usuario, rol, tallerActivo = n
 
   return (
     <BottomSheet open={open} onClose={onClose} title="Más opciones" subtitle="Servimacromotor · GRC Colisión">
-      {ids.has('nueva') && (
+      {puedeAcceder(rol, 'nueva') && (
         <button type="button" className="grc-mas-nueva" onClick={onNuevaOrden}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
             <path d="M5 12h14" />
@@ -23,6 +23,14 @@ export default function MasSheet({ open, onClose, usuario, rol, tallerActivo = n
       )}
 
       <div className="grc-mas-lista">
+        {ids.has('valoracion') && (
+          <Link to="/valoracion" className="grc-mas-fila" onClick={onClose}>
+            <span>Valoración</span>
+            <span className="grc-mas-nota" aria-hidden="true">
+              ›
+            </span>
+          </Link>
+        )}
         {ids.has('agendas') && (
           <Link to="/agendas" className="grc-mas-fila" onClick={onClose}>
             <span>Agendas</span>

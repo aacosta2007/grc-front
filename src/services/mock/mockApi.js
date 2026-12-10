@@ -2,13 +2,13 @@
 // análisis de requisitos para que el front pueda probarse sin backend.
 import { db, persist, nextId, delay } from './db';
 import {
-  ETAPA_ENTREGADO_ID, UBICACION, ESTADO_ORDEN, ETAPAS_CARGA,
+  ETAPA_ENTREGADO_ID, UBICACION, ESTADO_ORDEN, ETAPAS_CARGA, TIPO_ORDEN, DIAS_ENTREGADAS_TABLERO, MOTIVO_ORDEN_MAX,
   DIAS_PROXIMO_A_VENCER, accionLlevaGravedad, FILTROS_VALORACION, ROLES_ASIGNABLES, ROLES,
   getEtapa, etapaRequiereTecnico, TIPO_OBSERVACION, TIPO_OBSERVACION_LABEL, MSG_FOTOS_SIN_NOTA,
 } from '../../utils/constants';
 import { diffDias, addDias } from '../../utils/format';
 import { fotosInventarioDeOrden } from './inventarioMock';
-import { completarCitaDeOrden } from './agendaMock';
+import { cancelarCitasProgramadasDeOrden, completarCitaDeOrden } from './agendaMock';
 
 // Inventario de ingreso (implementado aparte para no crecer este archivo)
 export {
@@ -77,7 +77,7 @@ const etiquetaObservacion = (o) =>
 // ─────────────────────────── Vista enriquecida de orden ───────────────────────────
 
 export function calcularAlertas(orden, etapaAbierta) {
-  const entregado = orden.idEtapaActual === ETAPA_ENTREGADO_ID;
+  const entregado = !!orden.fechaEntregaReal;
   const enReparacion = !!orden.fechaIngresoReparacion && !entregado && orden.estado === ESTADO_ORDEN.ACTIVA;
   const diasParaEntrega = orden.fechaEntregaEstimada ? diffDias(new Date(), orden.fechaEntregaEstimada) : null;
   const vencido = enReparacion && diasParaEntrega !== null && diasParaEntrega < 0;
@@ -90,8 +90,8 @@ export function calcularAlertas(orden, etapaAbierta) {
   const proceso = enReparacion && !vencido;
   return {
     critico, vencido, proximo, proceso,
-    enTaller: orden.ubicacionActual === UBICACION.EN_TALLER,
-    fuera: orden.ubicacionActual === UBICACION.FUERA_DE_TALLER,
+    enTaller: orden.estado === ESTADO_ORDEN.ACTIVA && orden.ubicacionActual === UBICACION.EN_TALLER,
+    fuera: orden.estado === ESTADO_ORDEN.ACTIVA && orden.ubicacionActual !== UBICACION.EN_TALLER,
     diasParaEntrega,
   };
 }
@@ -105,11 +105,13 @@ function vistaOrden(orden) {
   const abierta = hist.find((h) => h.fechaFin === null && h.idEtapa === orden.idEtapaActual) || null;
   const etapa = getEtapa(orden.idEtapaActual);
   const alertas = calcularAlertas(orden, abierta);
-  const entregado = orden.idEtapaActual === ETAPA_ENTREGADO_ID;
+  const entregado = !!orden.fechaEntregaReal;
+  const activa = orden.estado === ESTADO_ORDEN.ACTIVA;
 
+  // Tablero: activas con ingreso al taller (su etapa o "Asignado") y entregadas (CERRADA con fecha de entrega)
   let columna = null;
-  if (etapa) columna = etapa.nombre;
-  else if (orden.fechaIngresoReparacion) columna = 'Asignado';
+  if (orden.fechaIngresoReparacion && entregado && orden.estado !== ESTADO_ORDEN.CANCELADA) columna = 'Entregado';
+  else if (orden.fechaIngresoReparacion && activa) columna = etapa ? etapa.nombre : 'Asignado';
 
   const fechaInicioEtapa = abierta ? abierta.fechaInicio : (columna === 'Asignado' ? orden.fechaIngresoReparacion : null);
 
@@ -119,22 +121,34 @@ function vistaOrden(orden) {
   else if (alertas.proximo) alerta = 'proximo';
 
   const ultimoHist = hist[hist.length - 1];
+  const entregada = !!orden.fechaEntregaReal;
   const valoracion = db.valoraciones.find((v) => v.idOrden === orden.id);
 
   return {
     ...clone(orden),
     numero: orden.id,
     placa: veh.placa,
-    vehiculo: { id: veh.id, marca: veh.marca, modelo: veh.modelo, anio: veh.anio, color: veh.color, vin: veh.vin },
     vehiculoTexto: `${veh.marca} ${veh.modelo}${veh.anio ? ` · ${veh.anio}` : ''}`,
-    cliente: clone(cli),
+    vehiculo: { id: veh.id, marca: veh.marca, modelo: veh.modelo, anio: veh.anio, color: veh.color, vin: veh.vin, activo: veh.activo !== false },
+    cliente: { ...clone(cli), activo: cli.activo !== false },
     etapaActual: etapa ? etapa.nombre : null,
     columna,
     tecnicoActual: abierta ? tecnicoMin(abierta.idTecnico) : null,
     fechaInicioEtapa,
     diasEnEtapa: fechaInicioEtapa ? diffDias(fechaInicioEtapa) : null,
-    diasEnTaller: orden.fechaIngresoReparacion ? diffDias(orden.fechaIngresoReparacion) : null,
-    fechaEntregaReal: orden.fechaEntregaReal || (entregado && ultimoHist ? ultimoHist.fechaInicio : null),
+    // Congelado al entregar o cerrar
+    diasEnTaller: orden.fechaIngresoReparacion
+      ? diffDias(orden.fechaIngresoReparacion, orden.fechaEntregaReal || orden.fechaEstado || undefined)
+      : null,
+    fechaEntregaReal: orden.fechaEntregaReal || null,
+    entregada,
+    tipo: orden.tipo || TIPO_ORDEN.NORMAL,
+    idOrdenOrigen: orden.idOrdenOrigen || null,
+    garantias: db.ordenes.filter((x) => x.idOrdenOrigen === orden.id).map((x) => x.id),
+    valorada: !!valoracion,
+    cargadaCesvi: !!(valoracion && valoracion.cargadaCesvi),
+    motivoEstado: orden.motivoEstado || null,
+    fechaEstado: orden.fechaEstado || null,
     etapasVisitadas: [...new Set(hist.map((h) => h.idEtapa))],
     asesor: ultimoHist ? nombreUsuario(ultimoHist.idUsuario) : nombreUsuario(orden.idUsuarioCreador),
     creador: nombreUsuario(orden.idUsuarioCreador),
@@ -320,19 +334,239 @@ export async function getOrden(idOrden) {
   return vistaOrden(getOrdenRaw(idOrden));
 }
 
-// Orden más reciente de una placa (activa si existe)
-export async function buscarOrdenPorPlaca(placa) {
+// Órdenes de una placa: ACTIVA y CERRADA (como el backend, no devuelve las canceladas), de la más reciente a la más antigua
+export async function getOrdenesDePlaca(placa) {
   await delay();
   const veh = db.vehiculos.find((v) => v.placa === String(placa).toUpperCase());
-  if (!veh) return null;
-  const ordenes = db.ordenes.filter((o) => o.idVehiculo === veh.id).sort((a, b) => b.id - a.id);
-  const activa = ordenes.find((o) => o.estado === ESTADO_ORDEN.ACTIVA) || ordenes[0];
-  return activa ? vistaOrden(activa) : null;
+  if (!veh) return [];
+  return db.ordenes
+    .filter((o) => o.idVehiculo === veh.id && o.estado !== ESTADO_ORDEN.CANCELADA)
+    .sort((a, b) => b.id - a.id)
+    .map(vistaOrden);
+}
+
+// Orden más reciente de una placa (activa sin entregar si existe)
+export async function buscarOrdenPorPlaca(placa) {
+  const ordenes = await getOrdenesDePlaca(placa);
+  if (!ordenes.length) return null;
+  // Sin activa sin entregar: la más reciente (p. ej. la garantía sobre la original)
+  const masReciente = ordenes.reduce((a, b) => (Number(b.id) > Number(a.id) ? b : a));
+  return ordenes.find((o) => o.estado === ESTADO_ORDEN.ACTIVA && !o.entregada) || masReciente;
+}
+
+// Entregadas (CERRADA con fecha de entrega) de los últimos `dias` días, hoy incluido
+export async function getEntregadasRecientes(dias) {
+  await delay();
+  return db.ordenes
+    .filter((o) => o.estado === ESTADO_ORDEN.CERRADA && o.fechaEntregaReal && (dias == null || diffDias(o.fechaEntregaReal) <= Number(dias) - 1))
+    .map(vistaOrden)
+    .sort((a, b) => new Date(b.fechaEntregaReal) - new Date(a.fechaEntregaReal));
 }
 
 export async function getOrdenesKanban() {
   await delay();
-  return db.ordenes.map(vistaOrden).filter((o) => o.columna !== null);
+  const vistas = db.ordenes.map(vistaOrden).filter((o) => o.columna !== null);
+  return vistas.filter((o) => !o.entregada || diffDias(o.fechaEntregaReal) <= DIAS_ENTREGADAS_TABLERO - 1);
+}
+
+// ── Módulo Órdenes ──
+
+const sinTildes = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+// Mismo criterio del backend: placa, id de OT, nombre o documento del cliente, sin tildes ni mayúsculas
+const coincideBusqueda = (o, q) => {
+  const texto = sinTildes(q).trim();
+  if (texto.length < 2) return true;
+  const compacto = texto.replace(/[^a-z0-9]/g, '');
+  const campos = [o.placa, String(o.id), `ot ${o.id}`, o.cliente.nombre, o.cliente.documento].map(sinTildes);
+  return texto.split(/\s+/).every((w) => campos.some((c) => c.includes(w))) || (!!compacto && sinTildes(o.placa).includes(compacto));
+};
+
+const grupoDe = (o) => {
+  if (o.estado === ESTADO_ORDEN.CANCELADA) return 'canceladas';
+  if (o.estado === ESTADO_ORDEN.CERRADA) return 'cerradas';
+  return o.ubicacionActual === UBICACION.EN_TALLER ? 'taller' : 'fuera';
+};
+
+const PRIORIDAD_ALERTA = { critico: 0, vencido: 0, proximo: 1 };
+
+// GET /orden/lista: { grupo, valoracion, cierre, q } → vistas de orden. Por alerta (crítico/vencido, próximo, resto)
+// y luego la más reciente; en cerradas/canceladas, por fecha de cierre; máx. 200.
+export async function getListaOrdenes({ grupo, valoracion = 'todas', cierre = 'todas', q = '' }) {
+  await delay();
+  if (!['taller', 'fuera', 'cerradas', 'canceladas'].includes(grupo)) throw new ApiError('El grupo no es válido', 400);
+  let lista = db.ordenes.map(vistaOrden).filter((o) => grupoDe(o) === grupo && coincideBusqueda(o, q));
+  if (grupo === 'taller' || grupo === 'fuera') {
+    if (valoracion === 'valoradas') lista = lista.filter((o) => o.valorada);
+    else if (valoracion === 'no_valoradas') lista = lista.filter((o) => !o.valorada);
+    lista.sort((a, b) => (PRIORIDAD_ALERTA[a.alerta] ?? 2) - (PRIORIDAD_ALERTA[b.alerta] ?? 2) || new Date(b.fechaCreacion) - new Date(a.fechaCreacion));
+  } else {
+    if (grupo === 'cerradas') {
+      if (cierre === 'entregadas') lista = lista.filter((o) => o.entregada);
+      else if (cierre === 'sin_entrega') lista = lista.filter((o) => !o.entregada);
+    }
+    lista.sort((a, b) => new Date(b.fechaEntregaReal || b.fechaEstado || 0) - new Date(a.fechaEntregaReal || a.fechaEstado || 0));
+  }
+  return lista.slice(0, 200);
+}
+
+export async function getConteos({ q = '' } = {}) {
+  await delay();
+  const vistas = db.ordenes.map(vistaOrden).filter((o) => coincideBusqueda(o, q));
+  const en = (g) => vistas.filter((o) => grupoDe(o) === g);
+  const val = (g) => ({ valoradas: en(g).filter((o) => o.valorada).length, noValoradas: en(g).filter((o) => !o.valorada).length });
+  const cerradas = en('cerradas');
+  return {
+    taller: en('taller').length,
+    fuera: en('fuera').length,
+    cerradas: cerradas.length,
+    canceladas: en('canceladas').length,
+    valoracion: { taller: val('taller'), fuera: val('fuera'), cerradas: val('cerradas'), canceladas: val('canceladas') },
+    cierre: { entregadas: cerradas.filter((o) => o.entregada).length, sinEntrega: cerradas.filter((o) => !o.entregada).length },
+  };
+}
+
+// Nota interna de la orden (tipo TALLER): sin etapa, fechas ni ubicación
+function observacionDeTaller(orden, texto, usuario) {
+  db.observaciones.push({
+    id: nextId(db.observaciones), idOrden: orden.id, idEtapa: null, tipo: TIPO_OBSERVACION.TALLER,
+    idUsuario: usuario ? usuario.id : null, fecha: now(), texto, visibleCliente: false,
+    ubicacion: orden.ubicacionActual || UBICACION.EN_TALLER, imagenes: [],
+  });
+}
+
+const validarMotivo = (motivo) => {
+  const m = String(motivo || '').trim();
+  if (!m) throw new ApiError('El motivo es obligatorio', 400);
+  if (m.length > MOTIVO_ORDEN_MAX) throw new ApiError(`El motivo admite máximo ${MOTIVO_ORDEN_MAX} caracteres`, 400);
+  return m;
+};
+
+const soloActivaSinEntregar = (orden, accion) => {
+  if (orden.estado !== ESTADO_ORDEN.ACTIVA) throw new ApiError(`Solo se puede ${accion} una orden activa`, 409);
+  if (orden.fechaEntregaReal) throw new ApiError(`Una orden entregada no se puede ${accion}`, 409);
+};
+
+// Cierra la etapa abierta (completada = false) y cancela las citas programadas
+function cerrarEtapaYCitas(orden, ts, motivo, usuario) {
+  db.historialEtapas.filter((h) => h.idOrden === orden.id && h.fechaFin === null).forEach((h) => { h.fechaFin = ts; });
+  cancelarCitasProgramadasDeOrden(orden.id, motivo, usuario);
+}
+
+// DELETE /orden/{id}: solo ADMIN/GERENTE (el ASESOR recibe 403)
+export async function cancelarOrden(idOrden, motivo, usuario) {
+  await delay();
+  if (usuario && usuario.rol === ROLES.ASESOR) throw new ApiError('Solo un ADMIN o GERENTE puede cancelar una orden', 403);
+  const orden = getOrdenRaw(idOrden);
+  soloActivaSinEntregar(orden, 'cancelar');
+  const m = validarMotivo(motivo);
+  const ts = now();
+  cerrarEtapaYCitas(orden, ts, m, usuario);
+  orden.estado = ESTADO_ORDEN.CANCELADA;
+  orden.motivoEstado = m;
+  orden.fechaEstado = ts;
+  observacionDeTaller(orden, `Orden cancelada. Motivo: ${m}`, usuario);
+  registrarMovimiento(orden, 'ORDEN_CANCELADA', `Orden cancelada · ${m}`);
+  persist();
+  return null;
+}
+
+export async function reactivarOrden(idOrden, usuario) {
+  await delay();
+  if (usuario && usuario.rol === ROLES.ASESOR) throw new ApiError('Solo un ADMIN o GERENTE puede reactivar una orden', 403);
+  const orden = getOrdenRaw(idOrden);
+  if (orden.estado !== ESTADO_ORDEN.CANCELADA) throw new ApiError('Solo se puede reactivar una orden cancelada', 409);
+  const veh = db.vehiculos.find((v) => v.id === orden.idVehiculo);
+  const cli = db.clientes.find((c) => c.id === orden.idCliente);
+  if ((veh && veh.activo === false) || (cli && cli.activo === false)) throw new ApiError('El vehículo o el cliente están desactivados: reactívalos primero', 409);
+  orden.estado = ESTADO_ORDEN.ACTIVA;
+  orden.motivoEstado = null;
+  orden.fechaEstado = null;
+  observacionDeTaller(orden, 'Orden reactivada', usuario);
+  registrarMovimiento(orden, 'ORDEN_REACTIVADA', 'Orden reactivada');
+  persist();
+  return vistaOrden(orden);
+}
+
+// PATCH /orden/{id}/cerrar: pérdida total, retiro sin reparar (CERRADA sin fecha de entrega)
+export async function cerrarSinEntregar(idOrden, motivo, usuario) {
+  await delay();
+  const orden = getOrdenRaw(idOrden);
+  soloActivaSinEntregar(orden, 'cerrar');
+  const m = validarMotivo(motivo);
+  const ts = now();
+  cerrarEtapaYCitas(orden, ts, m, usuario);
+  orden.estado = ESTADO_ORDEN.CERRADA;
+  orden.fechaEntregaReal = null;
+  orden.ubicacionActual = UBICACION.FUERA_DE_TALLER;
+  orden.motivoEstado = m;
+  orden.fechaEstado = ts;
+  observacionDeTaller(orden, `Orden cerrada sin entrega. Motivo: ${m}`, usuario);
+  registrarMovimiento(orden, 'ORDEN_CERRADA', `Orden cerrada sin entrega · ${m}`);
+  persist();
+  return vistaOrden(orden);
+}
+
+// POST /orden/{id}/garantia → la orden nueva (ACTIVA, tipo GARANTIA, mismo vehículo y cliente)
+export async function abrirGarantia(idOrden, motivo, usuario) {
+  await delay();
+  const origen = getOrdenRaw(idOrden);
+  if (origen.estado !== ESTADO_ORDEN.CERRADA || !origen.fechaEntregaReal) throw new ApiError('Solo una orden entregada admite garantía', 409);
+  const m = validarMotivo(motivo);
+  const veh = db.vehiculos.find((v) => v.id === origen.idVehiculo);
+  const cli = db.clientes.find((c) => c.id === origen.idCliente);
+  if ((veh && veh.activo === false) || (cli && cli.activo === false)) throw new ApiError('El vehículo o el cliente están desactivados: reactívalos primero', 409);
+  const nueva = {
+    id: nextId(db.ordenes), idVehiculo: origen.idVehiculo, idCliente: origen.idCliente, estado: ESTADO_ORDEN.ACTIVA,
+    tipo: TIPO_ORDEN.GARANTIA, idOrdenOrigen: origen.id, motivoEstado: null, fechaEstado: null, fechaEntregaReal: null,
+    ubicacionActual: UBICACION.FUERA_DE_TALLER, idEtapaActual: null, fechaCreacion: now(),
+    fechaIngresoCotizar: null, fechaIngresoReparacion: null, diasEstimadoEntrega: null, fechaEntregaEstimada: null,
+    idUsuarioCreador: usuario ? usuario.id : null, siniestro: null,
+  };
+  db.ordenes.push(nueva);
+  observacionDeTaller(nueva, `Garantía de la OT ${origen.id}. Motivo: ${m}`, usuario);
+  observacionDeTaller(origen, `Se abrió la garantía OT ${nueva.id}. Motivo: ${m}`, usuario);
+  registrarMovimiento(nueva, 'ORDEN_CREADA', `Garantía de la OT ${origen.id} creada por ${usuario ? usuario.nombre : '—'}`);
+  persist();
+  return vistaOrden(nueva);
+}
+
+// PUT /orden/{id}: cambia el cliente (el vehículo no cambia). Solo ACTIVA sin entregar.
+export async function cambiarClienteOrden(idOrden, { idCliente }) {
+  await delay();
+  const orden = getOrdenRaw(idOrden);
+  soloActivaSinEntregar(orden, 'editar');
+  const cli = db.clientes.find((c) => c.id === Number(idCliente));
+  if (!cli) throw new ApiError('Cliente no encontrado', 404);
+  if (cli.activo === false) throw new ApiError('El cliente está desactivado: reactívalo primero', 409);
+  orden.idCliente = cli.id;
+  persist();
+  return vistaOrden(orden);
+}
+
+// POST /cliente: alta de un cliente nuevo (p. ej. al cambiar quién trae el vehículo de una orden)
+export async function crearCliente({ documento, nombre, celular, correo }) {
+  await delay();
+  if (!/^\d{6,10}$/.test(documento || '')) throw new ApiError('Documento inválido (solo cédula colombiana)', 400);
+  if (db.clientes.some((x) => x.documento === documento)) throw new ApiError('Ya existe un cliente con ese documento', 409);
+  const nuevo = { id: nextId(db.clientes), nombre: String(nombre || '').trim(), documento, celular: String(celular || '').trim(), correo: String(correo || '').trim() || null };
+  db.clientes.push(nuevo);
+  persist();
+  return { ...clone(nuevo), activo: true };
+}
+
+// PUT /cliente/{id}: nombre, celular y correo (aplica a todas sus órdenes)
+export async function actualizarCliente(idCliente, { nombre, celular, correo }) {
+  await delay();
+  const cli = db.clientes.find((c) => c.id === Number(idCliente));
+  if (!cli) throw new ApiError('Cliente no encontrado', 404);
+  if (!String(nombre || '').trim() || !/^[\p{L} ]+$/u.test(String(nombre).trim())) throw new ApiError('El nombre solo puede contener letras y espacios', 400);
+  const digitos = String(celular || '').replace(/\D/g, '');
+  if (digitos.length < 10 || digitos.length > 15) throw new ApiError('El celular debe tener entre 10 y 15 dígitos', 400);
+  if (correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(correo).trim())) throw new ApiError('El correo no tiene un formato válido', 400);
+  Object.assign(cli, { nombre: String(nombre).trim(), celular: String(celular).trim(), correo: String(correo || '').trim() || null });
+  persist();
+  return { ...clone(cli), activo: cli.activo !== false };
 }
 
 export async function getHistorialEtapas(idOrden) {
@@ -349,7 +583,8 @@ export async function cambiarEtapa({ idOrden, idEtapa, idTecnico = null, nota = 
   validarNotaFotos(nota, archivos);
   const orden = getOrdenRaw(idOrden);
   const destino = getEtapa(idEtapa);
-  if (!destino) throw new ApiError('Etapa destino inválida');
+  if (!destino || destino.id === ETAPA_ENTREGADO_ID) throw new ApiError('Etapa destino inválida');
+  if (orden.estado !== ESTADO_ORDEN.ACTIVA || orden.fechaEntregaReal) throw new ApiError('La orden debe estar activa y sin entregar', 409);
   if (!orden.fechaIngresoReparacion) throw new ApiError('La orden aún no tiene fecha de ingreso al taller');
   const visitadas = db.historialEtapas.filter((h) => h.idOrden === orden.id).map((h) => h.idEtapa);
   if (visitadas.includes(destino.id)) throw new ApiError('La orden ya pasó por esa etapa');
@@ -360,7 +595,6 @@ export async function cambiarEtapa({ idOrden, idEtapa, idTecnico = null, nota = 
   }
 
   const anterior = getEtapa(orden.idEtapaActual);
-  const esEntrega = destino.id === ETAPA_ENTREGADO_ID;
   const imagenes = await imagenesDesdeArchivos(archivos);
   const ts = now();
   db.historialEtapas
@@ -372,21 +606,15 @@ export async function cambiarEtapa({ idOrden, idEtapa, idTecnico = null, nota = 
     idUsuario: usuario ? usuario.id : null, fechaInicio: ts, fechaFin: null,
   });
   orden.idEtapaActual = destino.id;
-  if (destino.id === ETAPA_ENTREGADO_ID) {
-    orden.ubicacionActual = UBICACION.FUERA_DE_TALLER;
-    orden.estado = ESTADO_ORDEN.ENTREGADA;
-    orden.fechaEntregaReal = ts;
-  }
   if (nota && nota.trim()) {
     db.observaciones.push({
-      id: nextId(db.observaciones), idOrden: orden.id, idEtapa: esEntrega ? null : destino.id,
-      tipo: esEntrega ? TIPO_OBSERVACION.ENTREGA : TIPO_OBSERVACION.ETAPA, idUsuario: usuario ? usuario.id : null,
+      id: nextId(db.observaciones), idOrden: orden.id, idEtapa: destino.id,
+      tipo: TIPO_OBSERVACION.ETAPA, idUsuario: usuario ? usuario.id : null,
       fecha: ts, texto: nota.trim(), visibleCliente: !!notificar,
-      ubicacion: esEntrega ? UBICACION.FUERA_DE_TALLER : UBICACION.EN_TALLER, imagenes,
+      ubicacion: UBICACION.EN_TALLER, imagenes,
     });
   }
   const tec = tecnicoMin(Number(idTecnico));
-  if (esEntrega) completarCitaDeOrden(orden.id, 'ENTREGA', usuario);
   registrarMovimiento(
     orden, 'CAMBIO_ETAPA',
     `Pasó de ${anterior ? anterior.nombre : 'Asignado'} a ${destino.nombre}` +
@@ -400,6 +628,35 @@ export async function cambiarEtapa({ idOrden, idEtapa, idTecnico = null, nota = 
       persist();
     }, 0);
   }
+  return vistaOrden(orden);
+}
+
+// { idOrden, nota, notificar, archivos } · la entrega deja la orden CERRADA con fecha de entrega real
+export async function entregarOrden({ idOrden, nota = '', notificar = false, archivos = [] }, usuario) {
+  await delay(300);
+  validarNotaFotos(nota, archivos);
+  const orden = getOrdenRaw(idOrden);
+  if (orden.estado !== ESTADO_ORDEN.ACTIVA) throw new ApiError('Solo se puede entregar una orden activa', 409);
+  if (orden.fechaEntregaReal) throw new ApiError('La orden ya fue entregada', 409);
+  if (!orden.fechaIngresoReparacion) throw new ApiError('La orden aún no tiene fecha de ingreso al taller', 409);
+  const imagenes = await imagenesDesdeArchivos(archivos);
+  const ts = now();
+  db.historialEtapas.filter((h) => h.idOrden === orden.id && h.fechaFin === null).forEach((h) => { h.fechaFin = ts; });
+  orden.fechaEntregaReal = ts;
+  orden.ubicacionActual = UBICACION.FUERA_DE_TALLER;
+  orden.estado = ESTADO_ORDEN.CERRADA;
+  orden.fechaEstado = ts;
+  if (nota && nota.trim()) {
+    db.observaciones.push({
+      id: nextId(db.observaciones), idOrden: orden.id, idEtapa: null, tipo: TIPO_OBSERVACION.ENTREGA,
+      idUsuario: usuario ? usuario.id : null, fecha: ts, texto: nota.trim(), visibleCliente: !!notificar,
+      ubicacion: UBICACION.FUERA_DE_TALLER, imagenes,
+    });
+  }
+  completarCitaDeOrden(orden.id, 'ENTREGA', usuario);
+  registrarMovimiento(orden, 'CAMBIO_ETAPA', `Vehículo entregado al cliente${notificar ? ' · cliente notificado por WhatsApp' : ''}`);
+  persist();
+  if (notificar) setTimeout(() => { notificarCliente(orden, 'Su vehículo fue entregado.'); persist(); }, 0);
   return vistaOrden(orden);
 }
 
@@ -504,13 +761,16 @@ export async function buscarVehiculoPorPlaca(placa) {
   // Cliente de la última orden (cliente real); si no hay, el registrado al crear el vehículo
   const ultima = db.ordenes.filter((o) => o.idVehiculo === veh.id).sort((a, b) => b.id - a.id)[0];
   const cli = db.clientes.find((c) => c.id === (ultima ? ultima.idCliente : veh.idCliente));
-  return { vehiculo: clone(veh), cliente: cli ? clone(cli) : null };
+  return {
+    vehiculo: { ...clone(veh), activo: veh.activo !== false },
+    cliente: cli ? { ...clone(cli), activo: cli.activo !== false } : null,
+  };
 }
 
 export async function buscarClientePorDocumento(documento) {
   await delay();
   const cli = db.clientes.find((c) => c.documento === String(documento));
-  return cli ? clone(cli) : null;
+  return cli ? { ...clone(cli), activo: cli.activo !== false } : null;
 }
 
 // payload: { placa, idVehiculo?, vehiculo?: {marca, modelo, anio, color, vin},
@@ -520,6 +780,9 @@ export async function crearOrden(payload, usuario) {
   const placa = String(payload.placa || '').toUpperCase();
   let veh = db.vehiculos.find((v) => v.placa === placa);
   let idCliente = payload.idCliente || null;
+  if (veh && veh.activo === false) throw new ApiError('El vehículo está desactivado: un ADMIN o GERENTE debe reactivarlo', 409);
+  const cliExistente = idCliente ? db.clientes.find((c) => c.id === Number(idCliente)) : null;
+  if (cliExistente && cliExistente.activo === false) throw new ApiError('El cliente está desactivado: un ADMIN o GERENTE debe reactivarlo', 409);
 
   if (!idCliente) {
     const c = payload.cliente || {};
@@ -545,6 +808,7 @@ export async function crearOrden(payload, usuario) {
 
   const orden = {
     id: nextId(db.ordenes), idVehiculo: veh.id, idCliente, estado: ESTADO_ORDEN.ACTIVA,
+    tipo: TIPO_ORDEN.NORMAL, idOrdenOrigen: null, motivoEstado: null, fechaEstado: null, fechaEntregaReal: null,
     ubicacionActual: UBICACION.FUERA_DE_TALLER, idEtapaActual: null, fechaCreacion: now(),
     fechaIngresoCotizar: null, fechaIngresoReparacion: null, diasEstimadoEntrega: null, fechaEntregaEstimada: null,
     idUsuarioCreador: usuario ? usuario.id : null, siniestro: null,
@@ -580,8 +844,14 @@ export async function crearObservacion(
   if (!texto || !texto.trim()) throw new ApiError('Escribe la nota de la observación');
   validarNotaFotos(texto, archivos);
   if (tipo === TIPO_OBSERVACION.AGENDA) throw new ApiError('Las observaciones de agenda las crea el sistema', 409);
-  const entregada = orden.estado === ESTADO_ORDEN.ENTREGADA;
-  if (tipo === TIPO_OBSERVACION.ETAPA) {
+  const entregada = !!orden.fechaEntregaReal;
+  if (orden.estado === ESTADO_ORDEN.CANCELADA) throw new ApiError('Una orden cancelada no admite observaciones', 409);
+  if (orden.estado === ESTADO_ORDEN.CERRADA && tipo !== TIPO_OBSERVACION.TALLER && tipo !== TIPO_OBSERVACION.ENTREGA) {
+    throw new ApiError('Una orden cerrada solo admite observaciones de taller o de entrega', 409);
+  }
+  if (tipo === TIPO_OBSERVACION.TALLER) {
+    if (idEtapa) throw new ApiError('Una observación de taller no lleva etapa', 409);
+  } else if (tipo === TIPO_OBSERVACION.ETAPA) {
     const visitadas = db.historialEtapas.filter((h) => h.idOrden === orden.id).map((h) => h.idEtapa);
     if (!visitadas.includes(Number(idEtapa))) throw new ApiError('Solo se puede registrar en etapas ya visitadas', 409);
   } else if (tipo === TIPO_OBSERVACION.INGRESO_COTIZAR && !orden.fechaIngresoCotizar) {
@@ -591,7 +861,7 @@ export async function crearObservacion(
   } else if (tipo === TIPO_OBSERVACION.ENTREGA && !entregada) {
     throw new ApiError('La orden aún no ha sido entregada', 409);
   }
-  const conUbicacion = tipo === TIPO_OBSERVACION.ETAPA && !entregada;
+  const conUbicacion = tipo === TIPO_OBSERVACION.ETAPA && orden.estado === ESTADO_ORDEN.ACTIVA;
   const obs = {
     id: nextId(db.observaciones), idOrden: orden.id, idEtapa: tipo === TIPO_OBSERVACION.ETAPA ? Number(idEtapa) : null, tipo,
     idUsuario: usuario ? usuario.id : null, fecha: now(), texto: texto.trim(), visibleCliente: !!notificar,

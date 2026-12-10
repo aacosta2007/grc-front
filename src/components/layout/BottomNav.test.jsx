@@ -20,12 +20,12 @@ beforeEach(() => {
 afterEach(() => vi.clearAllMocks());
 
 describe('BottomNav', () => {
-  it('ADMIN ve Alertas, Tablero, Placa, Valoración y Más', async () => {
+  it('ADMIN ve Alertas, Órdenes, Placa, Tablero y Más', async () => {
     pintar('ADMIN');
     const nav = screen.getByRole('navigation', { name: 'Navegación principal' });
     const links = within(nav).getAllByRole('link');
-    expect(links.map((l) => l.getAttribute('href'))).toEqual(['/alertas', '/backlog', '/ficha', '/valoracion']);
-    expect(links.map((l) => l.textContent)).toEqual([expect.stringContaining('Alertas'), 'Tablero', 'Placa', 'Valoración']);
+    expect(links.map((l) => l.getAttribute('href'))).toEqual(['/alertas', '/ordenes', '/ficha', '/backlog']);
+    expect(links.map((l) => l.textContent)).toEqual([expect.stringContaining('Alertas'), 'Órdenes', 'Placa', 'Tablero']);
     expect(within(nav).getByRole('button', { name: 'Más' })).toHaveAttribute('aria-expanded', 'false');
     await screen.findByTestId('insignia-criticos');
   });

@@ -27,14 +27,14 @@ const DESTINOS = [
     ),
   },
   {
-    id: 'backlog',
-    label: 'Tablero',
+    id: 'ordenes',
+    label: 'Órdenes',
     icono: (
       <Icono>
-        <rect x="3" y="3" width="18" height="18" rx="2" />
-        <path d="M8 7v7" />
-        <path d="M12 7v4" />
-        <path d="M16 7v9" />
+        <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+        <path d="M14 3v5h5" />
+        <path d="M9 13h6" />
+        <path d="M9 17h6" />
       </Icono>
     ),
   },
@@ -50,16 +50,14 @@ const DESTINOS = [
     ),
   },
   {
-    id: 'valoracion',
-    label: 'Valoración',
+    id: 'backlog',
+    label: 'Tablero',
     icono: (
       <Icono>
-        <rect x="8" y="2" width="8" height="4" rx="1" />
-        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
-        <path d="M12 11h4" />
-        <path d="M12 16h4" />
-        <path d="M8 11h.01" />
-        <path d="M8 16h.01" />
+        <rect x="3" y="3" width="18" height="18" rx="2" />
+        <path d="M8 7v7" />
+        <path d="M12 7v4" />
+        <path d="M16 7v9" />
       </Icono>
     ),
   },
