@@ -4,10 +4,22 @@ import * as ordenService from '../services/ordenService';
 import { Alert, Button, Field, Spinner } from '../components/ui';
 import { ActionBar, ProgressSteps } from '../components/mobile';
 import { useEsMovil } from '../hooks/useMediaQuery';
-import { esCedulaValida, fmtOrden, normalizarCedula, normalizarPlaca } from '../utils/format';
+import {
+  errorCelular,
+  errorCorreo,
+  errorNombre,
+  esCedulaValida,
+  fmtCelular,
+  fmtDocumento,
+  fmtOrden,
+  fmtPlaca,
+  normalizarCedula,
+  normalizarPlaca,
+} from '../utils/format';
 import '../styles/NuevaOrden.css';
 
-const CORREO_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MARCA_MAX = 20;
+const MODELO_MAX = 10;
 const ANIO_MIN = 1950;
 const anioMax = () => new Date().getFullYear() + 1;
 const TOTAL_PASOS = 4;
@@ -26,16 +38,11 @@ function ErrorCampo({ id, msg }) {
   );
 }
 
+// Solo lo que la persona escribió. Los resultados de las búsquedas viven aparte (cachés por placa y por documento):
+// corregir la placa o el documento no borra lo ya escrito.
 const ESTADO_INICIAL = {
   placa: '',
-  buscandoVehiculo: false,
-  vehiculoBuscado: false,
-  vehiculoInfo: null, // { vehiculo, cliente } | null
-  traeVehiculo: null, // null | 'si' | 'no'
   documento: '',
-  buscandoCliente: false,
-  clienteBuscado: false,
-  clienteEncontrado: null,
   clienteNombre: '',
   clienteCelular: '',
   clienteCorreo: '',
@@ -50,12 +57,16 @@ export default function NuevaOrdenPage() {
   const navigate = useNavigate();
   const esMovil = useEsMovil();
   const [s, setS] = useState(ESTADO_INICIAL);
+  const [placaCache, setPlacaCache] = useState({}); // placa → { vehiculo, cliente } | null (no registrada)
+  const [docCache, setDocCache] = useState({}); // documento → cliente | null (no registrado)
+  const [ordenesCache, setOrdenesCache] = useState({}); // placa → órdenes de esa placa
+  const [trae, setTrae] = useState({}); // placa → 'si' | 'no' (la respuesta se recuerda por placa)
   const [error, setError] = useState(null);
   const [camposError, setCamposError] = useState({});
   const [creando, setCreando] = useState(false);
   const [ordenCreada, setOrdenCreada] = useState(null);
-  const placaBuscadaRef = useRef('');
-  const docBuscadoRef = useRef('');
+  const pidiendoPlaca = useRef(new Set());
+  const pidiendoDoc = useRef(new Set());
 
   const set = (patch) => setS((prev) => ({ ...prev, ...patch }));
   // Mensaje de validación del backend para un campo (claves como "cliente.documento").
@@ -63,97 +74,95 @@ export default function NuevaOrdenPage() {
 
   const placaLimpia = s.placa;
   const placaCompleta = placaLimpia.length === 6;
-  const vehiculoConocido = s.vehiculoBuscado && !!s.vehiculoInfo;
-  const vehiculoEsNuevo = s.vehiculoBuscado && !s.vehiculoInfo;
-  const clienteVinculado = vehiculoConocido ? s.vehiculoInfo.cliente : null;
+  const vehiculoBuscado = placaCompleta && placaLimpia in placaCache;
+  const vehiculoInfo = vehiculoBuscado ? placaCache[placaLimpia] : null;
+  const buscandoVehiculo = placaCompleta && !vehiculoBuscado && !error;
+  const vehiculoConocido = vehiculoBuscado && !!vehiculoInfo;
+  const vehiculoEsNuevo = vehiculoBuscado && !vehiculoInfo;
+  const clienteVinculado = vehiculoConocido ? vehiculoInfo.cliente : null;
+  const traeVehiculo = placaCompleta ? trae[placaLimpia] || null : null;
+  const ordenesPlaca = placaCompleta ? ordenesCache[placaLimpia] : null;
+  const ordenesActivas = (ordenesPlaca || []).filter((o) => o.estado === 'ACTIVA' && !o.fechaEntregaReal);
 
-  const pideDocumento = (vehiculoConocido && s.traeVehiculo === 'no') || vehiculoEsNuevo;
+  const pideDocumento = (vehiculoConocido && traeVehiculo === 'no') || vehiculoEsNuevo;
   const documentoLimpio = s.documento;
   const documentoCompleto = esCedulaValida(documentoLimpio);
-  const clienteConocido = s.clienteBuscado && !!s.clienteEncontrado;
-  const pideCliente = pideDocumento && documentoCompleto && s.clienteBuscado && !clienteConocido;
+  const clienteBuscado = documentoCompleto && documentoLimpio in docCache;
+  const clienteEncontrado = clienteBuscado ? docCache[documentoLimpio] : null;
+  const buscandoCliente = pideDocumento && documentoCompleto && !clienteBuscado;
+  const clienteConocido = clienteBuscado && !!clienteEncontrado;
+  const pideCliente = pideDocumento && documentoCompleto && clienteBuscado && !clienteConocido;
   const pideVehiculo = vehiculoEsNuevo && documentoCompleto;
 
-  // ── Búsqueda automática de vehículo por placa ──
+  // Desactivados: la orden no se puede crear hasta reactivarlos (el backend responde 409)
+  const vehiculoInactivo = vehiculoConocido && vehiculoInfo.vehiculo.activo === false;
+  const clienteDestino = vehiculoConocido && traeVehiculo === 'si' ? clienteVinculado : clienteConocido ? clienteEncontrado : null;
+  const clienteInactivo = !!clienteDestino && clienteDestino.activo === false;
+
+  // ── Búsqueda de vehículo por placa (con caché: una placa ya buscada no se vuelve a pedir) ──
   useEffect(() => {
-    if (!placaCompleta) {
-      placaBuscadaRef.current = '';
-      return undefined;
-    }
-    if (placaBuscadaRef.current === placaLimpia) return undefined;
-    placaBuscadaRef.current = placaLimpia;
-    let cancelado = false;
-    set({ buscandoVehiculo: true });
+    if (!placaCompleta || placaLimpia in placaCache || pidiendoPlaca.current.has(placaLimpia)) return;
+    pidiendoPlaca.current.add(placaLimpia);
     ordenService
       .buscarVehiculoPorPlaca(placaLimpia)
-      .then((res) => {
-        if (cancelado) return;
-        setS((prev) => ({ ...prev, vehiculoInfo: res, vehiculoBuscado: true, buscandoVehiculo: false }));
-      })
-      .catch((err) => {
-        if (cancelado) return;
-        setError(err.message);
-        setS((prev) => ({ ...prev, buscandoVehiculo: false }));
-      });
-    return () => {
-      cancelado = true;
-    };
-  }, [placaLimpia, placaCompleta]);
+      .then((res) => setPlacaCache((c) => ({ ...c, [placaLimpia]: res })))
+      .catch((err) => setError(err.message))
+      .finally(() => pidiendoPlaca.current.delete(placaLimpia));
+  }, [placaLimpia, placaCompleta, placaCache]);
 
-  // ── Búsqueda automática de cliente por documento (debounce 500ms) ──
+  // ── Órdenes de la placa (aviso de órdenes activas); un fallo solo omite el aviso ──
   useEffect(() => {
-    if (!pideDocumento || !documentoCompleto) {
-      docBuscadoRef.current = '';
-      return undefined;
-    }
-    if (docBuscadoRef.current === documentoLimpio) return undefined;
-    const t = setTimeout(() => buscarCliente(documentoLimpio), 500);
+    if (!vehiculoConocido || placaLimpia in ordenesCache) return;
+    let vigente = true;
+    Promise.resolve()
+      .then(() => ordenService.getOrdenesDePlaca(placaLimpia))
+      .then((lista) => vigente && setOrdenesCache((c) => ({ ...c, [placaLimpia]: lista || [] })))
+      .catch(() => vigente && setOrdenesCache((c) => ({ ...c, [placaLimpia]: [] })));
+    return () => {
+      vigente = false;
+    };
+  }, [vehiculoConocido, placaLimpia, ordenesCache]);
+
+  // ── Búsqueda de cliente por documento (debounce 500 ms, con caché) ──
+  useEffect(() => {
+    if (!pideDocumento || !documentoCompleto || documentoLimpio in docCache) return undefined;
+    const doc = documentoLimpio;
+    const t = setTimeout(() => buscarCliente(doc), 500);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [documentoLimpio, pideDocumento, documentoCompleto]);
+  }, [documentoLimpio, pideDocumento, documentoCompleto, docCache]);
 
   function buscarCliente(doc) {
-    if (docBuscadoRef.current === doc) return;
-    docBuscadoRef.current = doc;
-    set({ buscandoCliente: true });
+    if (doc in docCache || pidiendoDoc.current.has(doc)) return;
+    pidiendoDoc.current.add(doc);
     ordenService
       .buscarClientePorDocumento(doc)
-      .then((res) => {
-        setS((prev) => ({ ...prev, clienteEncontrado: res, clienteBuscado: true, buscandoCliente: false }));
-      })
-      .catch((err) => {
-        setError(err.message);
-        setS((prev) => ({ ...prev, buscandoCliente: false }));
-      });
+      .then((res) => setDocCache((c) => ({ ...c, [doc]: res })))
+      .catch((err) => setError(err.message))
+      .finally(() => pidiendoDoc.current.delete(doc));
   }
 
   const handlePlacaChange = (v) => {
     setError(null);
     setCamposError({});
-    setS({ ...ESTADO_INICIAL, placa: normalizarPlaca(v) });
-    placaBuscadaRef.current = '';
-    docBuscadoRef.current = '';
+    set({ placa: normalizarPlaca(v) });
   };
 
   const handleDocumentoChange = (v) => {
-    const limpio = normalizarCedula(v);
-    set({
-      documento: limpio,
-      clienteEncontrado: null,
-      clienteBuscado: false,
-      clienteNombre: '',
-      clienteCelular: '',
-      clienteCorreo: '',
-    });
-    docBuscadoRef.current = '';
+    setError(null);
+    set({ documento: normalizarCedula(v) });
   };
 
   const handleDocumentoBlur = () => {
     if (documentoCompleto) buscarCliente(documentoLimpio);
   };
 
-  const correoValido = !s.clienteCorreo.trim() || CORREO_RE.test(s.clienteCorreo.trim());
-  const clienteNuevoValido = !pideCliente || (s.clienteNombre.trim() && s.clienteCelular.trim() && correoValido);
+  // Validación en vivo (mismas reglas que el backend)
+  const vNombre = errorNombre(s.clienteNombre);
+  const vCelular = errorCelular(s.clienteCelular);
+  const vCorreo = errorCorreo(s.clienteCorreo);
+  const clienteNuevoValido =
+    !pideCliente || (s.clienteNombre.trim() && !vNombre && s.clienteCelular.trim() && !vCelular && !vCorreo);
 
   const anioNum = s.vehAnio.trim() ? Number(s.vehAnio) : null;
   const anioValido = anioNum === null || (Number.isInteger(anioNum) && anioNum >= ANIO_MIN && anioNum <= anioMax());
@@ -161,8 +170,11 @@ export default function NuevaOrdenPage() {
     !pideVehiculo || (s.vehMarca.trim() && s.vehModelo.trim() && s.vehColor.trim() && anioValido);
 
   const listoCrear = !!(
-    !s.buscandoVehiculo &&
-    ((vehiculoConocido && s.traeVehiculo === 'si' && clienteVinculado) ||
+    !buscandoVehiculo &&
+    !buscandoCliente &&
+    !vehiculoInactivo &&
+    !clienteInactivo &&
+    ((vehiculoConocido && traeVehiculo === 'si' && clienteVinculado) ||
       (pideDocumento &&
         documentoCompleto &&
         (clienteConocido || pideCliente) &&
@@ -173,9 +185,9 @@ export default function NuevaOrdenPage() {
   let paso = 1;
   let pasoTitulo = 'Placa del vehículo';
   let pasoAyuda = 'Escribe la placa completa (6 caracteres); la búsqueda se dispara sola.';
-  if (s.buscandoVehiculo) {
+  if (buscandoVehiculo) {
     pasoAyuda = 'Buscando el vehículo en el sistema…';
-  } else if (vehiculoConocido && s.traeVehiculo === null) {
+  } else if (vehiculoConocido && traeVehiculo === null) {
     paso = 2;
     pasoTitulo = 'Confirmar quién trae el vehículo';
     pasoAyuda = 'El vehículo ya existe en el sistema. Confirma si el propietario registrado es quien lo trae.';
@@ -194,10 +206,10 @@ export default function NuevaOrdenPage() {
   }
 
   let docEstado = '';
-  if (s.buscandoCliente) docEstado = 'BUSCANDO…';
+  if (buscandoCliente) docEstado = 'BUSCANDO…';
   else if (!documentoCompleto) docEstado = 'Escribe el documento completo para buscar.';
-  else if (clienteConocido) docEstado = `Cliente encontrado: ${s.clienteEncontrado.nombre}`;
-  else if (s.clienteBuscado) docEstado = 'Documento no registrado · se creará el cliente.';
+  else if (clienteConocido) docEstado = `Cliente encontrado: ${clienteEncontrado.nombre}`;
+  else if (clienteBuscado) docEstado = 'Documento no registrado · se creará el cliente.';
 
   const footerNota = listoCrear
     ? 'Se generará el número de orden y quedará en estado ACTIVA.'
@@ -205,11 +217,13 @@ export default function NuevaOrdenPage() {
 
   const resetTodo = () => {
     setS(ESTADO_INICIAL);
+    setPlacaCache({});
+    setDocCache({});
+    setOrdenesCache({});
+    setTrae({});
     setError(null);
     setCamposError({});
     setOrdenCreada(null);
-    placaBuscadaRef.current = '';
-    docBuscadoRef.current = '';
   };
 
   const crear = async () => {
@@ -219,10 +233,10 @@ export default function NuevaOrdenPage() {
     setCreando(true);
     try {
       const payload = { placa: placaLimpia };
-      if (vehiculoConocido && s.traeVehiculo === 'si') {
+      if (vehiculoConocido && traeVehiculo === 'si') {
         payload.idCliente = clienteVinculado.id;
       } else if (clienteConocido) {
-        payload.idCliente = s.clienteEncontrado.id;
+        payload.idCliente = clienteEncontrado.id;
       } else {
         payload.cliente = {
           documento: documentoLimpio,
@@ -253,9 +267,9 @@ export default function NuevaOrdenPage() {
   // Mensajes de error por campo (validación local o del backend), debajo de cada input.
   const errPlaca = errCampo('placa');
   const errDoc = errCampo('cliente.documento');
-  const errNombre = errCampo('cliente.nombreCompleto');
-  const errCelular = errCampo('cliente.celular');
-  const errCorreo = !correoValido ? 'Correo con formato inválido.' : errCampo('cliente.correo');
+  const errNombre = vNombre || errCampo('cliente.nombreCompleto');
+  const errCelular = vCelular || errCampo('cliente.celular');
+  const errCorreo = vCorreo || errCampo('cliente.correo');
   const errMarca = errCampo('vehiculo.marca');
   const errModelo = errCampo('vehiculo.modelo');
   const errAnio = !anioValido ? `Debe estar entre ${ANIO_MIN} y ${anioMax()}.` : errCampo('vehiculo.anio');
@@ -264,6 +278,35 @@ export default function NuevaOrdenPage() {
 
   // El documento se describe por su estado de búsqueda y, si lo hay, por su error.
   const docDescribe = [docEstado ? 'nv-doc-estado' : '', errDoc ? errorId('nv-doc') : ''].filter(Boolean).join(' ');
+
+  const hayDatosCliente = !!(s.clienteNombre || s.clienteCelular || s.clienteCorreo);
+  const hayDatosVehiculo = !!(s.vehMarca || s.vehModelo || s.vehAnio || s.vehColor || s.vehVin);
+  const hayEscritoDespuesDePlaca = !!s.documento || hayDatosCliente || hayDatosVehiculo;
+
+  // Resumen en vivo (escritorio: a la derecha; móvil: solo en el paso 4)
+  const resumenCliente = clienteDestino
+    ? { nombre: clienteDestino.nombre, doc: clienteDestino.documento, cel: clienteDestino.celular }
+    : { nombre: s.clienteNombre.trim(), doc: documentoLimpio, cel: s.clienteCelular };
+  const resumenVeh = vehiculoConocido
+    ? [vehiculoInfo.vehiculo.marca, vehiculoInfo.vehiculo.modelo, vehiculoInfo.vehiculo.color].filter(Boolean).join(' · ')
+    : [s.vehMarca, s.vehModelo, s.vehAnio, s.vehColor].filter(Boolean).join(' · ');
+  const filaResumen = (k, v) => (
+    <div className="nueva-orden-resumen-fila">
+      <span className="nueva-orden-resumen-k grc-mono">{k}</span>
+      <span className={`nueva-orden-resumen-v${v ? '' : ' is-vacio'}`}>{v || '—'}</span>
+    </div>
+  );
+  const resumen = (
+    <aside className="grc-card nueva-orden-resumen" aria-label="Resumen de la orden">
+      <div className="grc-mono nueva-orden-bloque-titulo">RESUMEN DE LA ORDEN</div>
+      {filaResumen('PLACA', placaLimpia ? fmtPlaca(placaLimpia) : '')}
+      {filaResumen('VEHÍCULO', resumenVeh)}
+      {filaResumen('CLIENTE', resumenCliente.nombre)}
+      {filaResumen('DOCUMENTO', resumenCliente.doc ? `CC ${fmtDocumento(resumenCliente.doc)}` : '')}
+      {filaResumen('CELULAR', resumenCliente.cel ? fmtCelular(resumenCliente.cel) : '')}
+      {filaResumen('ESTADO', 'Se crea ACTIVA')}
+    </aside>
+  );
 
   const etiquetasPasos = ETIQUETAS_PASOS.map((e, i) => (i === paso - 1 ? pasoTitulo : e));
 
@@ -304,7 +347,7 @@ export default function NuevaOrdenPage() {
   );
 
   return (
-    <div className="nueva-orden-page">
+    <div className="nueva-orden-page nueva-orden-con-resumen">
       <div className="grc-card nueva-orden-card">
         {esMovil && (
           <div className="nueva-orden-progreso">
@@ -332,9 +375,14 @@ export default function NuevaOrdenPage() {
             {...ariaError('nv-placa', errPlaca)}
           />
           <ErrorCampo id="nv-placa" msg={errPlaca} />
+          {!placaCompleta && hayEscritoDespuesDePlaca && (
+            <div className="nueva-orden-conserva grc-mono" role="status">
+              CORRIGIENDO LA PLACA · LO QUE YA ESCRIBISTE SE CONSERVA
+            </div>
+          )}
         </Field>
 
-        {s.buscandoVehiculo && <Spinner label="BUSCANDO…" />}
+        {buscandoVehiculo && <Spinner label="BUSCANDO…" />}
 
         {vehiculoConocido && (
           <div className="nueva-orden-encontrado">
@@ -342,9 +390,9 @@ export default function NuevaOrdenPage() {
               VEHÍCULO ENCONTRADO EN EL SISTEMA
             </div>
             <div className="nueva-orden-encontrado-vehiculo">
-              {s.vehiculoInfo.vehiculo.marca} {s.vehiculoInfo.vehiculo.modelo}
-              {s.vehiculoInfo.vehiculo.anio ? ` · ${s.vehiculoInfo.vehiculo.anio}` : ''}
-              {s.vehiculoInfo.vehiculo.color ? ` · ${s.vehiculoInfo.vehiculo.color}` : ''}
+              {vehiculoInfo.vehiculo.marca} {vehiculoInfo.vehiculo.modelo}
+              {vehiculoInfo.vehiculo.anio ? ` · ${vehiculoInfo.vehiculo.anio}` : ''}
+              {vehiculoInfo.vehiculo.color ? ` · ${vehiculoInfo.vehiculo.color}` : ''}
             </div>
             <div className="nueva-orden-encontrado-cliente">
               Propietario: {clienteVinculado ? clienteVinculado.nombre : 'Sin cliente vinculado'}
@@ -356,21 +404,38 @@ export default function NuevaOrdenPage() {
             <div className="nueva-orden-si-no" role="group" aria-labelledby="nv-pregunta">
               <button
                 type="button"
-                className={`nueva-orden-toggle ${s.traeVehiculo === 'si' ? 'is-active' : ''}`}
-                aria-pressed={s.traeVehiculo === 'si'}
-                onClick={() => set({ traeVehiculo: 'si' })}
+                className={`nueva-orden-toggle ${traeVehiculo === 'si' ? 'is-active' : ''}`}
+                aria-pressed={traeVehiculo === 'si'}
+                onClick={() => setTrae((t) => ({ ...t, [placaLimpia]: 'si' }))}
               >
                 SÍ
               </button>
               <button
                 type="button"
-                className={`nueva-orden-toggle ${s.traeVehiculo === 'no' ? 'is-active' : ''}`}
-                aria-pressed={s.traeVehiculo === 'no'}
-                onClick={() => set({ traeVehiculo: 'no' })}
+                className={`nueva-orden-toggle ${traeVehiculo === 'no' ? 'is-active' : ''}`}
+                aria-pressed={traeVehiculo === 'no'}
+                onClick={() => setTrae((t) => ({ ...t, [placaLimpia]: 'no' }))}
               >
                 NO
               </button>
             </div>
+          </div>
+        )}
+
+        {vehiculoInactivo && (
+          <Alert type="error" style={{ marginTop: 12 }}>
+            Este vehículo está desactivado: no se puede crear una orden hasta reactivarlo en el catálogo de vehículos.
+          </Alert>
+        )}
+        {clienteInactivo && (
+          <Alert type="error" style={{ marginTop: 12 }}>
+            El cliente {clienteDestino.nombre} está desactivado: no se puede crear una orden hasta reactivarlo.
+          </Alert>
+        )}
+        {ordenesActivas.length > 0 && (
+          <div className="nueva-orden-aviso-activas" role="note">
+            Esta placa ya tiene {ordenesActivas.length === 1 ? 'una orden activa' : `${ordenesActivas.length} órdenes activas`}:{' '}
+            {ordenesActivas.map((o) => fmtOrden(o.id)).join(', ')}. Puedes crear otra si es un siniestro distinto.
           </div>
         )}
 
@@ -395,6 +460,11 @@ export default function NuevaOrdenPage() {
             {docEstado && (
               <div id="nv-doc-estado" className="nueva-orden-doc-estado" aria-live="polite">
                 {docEstado}
+              </div>
+            )}
+            {!documentoCompleto && s.documento && hayDatosCliente && (
+              <div className="nueva-orden-conserva grc-mono" role="status">
+                CORRIGIENDO EL DOCUMENTO · LO QUE YA ESCRIBISTE SE CONSERVA
               </div>
             )}
             <ErrorCampo id="nv-doc" msg={errDoc} />
@@ -427,6 +497,9 @@ export default function NuevaOrdenPage() {
                   placeholder="310 445 2210"
                   {...ariaError('nv-cli-celular', errCelular)}
                 />
+                {!errCelular && s.clienteCelular.replace(/\D/g, '').length >= 10 && (
+                  <div className="nueva-orden-nota-ok">Se guardará como {fmtCelular(s.clienteCelular)}</div>
+                )}
                 <ErrorCampo id="nv-cli-celular" msg={errCelular} />
               </Field>
               <Field label="CORREO (OPCIONAL)" htmlFor="nv-cli-correo">
@@ -454,20 +527,24 @@ export default function NuevaOrdenPage() {
                 <input
                   id="nv-veh-marca"
                   value={s.vehMarca}
-                  onChange={(e) => set({ vehMarca: e.target.value })}
+                  onChange={(e) => set({ vehMarca: e.target.value.slice(0, MARCA_MAX) })}
+                  maxLength={MARCA_MAX}
                   placeholder="Chevrolet"
                   {...ariaError('nv-veh-marca', errMarca)}
                 />
+                <div className="nueva-orden-contador grc-mono">{s.vehMarca.length}/{MARCA_MAX}</div>
                 <ErrorCampo id="nv-veh-marca" msg={errMarca} />
               </Field>
               <Field label="MODELO" htmlFor="nv-veh-modelo">
                 <input
                   id="nv-veh-modelo"
                   value={s.vehModelo}
-                  onChange={(e) => set({ vehModelo: e.target.value })}
+                  onChange={(e) => set({ vehModelo: e.target.value.slice(0, MODELO_MAX) })}
+                  maxLength={MODELO_MAX}
                   placeholder="Onix"
                   {...ariaError('nv-veh-modelo', errModelo)}
                 />
+                <div className="nueva-orden-contador grc-mono">{s.vehModelo.length}/{MODELO_MAX}</div>
                 <ErrorCampo id="nv-veh-modelo" msg={errModelo} />
               </Field>
               <Field label="AÑO (OPCIONAL)" htmlFor="nv-veh-anio">
@@ -520,6 +597,8 @@ export default function NuevaOrdenPage() {
           </Alert>
         )}
       </div>
+
+      {(!esMovil || paso === 4) && resumen}
 
       {/* Móvil: pantalla de tarea (sin barra inferior), la acción queda fija al borde */}
       {esMovil && (

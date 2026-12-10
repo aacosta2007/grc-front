@@ -30,3 +30,25 @@ describe('otros formatos se siguen leyendo igual', () => {
     expect(fmtFecha('')).toBe('—');
   });
 });
+
+describe('datos de personas', () => {
+  it('celular: 10 dígitos, 57+10 y E.164 del backend', async () => {
+    const { fmtCelular, fmtDocumento } = await import('./format');
+    expect(fmtCelular('3001112233')).toBe('+57 300 111 2233');
+    expect(fmtCelular('+573045649705')).toBe('+57 304 564 9705');
+    expect(fmtCelular('300-111-2233')).toBe('+57 300 111 2233');
+    expect(fmtCelular('')).toBe('');
+    expect(fmtDocumento('1032456789')).toBe('1.032.456.789');
+  });
+
+  it('validaciones en vivo', async () => {
+    const { errorNombre, errorCelular, errorCorreo } = await import('./format');
+    expect(errorNombre('María Fernanda')).toBe('');
+    expect(errorNombre('Ana 2')).toBe('Solo letras y espacios.');
+    expect(errorCelular('300 111')).toMatch(/10 a 15 dígitos \(lleva 6\)/);
+    expect(errorCelular('abc')).toBe('Solo números.');
+    expect(errorCelular('+57 300 111 2233')).toBe('');
+    expect(errorCorreo('a@b')).toBe('Correo con formato inválido.');
+    expect(errorCorreo('')).toBe('');
+  });
+});

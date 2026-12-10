@@ -17,7 +17,9 @@ El usuario autenticado se obtiene de la sesión (`session.js`); las páginas NO 
   vehiculo: { id, marca, modelo, anio, color, vin },
   vehiculoTexto,              // "Mazda CX-5 · 2021"
   cliente: { id, nombre, documento, celular, correo },   // cliente de ESTA orden
-  estado,                     // 'ACTIVA' | 'ENTREGADA'
+  estado,                     // 'ACTIVA' | 'CERRADA' | 'CANCELADA' (como el backend)
+  entregada,                  // boolean: fechaEntregaReal != null (CERRADA con entrega)
+  tipo, idOrdenOrigen, garantias, valorada, cargadaCesvi, motivoEstado, fechaEstado,
   ubicacionActual,            // 'EN_TALLER' | 'FUERA_DE_TALLER'
   idEtapaActual,              // id del catálogo ETAPAS o null
   etapaActual,                // nombre de etapa o null

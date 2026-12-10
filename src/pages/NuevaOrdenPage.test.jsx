@@ -9,6 +9,7 @@ vi.mock('../services/ordenService', () => ({
   buscarVehiculoPorPlaca: vi.fn(),
   buscarClientePorDocumento: vi.fn(),
   crearOrden: vi.fn(),
+  getOrdenesDePlaca: vi.fn(),
 }));
 
 const matchMediaOriginal = window.matchMedia;
@@ -25,6 +26,7 @@ beforeEach(() => {
   ordenService.buscarVehiculoPorPlaca.mockResolvedValue(null);
   ordenService.buscarClientePorDocumento.mockResolvedValue(null);
   ordenService.crearOrden.mockResolvedValue({ id: 2494 });
+  ordenService.getOrdenesDePlaca.mockResolvedValue([]);
 });
 afterEach(() => {
   window.matchMedia = matchMediaOriginal;
@@ -97,6 +99,69 @@ describe('NuevaOrdenPage · escritorio', () => {
     escribir('CORREO (OPCIONAL)', 'no-es-correo');
     expect(correo).toHaveAttribute('aria-invalid', 'true');
     expect(correo).toHaveAccessibleDescription('Correo con formato inválido.');
+  });
+});
+
+describe('NuevaOrdenPage · corregir sin perder lo escrito (HU-35)', () => {
+  it('borrar y reescribir el último dígito del documento conserva nombre y celular', async () => {
+    pintar();
+    await llegarAFormularioCompleto();
+    escribir('NOMBRE COMPLETO', 'Diana Rojas');
+    escribir('CELULAR', '3104452210');
+
+    escribir('DOCUMENTO DE QUIEN TRAE EL VEHÍCULO', '10324');
+    expect(screen.getByText(/CORRIGIENDO EL DOCUMENTO/)).toBeInTheDocument();
+    escribir('DOCUMENTO DE QUIEN TRAE EL VEHÍCULO', '1032456789');
+
+    expect(await screen.findByLabelText('NOMBRE COMPLETO')).toHaveValue('Diana Rojas');
+    expect(screen.getByLabelText('CELULAR')).toHaveValue('3104452210');
+    // el documento ya estaba en la caché: no se vuelve a consultar
+    expect(ordenService.buscarClientePorDocumento).toHaveBeenCalledTimes(1);
+  });
+
+  it('borrar y reescribir un carácter de la placa conserva documento, cliente y vehículo', async () => {
+    pintar();
+    await llegarAFormularioCompleto();
+    escribir('NOMBRE COMPLETO', 'Diana Rojas');
+    escribir('CELULAR', '3104452210');
+    escribir('MARCA', 'Chevrolet');
+    escribir('MODELO', 'Onix');
+    escribir('COLOR', 'Gris');
+
+    escribir('PLACA DEL VEHÍCULO', 'ABC12');
+    expect(screen.getByText(/CORRIGIENDO LA PLACA/)).toBeInTheDocument();
+    escribir('PLACA DEL VEHÍCULO', 'ABC123');
+
+    expect(await screen.findByLabelText('DOCUMENTO DE QUIEN TRAE EL VEHÍCULO')).toHaveValue('1032456789');
+    expect(screen.getByLabelText('NOMBRE COMPLETO')).toHaveValue('Diana Rojas');
+    expect(screen.getByLabelText('MARCA')).toHaveValue('Chevrolet');
+    expect(screen.getByLabelText('MODELO')).toHaveValue('Onix');
+    expect(screen.getByLabelText('COLOR')).toHaveValue('Gris');
+    expect(screen.getByRole('button', { name: 'CREAR ORDEN' })).toBeEnabled();
+    expect(ordenService.buscarVehiculoPorPlaca).toHaveBeenCalledTimes(1);
+  });
+
+  it('avisa de las órdenes activas de la placa y bloquea un vehículo desactivado', async () => {
+    ordenService.buscarVehiculoPorPlaca.mockResolvedValue({
+      vehiculo: { id: 1, placa: 'ABC123', marca: 'Kia', modelo: 'Rio', anio: 2020, color: 'Rojo', activo: false },
+      cliente: { id: 5, nombre: 'Ana', documento: '123456', celular: '+573001112233', activo: true },
+    });
+    ordenService.getOrdenesDePlaca.mockResolvedValue([{ id: 2401, estado: 'ACTIVA', fechaEntregaReal: null }]);
+    pintar();
+    escribir('PLACA DEL VEHÍCULO', 'ABC123');
+    expect(await screen.findByText(/ya tiene una orden activa/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'SÍ' }));
+    expect(screen.getByText(/vehículo está desactivado/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'CREAR ORDEN' })).toBeDisabled();
+  });
+
+  it('valida en vivo el nombre y el celular y muestra el celular normalizado', async () => {
+    pintar();
+    await llegarAFormularioCompleto();
+    escribir('NOMBRE COMPLETO', 'Diana 3');
+    expect(screen.getByText('Solo letras y espacios.')).toBeInTheDocument();
+    escribir('CELULAR', '3001112233');
+    expect(screen.getByText('Se guardará como +57 300 111 2233')).toBeInTheDocument();
   });
 });
 

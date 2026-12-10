@@ -108,10 +108,23 @@ export const UBICACION = {
   FUERA_DE_TALLER: 'FUERA_DE_TALLER',
 };
 
+// Estado de la orden tal como lo manda el backend. Entregar la orden la deja CERRADA con
+// fechaEntregaReal; cerrar sin entregar la deja CERRADA sin fecha de entrega.
 export const ESTADO_ORDEN = {
   ACTIVA: 'ACTIVA',
-  ENTREGADA: 'ENTREGADA',
+  CERRADA: 'CERRADA',
+  CANCELADA: 'CANCELADA',
 };
+
+export const TIPO_ORDEN = {
+  NORMAL: 'NORMAL',
+  GARANTIA: 'GARANTIA',
+};
+
+// Motivo de cancelar, cerrar sin entregar o abrir garantía (mismo tope que el backend)
+export const MOTIVO_ORDEN_MAX = 300;
+// La columna "Entregado" del tablero muestra las entregadas de los últimos N días (hoy incluido)
+export const DIAS_ENTREGADAS_TABLERO = 7;
 
 export const ACCION_PIEZA = {
   SUSTITUIR: 'SUSTITUIR',
@@ -155,6 +168,7 @@ export const TIPO_OBSERVACION = {
   INGRESO_COTIZAR: 'INGRESO_COTIZAR',
   INGRESO_TALLER: 'INGRESO_TALLER',
   ENTREGA: 'ENTREGA',
+  TALLER: 'TALLER', // nota interna de la orden: sin etapa ni fechas; en ACTIVA y CERRADA, nunca en CANCELADA
   AGENDA: 'AGENDA', // la crea solo el sistema (POST /observacion con AGENDA → 409)
 };
 
@@ -163,6 +177,7 @@ export const TIPO_OBSERVACION_LABEL = {
   INGRESO_COTIZAR: 'Ingreso a cotizar',
   INGRESO_TALLER: 'Ingreso al taller',
   ENTREGA: 'Entrega',
+  TALLER: 'Taller',
   AGENDA: 'Agenda',
 };
 

@@ -21,6 +21,7 @@ import {
 const OPCION_COTIZAR = 'cotizar';
 const OPCION_TALLER = 'taller';
 const OPCION_ENTREGA = 'entrega';
+const OPCION_NOTA_TALLER = 'nota-taller'; // observación de taller (TipoObservacion.TALLER)
 const valorEtapa = (idEtapa) => `etapa-${idEtapa}`;
 
 // Imagen de una observación ya guardada: se descarga con token y se muestra con object URL.
@@ -93,7 +94,7 @@ function ObservacionItem({ o }) {
 
 // HU-25 · Timeline de observaciones de la orden + formulario para registrar una nueva.
 // Móvil (≤900 px): historial a ancho completo y el formulario en una hoja inferior ("NUEVA OBSERVACIÓN").
-export default function TabObservaciones({ orden, irATab }) {
+export default function TabObservaciones({ orden }) {
   const esMovil = useEsMovil();
   const toast = useToast();
   const [hojaAbierta, setHojaAbierta] = useState(false);
@@ -102,35 +103,39 @@ export default function TabObservaciones({ orden, irATab }) {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
 
-  // Entregada = tiene fecha de entrega real (la orden sigue ACTIVA). Las CERRADA antiguas tampoco llevan ubicación.
+  // Entregada = CERRADA con fecha de entrega real. Una orden cerrada o cancelada no cambia de ubicación.
   const entregada = !!orden.fechaEntregaReal;
-  const sinUbicacion = entregada || orden.estado === ESTADO_ORDEN.ENTREGADA;
+  const activa = orden.estado === ESTADO_ORDEN.ACTIVA;
+  const cancelada = orden.estado === ESTADO_ORDEN.CANCELADA;
+  const sinUbicacion = entregada || !activa;
   const etapasOpciones = (orden.etapasVisitadas || [])
     .filter((id) => id !== ETAPA_ENTREGADO_ID)
     .map((id) => getEtapa(id))
     .filter(Boolean)
     .sort((a, b) => a.orden - b.orden);
 
-  // En orden cronológico: ingresos, etapas visitadas y entrega
-  const opciones = [
-    ...(orden.fechaIngresoCotizar
+  // En orden cronológico: ingresos, etapas visitadas y entrega; la observación de taller siempre al final.
+  // En una orden CERRADA solo caben la de taller y la de entrega; en una CANCELADA, ninguna.
+  const opciones = cancelada ? [] : [
+    ...(activa && orden.fechaIngresoCotizar
       ? [{ value: OPCION_COTIZAR, label: TIPO_OBSERVACION_LABEL.INGRESO_COTIZAR, tipo: TIPO_OBSERVACION.INGRESO_COTIZAR, idEtapa: null }]
       : []),
-    ...(orden.fechaIngresoReparacion
+    ...(activa && orden.fechaIngresoReparacion
       ? [{ value: OPCION_TALLER, label: TIPO_OBSERVACION_LABEL.INGRESO_TALLER, tipo: TIPO_OBSERVACION.INGRESO_TALLER, idEtapa: null }]
       : []),
-    ...etapasOpciones.map((et) => ({ value: valorEtapa(et.id), label: et.nombre, tipo: TIPO_OBSERVACION.ETAPA, idEtapa: et.id })),
+    ...(activa ? etapasOpciones : []).map((et) => ({ value: valorEtapa(et.id), label: et.nombre, tipo: TIPO_OBSERVACION.ETAPA, idEtapa: et.id })),
     ...(entregada ? [{ value: OPCION_ENTREGA, label: TIPO_OBSERVACION_LABEL.ENTREGA, tipo: TIPO_OBSERVACION.ENTREGA, idEtapa: null }] : []),
+    { value: OPCION_NOTA_TALLER, label: 'Observación de taller', tipo: TIPO_OBSERVACION.TALLER, idEtapa: null },
   ];
   const hayOpciones = opciones.length > 0;
 
-  // Por defecto: "Entrega" si está entregada; si no, la etapa actual; si no, la última opción
+  // Por defecto: "Entrega" si está entregada; si no, la etapa actual; si no hay fecha ni etapa, la de taller
   const valorPorDefecto = entregada
     ? OPCION_ENTREGA
     : opciones.some((op) => op.value === valorEtapa(orden.idEtapaActual))
     ? valorEtapa(orden.idEtapaActual)
     : hayOpciones
-    ? opciones[opciones.length - 1].value
+    ? opciones[opciones.length > 1 ? opciones.length - 2 : 0].value
     : '';
   const [seleccion, setSeleccion] = useState('');
   // Si la orden cambia (p. ej. se registra una fecha) y la selección ya no existe, vuelve al valor por defecto
@@ -252,8 +257,7 @@ export default function TabObservaciones({ orden, irATab }) {
         >
           {!hayOpciones && (
             <Alert type="info">
-              Esta orden aún no tiene ingreso a cotizar, ingreso al taller ni etapas. Registra una fecha de ingreso en la
-              pestaña Reparación antes de crear observaciones.
+              Una orden cancelada no admite observaciones. Reactívala para volver a escribir.
             </Alert>
           )}
           {hayOpciones && (
@@ -315,10 +319,9 @@ export default function TabObservaciones({ orden, irATab }) {
             texto={
               hayOpciones
                 ? 'Registra novedades del taller o mensajes para el cliente. Cada observación queda en esta línea de tiempo con su etapa y sus fotos.'
-                : 'Esta orden aún no tiene ingreso a cotizar, ingreso al taller ni etapas. Registra una fecha de ingreso para poder escribir observaciones.'
+                : 'Una orden cancelada no admite observaciones. Reactívala para volver a escribir.'
             }
             accion={hayOpciones ? { label: 'ESCRIBIR LA PRIMERA →', onClick: () => textoRef.current?.focus() } : undefined}
-            secundaria={!hayOpciones && irATab ? { label: 'IR A REPARACIÓN', onClick: () => irATab('rep') } : undefined}
           />
         )}
         {!cargando &&
@@ -330,8 +333,7 @@ export default function TabObservaciones({ orden, irATab }) {
 
         {!hayOpciones && (
           <Alert type="info">
-            Esta orden aún no tiene ingreso a cotizar, ingreso al taller ni etapas. Registra una fecha de ingreso en la
-            pestaña Reparación antes de crear observaciones.
+            Una orden cancelada no admite observaciones. Reactívala para volver a escribir.
           </Alert>
         )}
 

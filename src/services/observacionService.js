@@ -9,7 +9,7 @@ const observacionDesdeBackend = (o) => ({
   id: o.idObservacion,
   idOrden: o.idOrdenReparacion,
   idEtapa: o.idEtapa,
-  etapa: o.tipo === TIPO_OBSERVACION.AGENDA ? 'Agenda' : o.nombreEtapa || 'Entrega', // ya viene la etiqueta: etapa, "Ingreso a cotizar", "Ingreso al taller" o "Entrega"
+  etapa: o.tipo === TIPO_OBSERVACION.AGENDA ? 'Agenda' : o.tipo === TIPO_OBSERVACION.TALLER ? 'Taller' : o.nombreEtapa || 'Entrega', // ya viene la etiqueta: etapa, "Ingreso a cotizar", "Ingreso al taller" o "Entrega"
   tipo: o.tipo || (o.idEtapa ? TIPO_OBSERVACION.ETAPA : TIPO_OBSERVACION.ENTREGA),
   tipoCita: o.tipoCita || null, // solo en las observaciones AGENDA
   autor: o.autor,
@@ -28,6 +28,7 @@ export const getObservaciones = (idOrden) =>
 // { idOrden, tipo (TIPO_OBSERVACION), idEtapa (solo con tipo ETAPA), texto, notificar, entregada, archivos:[File] }
 // Nota y fotos van en una sola petición multipart: si algo falla no se guarda nada.
 // La ubicación (EN_TALLER) solo va con tipo ETAPA en una orden sin entregar: en una entregada el backend la rechaza (409).
+// Las de tipo TALLER no llevan etapa ni ubicación.
 export const crearObservacion = (data) => {
   const tipo = data.tipo || TIPO_OBSERVACION.ETAPA;
   const datos = {

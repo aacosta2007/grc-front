@@ -312,6 +312,17 @@ export function completarCitaDeOrden(idOrden, tipo, usuario) {
   observar(ordenRaw(idOrden), tipo, `Cita de ${TIPOS_CITA[tipo].obs} del ${fechaNumerica(c.fecha)} cumplida`, usuario);
 }
 
+// Al cancelar o cerrar la orden sin entrega, sus citas programadas se cancelan en la misma operación
+export function cancelarCitasProgramadasDeOrden(idOrden, motivo, usuario) {
+  asegurar();
+  const programadas = db.citas.filter((x) => x.idOrden === Number(idOrden) && x.estado === 'PROGRAMADA');
+  programadas.forEach((c) => {
+    Object.assign(c, { estado: 'CANCELADA', motivoCancelacion: motivo, idUsuarioCierre: usuario ? usuario.id : null, cerradaAt: now(), updateAt: now() });
+    observar(ordenRaw(idOrden), c.tipo, `Se cancela la cita de ${TIPOS_CITA[c.tipo].obs} del ${fechaNumerica(c.fecha)}. Motivo: ${motivo}`, usuario);
+  });
+  return programadas.length;
+}
+
 // ───────── Horario, días cerrados y festivos ─────────
 export async function getHorario() {
   await delay(100);

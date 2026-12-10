@@ -2,20 +2,29 @@ import http, { USE_MOCK } from './httpClient';
 import * as mock from './mock/mockApi';
 import { getSessionUser } from './session';
 import { aFormData } from './multipart';
-import { COLUMNA_ASIGNADO, ESTADO_ORDEN, ETAPA_ENTREGADO_ID, getEtapa } from '../utils/constants';
+import {
+  COLUMNA_ASIGNADO,
+  DIAS_ENTREGADAS_TABLERO,
+  ESTADO_ORDEN,
+  ETAPA_ENTREGADO_ID,
+  TIPO_ORDEN,
+  getEtapa,
+} from '../utils/constants';
 
 // Todas las funciones de órdenes devuelven la "vista de orden" enriquecida
 // (ver src/services/README.md).
 
-// Entregada = tiene fecha de entrega real. La entrega deja la orden ACTIVA (para buscarla por
-// placa y verla en el tablero); las entregadas antes de ese cambio quedaron CERRADA.
-const estaEntregada = (o) => !!o.fechaDeEntregaReal || o.estado === 'CERRADA';
+// Entregar una orden la deja CERRADA con fecha de entrega real; cerrarla sin entregar también la deja
+// CERRADA, pero sin esa fecha. Entregada = tiene fecha de entrega real.
+const estaEntregada = (o) => !!o.fechaDeEntregaReal;
 
-// Columna del tablero: solo las órdenes activas con ingreso al taller están en él.
-// Las entregadas van a "Entregado" (la etapa actual no cambia al entregar).
+// Columna del tablero: las órdenes activas con ingreso al taller están en la de su etapa (o "Asignado");
+// las entregadas (CERRADA con fecha de entrega) van a "Entregado". El tablero pide solo las de los últimos
+// días (GET /orden/entregadas), así que esta función no filtra por antigüedad.
 const columnaDe = (o) => {
-  if (o.estado !== 'ACTIVA' || !o.fechaIngresoReparacion) return null;
-  if (o.fechaDeEntregaReal) return getEtapa(ETAPA_ENTREGADO_ID)?.nombre ?? 'Entregado';
+  if (!o.fechaIngresoReparacion) return null;
+  if (estaEntregada(o) && o.estado !== ESTADO_ORDEN.CANCELADA) return getEtapa(ETAPA_ENTREGADO_ID)?.nombre ?? 'Entregado';
+  if (o.estado !== ESTADO_ORDEN.ACTIVA) return null;
   return o.idEtapaActual ? getEtapa(o.idEtapaActual)?.nombre ?? o.nombreEtapaActual : COLUMNA_ASIGNADO.nombre;
 };
 
@@ -28,10 +37,18 @@ export const ordenDesdeBackend = (o) => {
     id: o.idOrdenReparacion,
     numero: o.idOrdenReparacion,
     placa: v.placa,
-    vehiculo: { id: v.idVehiculo, marca: v.marca, modelo: v.modelo, anio: v.anio, color: v.color, vin: v.vin },
+    vehiculo: { id: v.idVehiculo, marca: v.marca, modelo: v.modelo, anio: v.anio, color: v.color, vin: v.vin, activo: v.activo },
     vehiculoTexto: [`${v.marca || ''} ${v.modelo || ''}`.trim(), v.anio].filter(Boolean).join(' · '),
-    cliente: { id: c.idPersona, nombre: c.nombreCompleto, documento: c.documento, celular: c.celular, correo: c.correo },
-    estado: estaEntregada(o) ? ESTADO_ORDEN.ENTREGADA : o.estado,
+    cliente: { id: c.idPersona, nombre: c.nombreCompleto, documento: c.documento, celular: c.celular, correo: c.correo, activo: c.activo },
+    estado: o.estado, // ACTIVA | CERRADA | CANCELADA
+    entregada: estaEntregada(o),
+    tipo: o.tipo || TIPO_ORDEN.NORMAL,
+    idOrdenOrigen: o.idOrdenOrigen ?? null,
+    garantias: o.garantias || [],
+    valorada: !!o.valorada,
+    cargadaCesvi: !!o.cargadaCesvi,
+    motivoEstado: o.motivoEstado ?? null,
+    fechaEstado: o.fechaEstado ?? null,
     ubicacionActual: o.ubicacionActual,
     idEtapaActual: o.idEtapaActual,
     etapaActual: o.nombreEtapaActual,
@@ -68,18 +85,21 @@ export const getOrden = async (idOrden) => {
   return ordenDesdeBackend(await http.get(`/orden/${idOrden}`));
 };
 
-// Orden de una placa, o null: primero la activa sin entregar, luego la activa entregada.
-// El backend devuelve todas las órdenes de la placa (lista vacía si no hay); un vehículo
-// puede tener varias órdenes activas.
+// Todas las órdenes de una placa (ACTIVA y CERRADA; el backend no devuelve las canceladas).
+// Un vehículo puede tener varias órdenes activas a la vez (un siniestro distinto cada una).
+export const getOrdenesDePlaca = async (placa) =>
+  USE_MOCK
+    ? mock.getOrdenesDePlaca(placa)
+    : (await http.get(`/orden/placa/${encodeURIComponent(placa)}`)).map(ordenDesdeBackend);
+
+// Orden de una placa, o null: primero la activa sin entregar, luego la más reciente.
 export const buscarOrdenPorPlaca = async (placa) => {
   if (USE_MOCK) return mock.buscarOrdenPorPlaca(placa);
-  const ordenes = await http.get(`/orden/placa/${encodeURIComponent(placa)}`);
+  const ordenes = await getOrdenesDePlaca(placa);
   if (!ordenes.length) return null;
-  const elegida =
-    ordenes.find((o) => o.estado === 'ACTIVA' && !o.fechaDeEntregaReal) ||
-    ordenes.find((o) => o.estado === 'ACTIVA') ||
-    ordenes[0];
-  return ordenDesdeBackend(elegida);
+  // Sin activa sin entregar: la más reciente (p. ej. la garantía sobre la original)
+  const masReciente = ordenes.reduce((a, b) => (Number(b.id) > Number(a.id) ? b : a));
+  return ordenes.find((o) => o.estado === ESTADO_ORDEN.ACTIVA && !o.entregada) || masReciente;
 };
 
 // Órdenes activas sin entregar que coinciden con el texto (placa, nombre del cliente o documento).
@@ -103,13 +123,66 @@ export const buscarOrdenesActivas = async (texto) => {
     .slice(0, 8);
 };
 
-// Tablero: órdenes activas con ingreso al taller (columna "Asignado", la de su etapa o "Entregado").
-// Una sola petición: técnico, días y alertas ya vienen calculados en cada orden.
+// Entregadas (CERRADA con fecha de entrega) de los últimos `dias` días, hoy incluido.
+export const getEntregadasRecientes = async (dias = DIAS_ENTREGADAS_TABLERO) =>
+  USE_MOCK
+    ? mock.getEntregadasRecientes(dias)
+    : (await http.get('/orden/entregadas', { params: { dias } })).map(ordenDesdeBackend);
+
+// Tablero: órdenes activas con ingreso al taller (columna "Asignado" o la de su etapa) + la columna
+// "Entregado" (entregadas de los últimos 7 días). Técnico, días y alertas ya vienen calculados.
 export const getOrdenesKanban = async () => {
   if (USE_MOCK) return mock.getOrdenesKanban();
-  const activas = await http.get('/orden');
-  return activas.map(ordenDesdeBackend).filter((o) => o.columna);
+  const [activas, entregadas] = await Promise.all([http.get('/orden'), http.get('/orden/entregadas', { params: { dias: DIAS_ENTREGADAS_TABLERO } })]);
+  return [...activas, ...entregadas].map(ordenDesdeBackend).filter((o) => o.columna);
 };
+
+// ── Módulo Órdenes (lista) ──
+
+// { grupo: 'taller'|'fuera'|'cerradas'|'canceladas', valoracion: 'todas'|'valoradas'|'no_valoradas',
+//   cierre: 'todas'|'entregadas'|'sin_entrega', q } → [vista de orden]. El backend ordena por alerta.
+export const getListaOrdenes = async ({ grupo, valoracion = 'todas', cierre = 'todas', q = '' }) => {
+  const texto = String(q || '').trim();
+  const filtros = { grupo, valoracion, cierre, q: texto.length >= 2 ? texto : undefined };
+  const lista = USE_MOCK ? await mock.getListaOrdenes(filtros) : await http.get('/orden/lista', { params: filtros });
+  return USE_MOCK ? lista : lista.map(ordenDesdeBackend);
+};
+
+// { taller, fuera, cerradas, canceladas, valoracion: { taller: { valoradas, noValoradas }, … }, cierre: { entregadas, sinEntrega } }
+// Responde a la búsqueda `q` (para avisar que la placa está en otra pestaña).
+export const getConteos = async ({ q = '' } = {}) => {
+  const texto = String(q || '').trim();
+  const params = { q: texto.length >= 2 ? texto : undefined };
+  return USE_MOCK ? mock.getConteos(params) : http.get('/orden/conteos', { params });
+};
+
+// Cancelar (ACTIVA sin entregar; motivo obligatorio ≤ 300). Solo ADMIN/GERENTE: el backend responde 403 al ASESOR.
+export const cancelarOrden = async (idOrden, motivo) => {
+  if (USE_MOCK) return mock.cancelarOrden(idOrden, motivo, getSessionUser());
+  await http.delete(`/orden/${idOrden}`, { data: { motivo: String(motivo || '').trim() } });
+  return null;
+};
+
+export const reactivarOrden = async (idOrden) =>
+  USE_MOCK ? mock.reactivarOrden(idOrden, getSessionUser()) : ordenDesdeBackend(await http.patch(`/orden/${idOrden}/reactivar`));
+
+// Cierre definitivo sin entregar el vehículo (pérdida total, retiro sin reparar).
+export const cerrarSinEntregar = async (idOrden, motivo) =>
+  USE_MOCK
+    ? mock.cerrarSinEntregar(idOrden, motivo, getSessionUser())
+    : ordenDesdeBackend(await http.patch(`/orden/${idOrden}/cerrar`, { motivo: String(motivo || '').trim() }));
+
+// Orden nueva vinculada a una entregada. Devuelve la orden nueva.
+export const abrirGarantia = async (idOrden, motivo) =>
+  USE_MOCK
+    ? mock.abrirGarantia(idOrden, motivo, getSessionUser())
+    : ordenDesdeBackend(await http.post(`/orden/${idOrden}/garantia`, { motivo: String(motivo || '').trim() }));
+
+// Cambia quién trae el vehículo (el vehículo de una orden no se cambia). Solo en ACTIVA sin entregar.
+export const cambiarClienteOrden = async (idOrden, { idVehiculo, idCliente }) =>
+  USE_MOCK
+    ? mock.cambiarClienteOrden(idOrden, { idCliente })
+    : ordenDesdeBackend(await http.put(`/orden/${idOrden}`, { idVehiculo, idCliente }));
 
 // [{ id, idOrden, idEtapa, etapa, tecnico:{id,nombre}|null, usuario, fechaInicio, fechaFin }]
 // Sale de OrdenEtapaFecha (GET /orden/{id}/etapas): trae el técnico y la fecha de fin reales.
@@ -182,10 +255,10 @@ export const marcarDiasEstimados = (idOrden, dias) =>
   USE_MOCK ? mock.marcarDiasEstimados(idOrden, dias) : patchYRecargar(idOrden, 'dias-estimados', { dias });
 
 // { idOrden, nota, notificar, archivos } · marca la fecha de entrega real y la deja fuera del taller.
-// La orden sigue ACTIVA (pasa a la columna "Entregado"). La nota, si viene, queda como observación de "Entrega".
+// La orden queda CERRADA (pasa a la columna "Entregado"). La nota, si viene, queda como observación de "Entrega".
 export const entregarOrden = (data) =>
   USE_MOCK
-    ? mock.cambiarEtapa({ ...data, idEtapa: ETAPA_ENTREGADO_ID, idTecnico: null }, getSessionUser())
+    ? mock.entregarOrden(data, getSessionUser())
     : patchMultipartYRecargar(
         data.idOrden,
         'entregar-orden',
@@ -195,9 +268,19 @@ export const entregarOrden = (data) =>
 
 // ── Nueva orden ──
 
+const clienteDesdeBackend = (c) => ({
+  id: c.idPersona,
+  nombre: c.nombreCompleto,
+  documento: c.documento,
+  celular: c.celular,
+  correo: c.correo,
+  activo: c.activo !== false,
+});
+
 // GET /vehiculo/placa/{placa} →
-//   { vehiculo:{id,placa,marca,modelo,anio,color,vin}, cliente:{id,nombre,documento,celular,correo}|null } | null
+//   { vehiculo:{id,placa,marca,modelo,anio,color,vin,activo}, cliente:{id,nombre,documento,celular,correo,activo}|null } | null
 export const buscarVehiculoPorPlaca = async (placa) => {
+  if (USE_MOCK) return mock.buscarVehiculoPorPlaca(placa);
   try {
     const v = await http.get(`/vehiculo/placa/${placa}`);
     return {
@@ -209,16 +292,9 @@ export const buscarVehiculoPorPlaca = async (placa) => {
         anio: v.anio,
         color: v.color,
         vin: v.vin,
+        activo: v.activo !== false,
       },
-      cliente: v.cliente
-        ? {
-            id: v.cliente.idPersona,
-            nombre: v.cliente.nombreCompleto,
-            documento: v.cliente.documento,
-            celular: v.cliente.celular,
-            correo: v.cliente.correo,
-          }
-        : null,
+      cliente: v.cliente ? clienteDesdeBackend(v.cliente) : null,
     };
   } catch (err) {
     if (err.status === 404) return null; // placa no registrada → el wizard pide crearla
@@ -226,17 +302,11 @@ export const buscarVehiculoPorPlaca = async (placa) => {
   }
 };
 
-// GET /cliente/documento/{documento} → { id, nombre, documento, celular, correo } | null
+// GET /cliente/documento/{documento} → { id, nombre, documento, celular, correo, activo } | null
 export const buscarClientePorDocumento = async (documento) => {
+  if (USE_MOCK) return mock.buscarClientePorDocumento(documento);
   try {
-    const c = await http.get(`/cliente/documento/${documento}`);
-    return {
-      id: c.idPersona,
-      nombre: c.nombreCompleto,
-      documento: c.documento,
-      celular: c.celular,
-      correo: c.correo,
-    };
+    return clienteDesdeBackend(await http.get(`/cliente/documento/${documento}`));
   } catch (err) {
     if (err.status === 404) return null; // documento no registrado → el wizard pide crearlo
     throw err;
@@ -246,6 +316,10 @@ export const buscarClientePorDocumento = async (documento) => {
 // { placa, idCliente?, cliente?: {documento,nombre,celular,correo}, vehiculo?: {marca,modelo,anio,color,vin} }
 // El backend crea el cliente y/o el vehículo si vienen en el payload, y luego la orden (transaccional).
 export const crearOrden = async (payload) => {
+  if (USE_MOCK) {
+    const orden = await mock.crearOrden(payload, getSessionUser());
+    return { id: orden.id };
+  }
   const body = { placa: payload.placa };
   if (payload.idCliente) body.idCliente = payload.idCliente;
   if (payload.cliente) {

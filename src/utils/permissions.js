@@ -10,7 +10,9 @@ export const MODULOS = [
   { id: 'alertas', path: '/alertas', label: 'Alertas', roles: [ADMIN, GERENTE, ASESOR] },
   { id: 'backlog', path: '/backlog', label: 'Backlog', roles: [ADMIN, GERENTE, ASESOR] },
   { id: 'ficha', path: '/ficha', label: 'Buscar placa', roles: [ADMIN, GERENTE, ASESOR] },
-  { id: 'nueva', path: '/nueva-orden', label: 'Nueva orden', roles: [ADMIN, GERENTE, ASESOR] },
+  { id: 'ordenes', path: '/ordenes', label: 'Órdenes', roles: [ADMIN, GERENTE, ASESOR] },
+  // Nueva orden se abre desde Órdenes y desde el botón del encabezado: no va en el menú lateral
+  { id: 'nueva', path: '/nueva-orden', label: 'Nueva orden', roles: [ADMIN, GERENTE, ASESOR], oculto: true },
   { id: 'valoracion', path: '/valoracion', label: 'Valoración', roles: [ADMIN, GERENTE, ASESOR] },
   { id: 'agendas', path: '/agendas', label: 'Agendas', roles: [ADMIN, GERENTE, ASESOR] },
   { id: 'tecnicos', path: '/tecnicos', label: 'Técnicos', roles: [ADMIN, GERENTE, ASESOR] },
@@ -30,7 +32,7 @@ export const modulosPara = (rol) => MODULOS.filter((m) => m.roles.includes(rol))
 // taller) el módulo "Usuarios" es global y mostraría usuarios de TODOS los talleres; se
 // reemplaza por "Usuarios del taller", que apunta a la lista filtrada de ese taller.
 export const modulosParaNav = (rol, tallerActivo = null) =>
-  modulosPara(rol).flatMap((m) => {
+  modulosPara(rol).filter((m) => !m.oculto).flatMap((m) => {
     if (tallerActivo && m.id === 'usuarios') {
       return [
         {

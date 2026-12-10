@@ -1,11 +1,29 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../mobile';
+import ListaAcciones from '../ordenes/ListaAcciones';
+import ModalesOrden from '../ordenes/ModalesOrden';
 import { fmtPlaca, fmtFecha } from '../../utils/format';
 import SeccionCitas from '../agenda/SeccionCitas';
 import KeyValueList from './KeyValueList';
-import { getEtapa, etapaRequiereTecnico, UBICACION, ESTADO_ORDEN } from '../../utils/constants';
+import { getEtapa, etapaRequiereTecnico, UBICACION } from '../../utils/constants';
+import { accionesDe, etiquetaEstado } from '../../utils/ordenes';
+import '../../styles/Ordenes.css';
 
 // HU-22 (detalle) · Vista de solo lectura con los datos consolidados de la orden.
 export default function TabInformacion({ orden, irATab, onCambio }) {
+  const { rol } = useAuth();
+  const toast = useToast();
+  const navigate = useNavigate();
+  const [accion, setAccion] = useState(null);
+  const acciones = accionesDe(orden, rol).filter((a) => a.id !== 'ficha');
+  const alHacer = (mensaje, extra = {}) => {
+    setAccion(null);
+    toast.mostrar(mensaje, { tipo: extra.tono || 'exito', duracion: 5000 });
+    if (extra.irAFicha && extra.orden) navigate(`/ficha/${extra.orden.id}`);
+    else if (onCambio) onCambio();
+  };
   const etapa = getEtapa(orden.idEtapaActual);
   const tecnicoTexto = orden.tecnicoActual
     ? orden.tecnicoActual.nombre
@@ -14,7 +32,7 @@ export default function TabInformacion({ orden, irATab, onCambio }) {
     : 'Sin asignar';
   const diasAqui = orden.diasEnEtapa != null ? `${orden.diasEnEtapa} ${orden.diasEnEtapa === 1 ? 'día' : 'días'}` : '—';
   const diasEnTaller = orden.diasEnTaller != null ? `${orden.diasEnTaller} ${orden.diasEnTaller === 1 ? 'día' : 'días'}` : '—';
-  const estadoTexto = orden.estado === ESTADO_ORDEN.ENTREGADA ? 'ENTREGADA' : 'EN PROCESO';
+  const estadoTexto = etiquetaEstado(orden);
   const ubicacionTexto = orden.ubicacionActual === UBICACION.EN_TALLER ? 'EN TALLER' : 'FUERA DEL TALLER';
 
   const bloques = [
@@ -67,6 +85,11 @@ export default function TabInformacion({ orden, irATab, onCambio }) {
       {bloques.map((b) => (
         <KeyValueList key={b.titulo} titulo={b.titulo} filas={b.filas} />
       ))}
+      <section className="ord-ficha-acciones" aria-label="Acciones de la orden">
+        <h3 className="ord-etiqueta">Acciones de la orden</h3>
+        <ListaAcciones acciones={acciones} onElegir={setAccion} variante="hoja" idBase="ficha-acc" />
+      </section>
+      {accion && <ModalesOrden accion={accion} orden={orden} onClose={() => setAccion(null)} onHecho={alHacer} />}
     </div>
   );
 }

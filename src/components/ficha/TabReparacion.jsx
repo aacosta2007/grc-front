@@ -146,10 +146,12 @@ export default function TabReparacion({ orden, onOrdenChange }) {
     }
   };
 
-  const entregada = orden.estado === ESTADO_ORDEN.ENTREGADA;
-  const puedeCambiarEtapa = !!orden.fechaIngresoReparacion && !entregada;
-  // Las observaciones se admiten en cualquier orden no cancelada (también entregada)
-  const admiteObservaciones = orden.estado !== 'CANCELADA';
+  const entregada = !!orden.fechaEntregaReal;
+  const puedeCambiarEtapa = !!orden.fechaIngresoReparacion && orden.estado === ESTADO_ORDEN.ACTIVA && !entregada;
+  // Las observaciones de etapa y de fechas solo en ACTIVA. Una orden CERRADA solo admite las de taller
+  // y la de entrega (si fue entregada); una CANCELADA, ninguna.
+  const admiteObservaciones = orden.estado === ESTADO_ORDEN.ACTIVA;
+  const admiteObsEntrega = entregada && orden.estado === ESTADO_ORDEN.CERRADA;
 
   const etapasVisitadas = orden.etapasVisitadas || [];
 
@@ -186,17 +188,19 @@ export default function TabReparacion({ orden, onOrdenChange }) {
 
   // "Observación" de la barra apunta a lo más reciente: entrega, etapa en curso o la última fecha registrada
   const etapaEnCurso = ETAPAS_REPARACION.find((et) => et.id === orden.idEtapaActual) || null;
-  const obsDestino = !admiteObservaciones
+  const obsDestino = orden.estado === ESTADO_ORDEN.CANCELADA
     ? null
     : entregada
     ? { tipo: TIPO_OBSERVACION.ENTREGA }
+    : orden.estado === ESTADO_ORDEN.CERRADA
+    ? { tipo: TIPO_OBSERVACION.TALLER }
     : etapaEnCurso && etapasVisitadas.includes(etapaEnCurso.id)
     ? { tipo: TIPO_OBSERVACION.ETAPA, etapa: etapaEnCurso }
     : orden.fechaIngresoReparacion
     ? { tipo: TIPO_OBSERVACION.INGRESO_TALLER }
     : orden.fechaIngresoCotizar
     ? { tipo: TIPO_OBSERVACION.INGRESO_COTIZAR }
-    : null;
+    : { tipo: TIPO_OBSERVACION.TALLER };
 
   const timeline = [
     ...ETAPAS_REPARACION.map((etapa) => {
@@ -249,7 +253,7 @@ export default function TabReparacion({ orden, onOrdenChange }) {
           nombre: 'Entregado',
           estado: 'completada',
           detalle: `Entregada · ${fmtFechaCorta(orden.fechaEntregaReal)}`,
-          onObservar: admiteObservaciones ? () => abrirObservacion(TIPO_OBSERVACION.ENTREGA) : undefined,
+          onObservar: admiteObsEntrega ? () => abrirObservacion(TIPO_OBSERVACION.ENTREGA) : undefined,
         }
       : {
           id: 'entrega',
@@ -555,7 +559,7 @@ export default function TabReparacion({ orden, onOrdenChange }) {
                         <IconCalendario />
                       </button>
                     )}
-                    {entregada && admiteObservaciones && (
+                    {admiteObsEntrega && (
                       <button
                         type="button"
                         className="ficha-icon-btn"
