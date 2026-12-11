@@ -24,6 +24,7 @@ const valoracion = {
   detalles: [
     { id: 1, pieza: 'Farola', accion: 'SUSTITUIR', gravedad: null, cantidad: 1 },
     { id: 2, pieza: 'Capó', accion: 'REPARAR', gravedad: 'MEDIA', cantidad: 1 },
+    { id: 3, pieza: 'Paragolpes delantero', accion: 'D/M', gravedad: null, cantidad: 1 },
   ],
   imagenes: [{ id: 9, nombre: 'a.jpg' }],
   cargadaCesvi: false,
@@ -63,6 +64,9 @@ describe('ValoracionPdfView · móvil', () => {
     expect(within(piezas).getByText('SUSTITUIR', { selector: '.val-movil-bloque' })).toBeInTheDocument();
     expect(within(piezas).getByText('REPARAR · MEDIA')).toBeInTheDocument();
     expect(within(piezas).getByText('Ninguna pieza por pintar')).toBeInTheDocument();
+    // D/M: bloque propio al final y sin gravedad
+    expect(within(piezas).getByText('DESMONTE Y MONTE', { selector: '.val-movil-bloque' })).toBeInTheDocument();
+    expect(within(piezas).getByText('D/M')).toBeInTheDocument();
   });
 
   it('marca la hoja como cargada a CESVI tras confirmar', async () => {
@@ -91,5 +95,14 @@ describe('ValoracionPdfView · escritorio', () => {
     expect(screen.getByText('Previsualización · hoja.pdf')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '← VOLVER ATRÁS' })).toBeInTheDocument();
     expect(screen.queryByRole('group', { name: 'Descargas e impresión' })).not.toBeInTheDocument();
+  });
+
+  it('la hoja en papel trae el bloque IV · Desmonte y monte con la operación D/M', () => {
+    render(<ValoracionPdfView orden={orden} valoracion={valoracion} onEditar={vi.fn()} onActualizado={vi.fn()} onBack={vi.fn()} />);
+    const bloque = screen.getAllByRole('region', { name: 'Desmonte y monte' })[0];
+    expect(within(bloque).getByRole('heading', { name: 'IV · Desmonte y monte' })).toBeInTheDocument();
+    expect(within(bloque).getByText('Paragolpes delantero')).toBeInTheDocument();
+    expect(within(bloque).getByText('D/M')).toBeInTheDocument();
+    expect(screen.getAllByText('Piezas a desmontar y montar').length).toBeGreaterThan(0);
   });
 });

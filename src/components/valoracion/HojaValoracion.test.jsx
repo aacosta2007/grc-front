@@ -4,9 +4,6 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 
 vi.mock('../../services/valoracionService', () => ({
   guardarValoracion: vi.fn(),
-  getValoracion: vi.fn(),
-  subirImagenes: vi.fn(),
-  eliminarImagen: vi.fn(),
   getImagenBlob: vi.fn(),
 }));
 
@@ -44,7 +41,6 @@ describe('cantidadValida', () => {
 describe('HojaValoracion · cantidad de piezas', () => {
   it('carga la cantidad guardada, permite editarla y agregar piezas con cantidad', async () => {
     valoracionService.guardarValoracion.mockResolvedValue({ id: 5 });
-    valoracionService.getValoracion.mockResolvedValue(valoracion);
     const onSaved = vi.fn();
 
     render(<HojaValoracion orden={orden} valoracion={valoracion} onSaved={onSaved} />);
@@ -64,10 +60,12 @@ describe('HojaValoracion · cantidad de piezas', () => {
 
     fireEvent.click(botonGuardar());
 
-    await waitFor(() => expect(onSaved).toHaveBeenCalled());
-    const [idOrden, payload, esNueva] = valoracionService.guardarValoracion.mock.calls[0];
+    await waitFor(() => expect(onSaved).toHaveBeenCalledWith({ id: 5 }));
+    const [idOrden, payload, esNueva, archivos, eliminadas] = valoracionService.guardarValoracion.mock.calls[0];
     expect(idOrden).toBe(17);
     expect(esNueva).toBe(false);
+    expect(archivos).toEqual([]);
+    expect(eliminadas).toEqual([]);
     expect(payload.detalles).toEqual([
       { pieza: 'Farola', accion: 'SUSTITUIR', gravedad: null, cantidad: 4, observacion: 'Izquierda' },
       { pieza: 'Rin', accion: 'SUSTITUIR', gravedad: null, cantidad: 2, observacion: null },
@@ -84,6 +82,98 @@ describe('HojaValoracion · cantidad de piezas', () => {
     fireEvent.change(screen.getByLabelText('NOMBRE DE LA PIEZA'), { target: { value: 'Rin' } });
     fireEvent.change(screen.getByLabelText('CANTIDAD'), { target: { value: '1000' } });
     expect(screen.getByRole('button', { name: 'AGREGAR A LA HOJA' })).toBeDisabled();
+  });
+});
+
+describe('HojaValoracion · desmonte y monte (D/M)', () => {
+  it('agrega una pieza D/M sin gravedad y la muestra en su propio bloque', async () => {
+    valoracionService.guardarValoracion.mockResolvedValue({ id: 5 });
+    const onSaved = vi.fn();
+    render(<HojaValoracion orden={orden} valoracion={valoracion} onSaved={onSaved} />);
+
+    fireEvent.change(screen.getByLabelText('NOMBRE DE LA PIEZA'), { target: { value: 'Paragolpes delantero' } });
+    fireEvent.click(screen.getByRole('button', { name: 'D/M' }));
+    expect(screen.getByRole('button', { name: 'D/M' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByLabelText('GRAVEDAD')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'AGREGAR A LA HOJA' }));
+
+    expect(screen.getByText('DESMONTE Y MONTE')).toBeInTheDocument();
+    fireEvent.click(botonGuardar());
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(valoracionService.guardarValoracion.mock.calls[0][1].detalles[1]).toEqual({
+      pieza: 'Paragolpes delantero',
+      accion: 'D/M',
+      gravedad: null,
+      cantidad: 1,
+      observacion: null,
+    });
+  });
+});
+
+describe('HojaValoracion · autocompletar la pieza', () => {
+  it('elige una sugerencia con las flechas y Enter, y con otro Enter la agrega', () => {
+    render(<HojaValoracion orden={orden} valoracion={valoracion} onSaved={vi.fn()} />);
+    const nombre = screen.getByRole('combobox', { name: 'NOMBRE DE LA PIEZA' });
+
+    fireEvent.change(nombre, { target: { value: 'parag' } });
+    expect(screen.getByRole('option', { name: 'Paragolpes delantero' })).toBeInTheDocument();
+    fireEvent.keyDown(nombre, { key: 'ArrowDown' });
+    fireEvent.keyDown(nombre, { key: 'Enter' });
+    expect(nombre).toHaveValue('Paragolpes delantero');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+
+    fireEvent.keyDown(nombre, { key: 'Enter' });
+    expect(screen.getByLabelText('Cantidad de Paragolpes delantero')).toBeInTheDocument();
+    expect(nombre).toHaveValue('');
+  });
+
+  it('no sugiere piezas ya agregadas con la misma acción', () => {
+    render(<HojaValoracion orden={orden} valoracion={{ ...valoracion, detalles: [{ id: 1, pieza: 'Farola izquierda', accion: 'REPARAR', gravedad: 'LEVE', cantidad: 1 }] }} onSaved={vi.fn()} />);
+    const nombre = screen.getByRole('combobox', { name: 'NOMBRE DE LA PIEZA' });
+
+    // Reparar (por defecto): la farola izquierda ya está
+    fireEvent.change(nombre, { target: { value: 'farola' } });
+    expect(screen.queryByRole('option', { name: 'Farola izquierda' })).not.toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Farola derecha' })).toBeInTheDocument();
+
+    // Con otra acción sí se ofrece
+    fireEvent.click(screen.getByRole('button', { name: 'SUSTITUIR' }));
+    fireEvent.change(nombre, { target: { value: 'farola ' } });
+    expect(screen.getByRole('option', { name: 'Farola izquierda' })).toBeInTheDocument();
+  });
+});
+
+describe('HojaValoracion · guardado en una sola petición', () => {
+  it('manda las fotos a quitar con la hoja', async () => {
+    valoracionService.guardarValoracion.mockResolvedValue({ id: 5 });
+    valoracionService.getImagenBlob.mockRejectedValue(new Error('sin foto'));
+    const onSaved = vi.fn();
+    render(<HojaValoracion orden={orden} valoracion={{ ...valoracion, imagenes: [{ id: 31, url: '/x', nombre: 'vieja.jpg' }] }} onSaved={onSaved} />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Quitar foto vieja.jpg' }));
+    fireEvent.click(botonGuardar());
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(valoracionService.guardarValoracion).toHaveBeenCalledTimes(1);
+    const [, , , archivos, eliminadas] = valoracionService.guardarValoracion.mock.calls[0];
+    expect(archivos).toEqual([]);
+    expect(eliminadas).toEqual([31]);
+  });
+
+  it('si falla muestra el error y conserva piezas y fotos en el formulario', async () => {
+    valoracionService.guardarValoracion.mockRejectedValue(new Error('No se pudo guardar la foto golpe.jpg'));
+    const onSaved = vi.fn();
+    render(<HojaValoracion orden={orden} valoracion={valoracion} onSaved={onSaved} />);
+
+    fireEvent.change(screen.getByLabelText('NOMBRE DE LA PIEZA'), { target: { value: 'Capó' } });
+    fireEvent.click(screen.getByRole('button', { name: 'AGREGAR A LA HOJA' }));
+    fireEvent.click(botonGuardar());
+
+    expect(await screen.findByText('No se pudo guardar la foto golpe.jpg')).toBeInTheDocument();
+    expect(onSaved).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('Cantidad de Farola')).toBeInTheDocument();
+    expect(screen.getByLabelText('Cantidad de Capó')).toBeInTheDocument();
+    expect(botonGuardar()).toBeEnabled();
   });
 });
 
@@ -117,7 +207,6 @@ describe('HojaValoracion · móvil', () => {
 
   it('agrega piezas desde la hoja inferior y ajusta cantidades con el stepper', async () => {
     valoracionService.guardarValoracion.mockResolvedValue({ id: 5 });
-    valoracionService.getValoracion.mockResolvedValue(valoracion);
     const onSaved = vi.fn();
     render(<HojaValoracion orden={orden} valoracion={valoracion} onSaved={onSaved} />);
 
@@ -160,11 +249,9 @@ describe('HojaValoracion · móvil', () => {
     expect(screen.getByText('Agrega al menos una pieza para poder guardar la hoja.')).toBeInTheDocument();
   });
 
-  it('adjunta fotos con cámara o galería, valida el tipo y las sube al guardar', async () => {
+  it('adjunta fotos con cámara o galería, valida el tipo y las manda con la hoja al guardar', async () => {
     let resolver;
     valoracionService.guardarValoracion.mockReturnValue(new Promise((r) => (resolver = r)));
-    valoracionService.subirImagenes.mockResolvedValue([]);
-    valoracionService.getValoracion.mockResolvedValue(valoracion);
     const onSaved = vi.fn();
     render(<HojaValoracion orden={orden} valoracion={valoracion} onSaved={onSaved} />);
 
@@ -186,7 +273,9 @@ describe('HojaValoracion · móvil', () => {
     expect(screen.getByRole('button', { name: 'GUARDANDO…' })).toBeDisabled();
     resolver({ id: 5 });
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
-    expect(valoracionService.subirImagenes).toHaveBeenCalledWith(5, [foto]);
+    // Hoja y fotos en una sola llamada
+    expect(valoracionService.guardarValoracion).toHaveBeenCalledTimes(1);
+    expect(valoracionService.guardarValoracion).toHaveBeenCalledWith(17, expect.any(Object), false, [foto], []);
   });
 
   it('quita una foto nueva sin subirla', async () => {

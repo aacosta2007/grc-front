@@ -215,8 +215,9 @@ function construirValoraciones() {
   });
   const S = ACCION_PIEZA.SUSTITUIR;
   const R = ACCION_PIEZA.REPARAR;
+  const DM = ACCION_PIEZA.DESMONTE_MONTE; // desmonte y monte: sin gravedad
   return [
-    mk(1, 2481, false, [['Capó', S], ['Farola derecha', S], ['Guardabarros delantero derecho', R, 'MEDIA'], ['Absorbedor frontal', R, 'LEVE']], 10,
+    mk(1, 2481, false, [['Capó', S], ['Farola derecha', S], ['Guardabarros delantero derecho', R, 'MEDIA'], ['Absorbedor frontal', R, 'LEVE'], ['Farola izquierda', DM]], 10,
       'Impacto frontal lado derecho a baja velocidad. Se requiere sustitución de capó y farola derecha; reparación de guardabarros delantero derecho y absorbedor. Sin daño estructural en bancada.', 10),
     mk(2, 2479, false, [['Puerta trasera izquierda', R, 'GRAVE'], ['Espejo retrovisor izquierdo', S]], 6,
       'Rayón profundo y hundimiento en costado izquierdo por roce con columna.', 9),
@@ -259,7 +260,7 @@ function construirMovimientos() {
     m.push({ id: id++, fecha: haceHoras(horasAtras), idOrden, placa, tipo, texto });
   add(0.4, 2475, 'CVX620', 'CAMBIO_ETAPA', 'Pasó de Pintura a Armado · cliente notificado por WhatsApp');
   add(0.9, 2491, 'BQW118', 'ORDEN_CREADA', 'Orden creada por Laura Beltrán Niño · queda en Asignado');
-  add(1.3, 2481, 'ABC123', 'VALORACION', 'Valoración actualizada · 4 piezas, 10 fotos');
+  add(1.3, 2481, 'ABC123', 'VALORACION', 'Valoración actualizada · 5 piezas, 10 fotos');
   add(2.8, 2466, 'LDV847', 'OBSERVACION', 'Observación en Bancada: se solicita autorización de aseguradora');
   add(3.4, 2462, 'PTZ693', 'CAMBIO_ETAPA', 'Pasó de Control de calidad a Listo para entregar');
   add(4.1, 2479, 'HSN205', 'CAMBIO_ETAPA', 'Pasó de Electromecánica a Alistamiento de superficies · técnico Yeison Rodríguez');

@@ -8,9 +8,10 @@ vi.mock('../services/valoracionService', () => ({
   getOrdenesPorFiltro: vi.fn(),
   getValoracion: vi.fn(),
 }));
-vi.mock('../services/ordenService', () => ({ buscarOrdenPorPlaca: vi.fn() }));
+vi.mock('../services/ordenService', () => ({ getOrdenesDePlaca: vi.fn() }));
 
 import * as valoracionService from '../services/valoracionService';
+import * as ordenService from '../services/ordenService';
 import ValoracionPage from './ValoracionPage';
 import { FILTROS_VALORACION } from '../utils/constants';
 
@@ -83,5 +84,120 @@ describe('ValoracionPage · escritorio', () => {
     pintar();
     expect(await screen.findByRole('table')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sin valorar · 1' })).toBeInTheDocument();
+  });
+});
+
+// ───────── Búsqueda por placa: ficha resumen antes de la hoja ─────────
+const ordenDePlaca = (id, extra = {}) => ({
+  id,
+  numero: id,
+  placa: 'ABC123',
+  vehiculo: { marca: 'Mazda', modelo: '3', anio: 2020, color: 'Rojo' },
+  vehiculoTexto: 'Mazda 3 · 2020',
+  cliente: { nombre: 'Carlos Pérez', celular: '+573001112233' },
+  estado: 'ACTIVA',
+  entregada: false,
+  fechaEntregaReal: null,
+  alerta: 'normal',
+  diasEnTaller: 3,
+  fechaCreacion: '2026-12-01T10:00:00',
+  ...extra,
+});
+const hojaGuardada = (cargadaCesvi = false) => ({
+  id: 5,
+  detalles: [{ id: 1, pieza: 'Capó', accion: 'REPARAR', gravedad: 'LEVE', cantidad: 1 }],
+  imagenes: [{ id: 1 }, { id: 2 }],
+  cargadaCesvi,
+});
+
+const buscarPlaca = async (placa = 'ABC123') => {
+  pintar();
+  await screen.findByRole('table');
+  fireEvent.change(screen.getByLabelText('Placa del vehículo'), { target: { value: placa } });
+  fireEvent.click(screen.getByRole('button', { name: 'BUSCAR' }));
+};
+
+describe('ValoracionPage · buscar por placa', () => {
+  it('sin valoración muestra la ficha y CREAR VALORACIÓN, sin navegar directo a la hoja', async () => {
+    ordenService.getOrdenesDePlaca.mockResolvedValue([ordenDePlaca(2481)]);
+    valoracionService.getValoracion.mockResolvedValue(null);
+    await buscarPlaca();
+
+    const crear = await screen.findByRole('button', { name: 'CREAR VALORACIÓN' });
+    expect(ordenService.getOrdenesDePlaca).toHaveBeenCalledWith('ABC123');
+    expect(screen.getByTestId('ubicacion')).toHaveTextContent('/valoracion?filtro');
+    expect(screen.getByText('ABC-123')).toBeInTheDocument();
+    expect(screen.getByText('SIN VALORAR')).toBeInTheDocument();
+    expect(screen.getByText('Carlos Pérez')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'VER HOJA' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+
+    fireEvent.click(crear);
+    expect(screen.getByTestId('ubicacion')).toHaveTextContent('/valoracion/2481');
+  });
+
+  it('con valoración ofrece VER HOJA y EDITAR (?editar=1)', async () => {
+    ordenService.getOrdenesDePlaca.mockResolvedValue([ordenDePlaca(2481)]);
+    valoracionService.getValoracion.mockResolvedValue(hojaGuardada());
+    await buscarPlaca();
+
+    expect(await screen.findByText('PENDIENTE CESVI')).toBeInTheDocument();
+    expect(screen.getByText('1 pieza · 2 fotos')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'CREAR VALORACIÓN' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'EDITAR' }));
+    expect(screen.getByTestId('ubicacion')).toHaveTextContent('/valoracion/2481?editar=1');
+  });
+
+  it('VER HOJA abre la hoja de la orden', async () => {
+    ordenService.getOrdenesDePlaca.mockResolvedValue([ordenDePlaca(2481)]);
+    valoracionService.getValoracion.mockResolvedValue(hojaGuardada(true));
+    await buscarPlaca();
+
+    expect(await screen.findByText('EN CESVI')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'VER HOJA' }));
+    expect(screen.getByTestId('ubicacion')).toHaveTextContent(/^\/valoracion\/2481$/);
+  });
+
+  it('con varias órdenes muestra una ficha por cada una; crear y editar solo en las activas sin entregar', async () => {
+    ordenService.getOrdenesDePlaca.mockResolvedValue([
+      ordenDePlaca(2470, { estado: 'CERRADA', entregada: true, fechaEntregaReal: '2026-11-20' }),
+      ordenDePlaca(2481),
+      ordenDePlaca(2490),
+      ordenDePlaca(2460, { estado: 'CERRADA', entregada: true, fechaEntregaReal: '2026-10-02' }),
+    ]);
+    valoracionService.getValoracion.mockImplementation(async (id) => (id === 2481 || id === 2470 ? hojaGuardada() : null));
+    await buscarPlaca();
+
+    expect(await screen.findByText('4 ÓRDENES PARA ABC-123')).toBeInTheDocument();
+    expect(valoracionService.getValoracion).toHaveBeenCalledTimes(4);
+    // Primero las activas (más reciente arriba), luego las cerradas
+    const numeros = screen.getAllByText(/^N\.º \d+$/).map((n) => n.textContent);
+    expect(numeros).toEqual(['N.º 2490', 'N.º 2481', 'N.º 2470', 'N.º 2460']);
+
+    // Activas: 2490 sin hoja (crear) y 2481 con hoja (ver y editar)
+    expect(screen.getAllByRole('button', { name: 'CREAR VALORACIÓN' })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: 'EDITAR' })).toHaveLength(1);
+    // Cerradas: 2470 con hoja solo se puede ver; 2460 sin hoja no ofrece crear
+    expect(screen.getAllByRole('button', { name: 'VER HOJA' })).toHaveLength(2);
+    expect(screen.getByText('Sin hoja de valoración. La orden ya no admite valorarse.')).toBeInTheDocument();
+    expect(screen.getAllByText('ENTREGADA')).toHaveLength(2);
+
+    fireEvent.click(screen.getByRole('button', { name: 'CREAR VALORACIÓN' }));
+    expect(screen.getByTestId('ubicacion')).toHaveTextContent('/valoracion/2490');
+  });
+
+  it('descarta las canceladas, muestra SIN RESULTADOS y vuelve a buscar', async () => {
+    ordenService.getOrdenesDePlaca.mockResolvedValue([ordenDePlaca(2481, { estado: 'CANCELADA' })]);
+    await buscarPlaca();
+    expect(await screen.findByText('SIN RESULTADOS')).toBeInTheDocument();
+    expect(valoracionService.getValoracion).not.toHaveBeenCalled();
+
+    ordenService.getOrdenesDePlaca.mockResolvedValue([ordenDePlaca(2481)]);
+    valoracionService.getValoracion.mockResolvedValue(null);
+    fireEvent.click(screen.getByRole('button', { name: 'BUSCAR' }));
+    fireEvent.click(await screen.findByRole('button', { name: '← VOLVER A BUSCAR' }));
+    expect(screen.queryByRole('button', { name: 'CREAR VALORACIÓN' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('table')).toBeInTheDocument();
   });
 });

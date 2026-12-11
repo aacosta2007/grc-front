@@ -4,7 +4,7 @@ import { db, persist, nextId, delay } from './db';
 import {
   ETAPA_ENTREGADO_ID, UBICACION, ESTADO_ORDEN, ETAPAS_CARGA, TIPO_ORDEN, DIAS_ENTREGADAS_TABLERO, MOTIVO_ORDEN_MAX,
   DIAS_PROXIMO_A_VENCER, accionLlevaGravedad, FILTROS_VALORACION, ROLES_ASIGNABLES, ROLES,
-  getEtapa, etapaRequiereTecnico, TIPO_OBSERVACION, TIPO_OBSERVACION_LABEL, MSG_FOTOS_SIN_NOTA,
+  getEtapa, etapaRequiereTecnico, TIPO_OBSERVACION, TIPO_OBSERVACION_LABEL, MSG_FOTOS_SIN_NOTA, FOTOS_MAX_CANTIDAD,
 } from '../../utils/constants';
 import { diffDias, addDias } from '../../utils/format';
 import { fotosInventarioDeOrden } from './inventarioMock';
@@ -909,18 +909,31 @@ export async function getValoracion(idOrden) {
   return v ? { ...clone(v), usuario: nombreUsuario(v.idUsuario) } : null;
 }
 
-// data: { descripcion, detalles: [{pieza, accion, gravedad}], imagenes: [{url, nombre}] }
+// data: { descripcion, detalles: [{pieza, accion, gravedad, cantidad, observacion}], archivos: [File], imagenesEliminar: [idImagen] }
+// Como el backend: hoja + fotos nuevas + fotos a quitar en una sola llamada, todo o nada
+// (se valida todo antes de escribir). imagenesEliminar solo aplica al editar.
 export async function guardarValoracion(idOrden, data, usuario) {
   await delay(400);
   const orden = getOrdenRaw(idOrden);
+  soloActivaSinEntregar(orden, 'valorar');
   const detalles = (data.detalles || []).filter((d) => d.pieza && d.pieza.trim());
   if (!detalles.length) throw new ApiError('No se puede guardar una valoración vacía: agrega al menos una pieza');
+  if (detalles.some((d) => !accionLlevaGravedad(d.accion) && d.gravedad)) {
+    throw new ApiError('Sustituir y D/M no llevan gravedad', 409);
+  }
+  const archivos = data.archivos || [];
+  if (archivos.length > FOTOS_MAX_CANTIDAD) throw new ApiError(`Máximo ${FOTOS_MAX_CANTIDAD} fotos por envío`, 409);
   const norm = detalles.map((d, i) => ({
     id: i + 1, pieza: d.pieza.trim(), accion: d.accion,
     gravedad: accionLlevaGravedad(d.accion) ? d.gravedad || null : null,
+    cantidad: d.cantidad ?? 1, observacion: d.observacion ?? null,
   }));
-  const imagenes = (data.imagenes || []).map((img, i) => ({ id: i + 1, url: img.url, nombre: img.nombre || `valoracion_${orden.id}_${i + 1}.jpg` }));
   let v = db.valoraciones.find((x) => x.idOrden === orden.id);
+  const eliminar = new Set(v ? (data.imagenesEliminar || []).map(Number) : []);
+  const conservadas = v ? v.imagenes.filter((img) => !eliminar.has(Number(img.id))) : [];
+  const nuevas = await imagenesDesdeArchivos(archivos, `valoracion_${orden.id}`);
+  const idBase = Math.max(0, ...(v ? v.imagenes.map((img) => Number(img.id)) : []));
+  const imagenes = [...conservadas, ...nuevas.map((img, i) => ({ ...img, id: idBase + i + 1 }))];
   const ts = now();
   if (v) {
     // Editar no afecta el estado "cargada a CESVI"
