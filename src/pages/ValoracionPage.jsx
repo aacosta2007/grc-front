@@ -1,12 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Alert, Card, Empty, EmptyState, Mono, PlacaSearch, Spinner } from '../components/ui';
+import { Alert, Empty, EmptyState, Mono, PlacaSearch, Spinner } from '../components/ui';
 import { FilterChips, SkeletonCard } from '../components/mobile';
 import { useEsMovil } from '../hooks/useMediaQuery';
 import * as ordenService from '../services/ordenService';
 import * as valoracionService from '../services/valoracionService';
-import { FILTROS_VALORACION } from '../utils/constants';
-import { fmtOrden, fmtPlaca } from '../utils/format';
+import FichaResumenOrden from '../components/ficha/FichaResumenOrden';
+import { ESTADO_ORDEN, FILTROS_VALORACION } from '../utils/constants';
+import { fmtOrden, fmtPlaca, normalizarPlaca } from '../utils/format';
+import { esEditable } from '../utils/ordenes';
 import { estadoValoracionTag } from '../utils/valoracionExport';
 import { colorTextoTag } from '../components/valoracion/colorTextoTag';
 import '../styles/Valoracion.css';
@@ -48,51 +50,49 @@ function ValoracionTarjeta({ orden, onAbrir }) {
   );
 }
 
-function ResumenValoracion({ orden, valoracion, onAbrir, onCerrar }) {
-  const tag = estadoValoracionTag(orden.estadoValoracion);
-  const nPiezas = valoracion ? (valoracion.detalles || []).length : 0;
-  const nFotos = valoracion ? (valoracion.imagenes || []).length : 0;
+const estadoDeValoracion = (valoracion) =>
+  !valoracion ? FILTROS_VALORACION.SIN_VALORAR : valoracion.cargadaCesvi ? FILTROS_VALORACION.CARGADAS : FILTROS_VALORACION.SIN_CARGAR;
+
+const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+
+// Resultado de buscar una placa: la ficha resumen de la orden con el estado de su valoración.
+// Crear y editar la hoja solo en órdenes activas sin entregar (el backend responde 409 en las demás).
+function ResultadoValoracion({ orden, valoracion, onNavegar }) {
+  const tag = estadoValoracionTag(estadoDeValoracion(valoracion));
+  const editable = esEditable(orden);
+  const detalle = valoracion
+    ? `${plural((valoracion.detalles || []).length, 'pieza', 'piezas')} · ${plural((valoracion.imagenes || []).length, 'foto', 'fotos')}`
+    : editable
+      ? 'La orden todavía no tiene hoja de valoración.'
+      : 'Sin hoja de valoración. La orden ya no admite valorarse.';
   return (
-    <Card className="val-resumen">
-      <div className="val-resumen-main">
-        <div className="val-resumen-placa-row">
-          <span className="grc-placa" style={{ fontSize: 28 }}>
-            {fmtPlaca(orden.placa)}
-          </span>
-          <span className="grc-tag" style={{ color: tag.color }}>
-            {tag.label}
-          </span>
+    <FichaResumenOrden
+      orden={orden}
+      tags={[{ label: tag.label, color: tag.color }]}
+      detalle={
+        <div className="val-resultado-detalle">
+          <Mono color="var(--line)">VALORACIÓN</Mono> <span>{detalle}</span>
         </div>
-        <div className="val-resumen-campos">
-          <div>
-            <Mono color="var(--line)">VEHÍCULO</Mono>
-            <div className="val-resumen-v">{orden.vehiculoTexto}</div>
-          </div>
-          <div>
-            <Mono color="var(--line)">ORDEN</Mono>
-            <div className="val-resumen-v">{fmtOrden(orden.numero)}</div>
-          </div>
-          <div>
-            <Mono color="var(--line)">VALORACIÓN</Mono>
-            <div className="val-resumen-v">
-              {nPiezas} {nPiezas === 1 ? 'pieza' : 'piezas'} · {nFotos} {nFotos === 1 ? 'foto' : 'fotos'}
-            </div>
-          </div>
-          <div>
-            <Mono color="var(--line)">CLIENTE</Mono>
-            <div className="val-resumen-v">{orden.cliente && orden.cliente.nombre}</div>
-          </div>
-        </div>
-      </div>
+      }
+    >
       <div className="val-resumen-acciones">
-        <button type="button" className="grc-btn grc-btn-primary" onClick={onAbrir}>
-          ABRIR HOJA (.PDF)
-        </button>
-        <button type="button" className="grc-btn grc-btn-outline" onClick={onCerrar}>
-          ← VOLVER A BUSCAR
-        </button>
+        {!valoracion && editable && (
+          <button type="button" className="grc-btn grc-btn-primary" onClick={() => onNavegar(`/valoracion/${orden.id}`)}>
+            CREAR VALORACIÓN
+          </button>
+        )}
+        {valoracion && (
+          <button type="button" className="grc-btn grc-btn-primary" onClick={() => onNavegar(`/valoracion/${orden.id}`)}>
+            VER HOJA
+          </button>
+        )}
+        {valoracion && editable && (
+          <button type="button" className="grc-btn grc-btn-outline" onClick={() => onNavegar(`/valoracion/${orden.id}?editar=1`)}>
+            EDITAR
+          </button>
+        )}
       </div>
-    </Card>
+    </FichaResumenOrden>
   );
 }
 
@@ -110,7 +110,7 @@ export default function ValoracionPage() {
 
   const [placa, setPlaca] = useState('');
   const [buscando, setBuscando] = useState(false);
-  const [resultado, setResultado] = useState(null); // null | 'sinresultado' | { orden, valoracion }
+  const [resultado, setResultado] = useState(null); // null | 'sinresultado' | [{ orden, valoracion }]
 
   useEffect(() => {
     if (!filtroUrl) setSearchParams({ filtro: FILTROS_VALORACION.SIN_VALORAR }, { replace: true });
@@ -147,19 +147,17 @@ export default function ValoracionPage() {
     setError('');
     setResultado(null);
     try {
-      const orden = await ordenService.buscarOrdenPorPlaca(p);
-      if (!orden) {
+      // Una placa puede tener varias órdenes activas (un siniestro por orden): se muestran todas
+      const ordenes = (await ordenService.getOrdenesDePlaca(normalizarPlaca(p))).filter((o) => o.estado !== ESTADO_ORDEN.CANCELADA);
+      if (!ordenes.length) {
         setResultado('sinresultado');
         return;
       }
-      // La orden del backend no trae estadoValoracion: se deduce de la valoración.
-      const val = await valoracionService.getValoracion(orden.id);
-      if (!val) {
-        navigate(`/valoracion/${orden.id}`);
-        return;
-      }
-      const estadoValoracion = val.cargadaCesvi ? FILTROS_VALORACION.CARGADAS : FILTROS_VALORACION.SIN_CARGAR;
-      setResultado({ orden: { ...orden, estadoValoracion }, valoracion: val });
+      // Primero las que aún admiten valoración (activas sin entregar), luego la más reciente
+      ordenes.sort((a, b) => Number(esEditable(b)) - Number(esEditable(a)) || Number(b.id) - Number(a.id));
+      // La orden no trae el detalle de la valoración: se pide la de cada una (null = sin valorar)
+      const valoraciones = await Promise.all(ordenes.map((o) => valoracionService.getValoracion(o.id)));
+      setResultado(ordenes.map((orden, i) => ({ orden, valoracion: valoraciones[i] })));
     } catch (e) {
       setError(e.message || 'No se pudo buscar la placa.');
     } finally {
@@ -210,17 +208,26 @@ export default function ValoracionPage() {
       {resultado === 'sinresultado' && (
         <div className="val-sinresultado">
           <div className="val-sinresultado-title">SIN RESULTADOS</div>
-          <div className="val-sinresultado-texto">No existe una orden activa para esa placa. Verifica la placa o créala desde Nueva orden.</div>
+          <div className="val-sinresultado-texto">No hay órdenes activas ni cerradas para esa placa. Verifica la placa o crea la orden desde Nueva orden.</div>
         </div>
       )}
 
-      {resultado && resultado !== 'sinresultado' && (
-        <ResumenValoracion
-          orden={resultado.orden}
-          valoracion={resultado.valoracion}
-          onAbrir={() => navigate(`/valoracion/${resultado.orden.id}`)}
-          onCerrar={() => setResultado(null)}
-        />
+      {Array.isArray(resultado) && (
+        <div className="val-resultados">
+          {resultado.length > 1 && (
+            <Mono color="var(--sub)">
+              {resultado.length} ÓRDENES PARA {fmtPlaca(resultado[0].orden.placa)}
+            </Mono>
+          )}
+          {resultado.map(({ orden, valoracion }) => (
+            <ResultadoValoracion key={orden.id} orden={orden} valoracion={valoracion} onNavegar={navigate} />
+          ))}
+          <div>
+            <button type="button" className="grc-btn grc-btn-outline" onClick={() => setResultado(null)}>
+              ← VOLVER A BUSCAR
+            </button>
+          </div>
+        </div>
       )}
 
       {!resultado &&

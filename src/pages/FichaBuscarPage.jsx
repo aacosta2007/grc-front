@@ -2,8 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import * as ordenService from '../services/ordenService';
 import { PlacaSearch, Button, Spinner, Alert } from '../components/ui';
-import { fmtPlaca, fmtOrden, fmtFecha, normalizarPlaca } from '../utils/format';
-import { etiquetaEstado } from '../utils/ordenes';
+import FichaResumenOrden from '../components/ficha/FichaResumenOrden';
+import { fmtPlaca, normalizarPlaca } from '../utils/format';
 import '../styles/Ficha.css';
 
 // HU-22 · Buscar una orden de trabajo por placa y ver su resumen antes de abrir la ficha completa.
@@ -45,42 +45,6 @@ export default function FichaBuscarPage() {
     // Solo se ejecuta al montar: busca automáticamente si la URL trae ?placa=
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const alerta = orden ? orden.alerta : 'normal';
-  const alertaLabel =
-    alerta === 'vencido' ? 'ENTREGA VENCIDA' : alerta === 'critico' ? 'CRÍTICO' : alerta === 'proximo' ? 'PRÓXIMO A VENCER' : '';
-  const alertaFg = alerta === 'proximo' ? 'var(--accent)' : 'var(--red)';
-  const mostrarAlerta = alerta === 'vencido' || alerta === 'critico' || alerta === 'proximo';
-
-  const diasEnTaller = orden ? orden.diasEnTaller : null;
-  const totalDonut = orden && orden.diasEstimadoEntrega ? orden.diasEstimadoEntrega : 20;
-  const pctDias = diasEnTaller != null ? Math.min(100, Math.round((diasEnTaller / totalDonut) * 100)) : 0;
-
-  const campos = orden
-    ? [
-        {
-          k: 'VEHÍCULO',
-          v: `${orden.vehiculo.marca} ${orden.vehiculo.modelo}`.trim(),
-          sub: [orden.vehiculo.anio, orden.vehiculo.color].filter(Boolean).join(' · '),
-        },
-        {
-          k: 'ORDEN',
-          v: fmtOrden(orden.numero ?? orden.id),
-          sub: `Creada ${fmtFecha(orden.fechaCreacion)}`,
-        },
-        {
-          k: 'ETAPA ACTUAL',
-          v: orden.etapaActual || orden.columna || 'Sin ingreso al taller',
-          sub: orden.fechaInicioEtapa ? `Desde ${fmtFecha(orden.fechaInicioEtapa)} · ${orden.diasEnEtapa} días` : '',
-          fg: 'var(--accent)',
-        },
-        {
-          k: 'CLIENTE',
-          v: orden.cliente.nombre,
-          sub: orden.cliente.celular,
-        },
-      ]
-    : [];
 
   return (
     <div className="ficha-buscar">
@@ -124,43 +88,11 @@ export default function FichaBuscarPage() {
       )}
 
       {!cargando && orden && (
-        <div className="ficha-resumen">
-          <div
-            className="ficha-donut"
-            style={{ background: `conic-gradient(var(--accent) 0% ${pctDias}%, var(--line-soft) ${pctDias}% 100%)` }}
-          >
-            <div className="ficha-donut-inner">
-              <div className="ficha-donut-num">{diasEnTaller != null ? `${diasEnTaller}d` : '—'}</div>
-              <div className="ficha-donut-label">EN TALLER</div>
-            </div>
-          </div>
-
-          <div className="ficha-resumen-cuerpo">
-            <div className="ficha-resumen-titulo">
-              <span className="grc-placa" style={{ fontSize: 30 }}>{fmtPlaca(orden.placa)}</span>
-              <span className="ficha-tag-outline">{etiquetaEstado(orden)}</span>
-              {mostrarAlerta && (
-                <span className="ficha-tag-outline" style={{ color: alertaFg, borderColor: alertaFg }}>
-                  {alertaLabel}
-                </span>
-              )}
-            </div>
-
-            <div className="ficha-resumen-campos">
-              {campos.map((c) => (
-                <div key={c.k}>
-                  <div className="grc-mono grc-muted">{c.k}</div>
-                  <div className="ficha-resumen-valor" style={{ color: c.fg || 'var(--text)' }}>{c.v}</div>
-                  <div className="ficha-resumen-sub">{c.sub}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-
+        <FichaResumenOrden orden={orden}>
           <Button onClick={() => navigate(`/ficha/${orden.id}`)} className="ficha-resumen-btn">
             VER FICHA COMPLETA →
           </Button>
-        </div>
+        </FichaResumenOrden>
       )}
     </div>
   );

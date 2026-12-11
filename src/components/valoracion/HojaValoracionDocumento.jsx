@@ -13,12 +13,25 @@ const BLOQUE_DOC = {
   [ACCION_PIEZA.SUSTITUIR]: { num: 'I', titulo: 'Sustitución', opHead: 'OPER.', opAncho: 38, resumen: 'Piezas a sustituir', vacio: 'Ninguna pieza por sustituir.' },
   [ACCION_PIEZA.REPARAR]: { num: 'II', titulo: 'Reparación', opHead: 'GRAVEDAD', opAncho: 62, resumen: 'Piezas a reparar', vacio: 'Ninguna pieza por reparar.' },
   [ACCION_PIEZA.PINTAR]: { num: 'III', titulo: 'Pintura', opHead: 'GRAVEDAD', opAncho: 62, resumen: 'Piezas a pintar', vacio: 'Ninguna pieza por pintar.' },
+  [ACCION_PIEZA.DESMONTE_MONTE]: {
+    num: 'IV',
+    titulo: 'Desmonte y monte',
+    opHead: 'OPER.',
+    opAncho: 38,
+    resumen: 'Piezas a desmontar y montar',
+    vacio: 'Ninguna pieza por desmontar y montar.',
+  },
 };
 
 const val = (v) => (v === null || v === undefined || v === '' ? '—' : v);
 const plural = (n) => `${n} ${n === 1 ? 'PIEZA' : 'PIEZAS'}`;
-const operacion = (d) => (d.accion === ACCION_PIEZA.SUSTITUIR ? 'S' : val(d.gravedad));
-const operacionLarga = (d) => (d.accion === ACCION_PIEZA.SUSTITUIR ? 'SUSTITUIR' : val(d.gravedad));
+// Sustituir y D/M no llevan gravedad: la columna muestra la operación
+const OPERACION_SIN_GRAVEDAD = {
+  [ACCION_PIEZA.SUSTITUIR]: { corta: 'S', larga: 'SUSTITUIR' },
+  [ACCION_PIEZA.DESMONTE_MONTE]: { corta: 'D/M', larga: 'DESMONTE Y MONTE' },
+};
+const operacion = (d) => (OPERACION_SIN_GRAVEDAD[d.accion] ? OPERACION_SIN_GRAVEDAD[d.accion].corta : val(d.gravedad));
+const operacionLarga = (d) => (OPERACION_SIN_GRAVEDAD[d.accion] ? OPERACION_SIN_GRAVEDAD[d.accion].larga : val(d.gravedad));
 
 // Mitad (redondeada hacia arriba) a la izquierda y el resto a la derecha.
 const dividir = (filas, dosColumnas) => {

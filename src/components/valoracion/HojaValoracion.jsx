@@ -4,14 +4,15 @@ import { ActionBar, BottomSheet, Segmented, Stepper, useToast } from '../mobile'
 import { useEsMovil } from '../../hooks/useMediaQuery';
 import useFotosAdjuntas from '../../hooks/useFotosAdjuntas';
 import { colorTextoTag } from './colorTextoTag';
+import PiezaAutocomplete from './PiezaAutocomplete';
 import * as valoracionService from '../../services/valoracionService';
 import { ACCION_PIEZA, CANTIDAD_MAX, FILTROS_VALORACION, GRAVEDADES, accionLlevaGravedad, cantidadValida } from '../../utils/constants';
 import { fmtOrden, fmtPlaca } from '../../utils/format';
 import { agruparBloques, estadoValoracionTag } from '../../utils/valoracionExport';
 import '../../styles/Valoracion.css';
 
-const ACCIONES = [ACCION_PIEZA.REPARAR, ACCION_PIEZA.SUSTITUIR, ACCION_PIEZA.PINTAR];
-// Móvil: mismo orden que los bloques de la hoja (Sustituir / Reparar / Pintar)
+const ACCIONES = [ACCION_PIEZA.REPARAR, ACCION_PIEZA.SUSTITUIR, ACCION_PIEZA.PINTAR, ACCION_PIEZA.DESMONTE_MONTE];
+// Móvil: mismo orden que los bloques de la hoja (Sustituir / Reparar / Pintar / D/M)
 const OPCIONES_ACCION = Object.values(ACCION_PIEZA).map((a) => ({ id: a, label: a }));
 const OPCIONES_GRAVEDAD = GRAVEDADES.map((g) => ({ id: g, label: g }));
 
@@ -32,8 +33,9 @@ const IconoCerrar = ({ size = 12, grosor = 2.4 }) => (
 
 let idSeq = 0;
 const idLocal = (prefijo) => `${prefijo}-${Date.now()}-${idSeq++}`;
-// Crear/editar la hoja de valoración de una orden (HU-28). Guardado único: al confirmar
-// se envía descripción + piezas + fotos y el backend genera el registro de valoración.
+// Crear/editar la hoja de valoración de una orden (HU-28). Guardado único: al confirmar se envían
+// en una sola petición descripción + piezas + fotos nuevas + fotos a quitar. Es todo o nada: si
+// algo falla no se guarda nada y el formulario conserva lo escrito para reintentar.
 export default function HojaValoracion({ orden, valoracion, onSaved, onCancel }) {
   const esMovil = useEsMovil();
   const toast = useToast();
@@ -93,6 +95,8 @@ export default function HojaValoracion({ orden, valoracion, onSaved, onCancel })
   const cantidadesValidas = piezas.every((p) => cantidadValida(p.cantidad) !== null);
   const puedeGuardar = piezas.length > 0 && cantidadesValidas && !guardando && !adjuntos.procesando;
   const puedeAgregar = piezaNombre.trim() !== '' && cantidadValida(piezaCantidad) !== null;
+  // El autocompletar no sugiere piezas ya agregadas con la acción elegida
+  const piezasMismaAccion = useMemo(() => piezas.filter((p) => p.accion === piezaAccion).map((p) => p.pieza), [piezas, piezaAccion]);
 
   const estadoActual = !valoracion ? FILTROS_VALORACION.SIN_VALORAR : valoracion.cargadaCesvi ? FILTROS_VALORACION.CARGADAS : FILTROS_VALORACION.SIN_CARGAR;
   const tag = estadoValoracionTag(estadoActual);
@@ -119,7 +123,7 @@ export default function HojaValoracion({ orden, valoracion, onSaved, onCancel })
   // Mientras se escribe se guarda el texto tal cual; se valida al guardar (y deshabilita el botón)
   const cambiarCantidad = (id, valor) => setPiezas((prev) => prev.map((p) => (p.id === id ? { ...p, cantidad: valor } : p)));
 
-  const onNombreKeyDown = (e) => {
+  const onCantidadKeyDown = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
       agregarPieza();
@@ -168,16 +172,9 @@ export default function HojaValoracion({ orden, valoracion, onSaved, onCancel })
           observacion: p.observacion ?? null,
         })),
       };
-      const nuevas = adjuntos.archivos;
-      const guardada = await valoracionService.guardarValoracion(orden.id, payload, !valoracion);
-      if (nuevas.length) {
-        await valoracionService.subirImagenes(guardada.id, nuevas);
-      }
-      if (fotosEliminadas.length) {
-        await Promise.all(fotosEliminadas.map((idImagen) => valoracionService.eliminarImagen(idImagen)));
-      }
-      const actualizada = await valoracionService.getValoracion(orden.id);
-      onSaved(actualizada || guardada);
+      // Una sola petición: si falla, no se llama a onSaved y piezas y fotos siguen en el formulario
+      const guardada = await valoracionService.guardarValoracion(orden.id, payload, !valoracion, adjuntos.archivos, fotosEliminadas);
+      onSaved(guardada);
       if (esMovil) toast.mostrar('Hoja de valoración guardada', { tipo: 'exito' });
     } catch (e) {
       setError(e.message || 'No se pudo guardar la hoja de valoración.');
@@ -388,19 +385,14 @@ export default function HojaValoracion({ orden, valoracion, onSaved, onCancel })
           <label htmlFor="hoja-sheet-nombre" className="hoja-movil-label hoja-movil-label-primero">
             NOMBRE DE LA PIEZA
           </label>
-          <input
+          <PiezaAutocomplete
             id="hoja-sheet-nombre"
             className="hoja-movil-input"
             value={piezaNombre}
-            onChange={(e) => setPiezaNombre(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                agregarDesdeSheet();
-              }
-            }}
-            placeholder="Guardabarros delantero izquierdo"
-            autoComplete="off"
+            onChange={setPiezaNombre}
+            onEnter={agregarDesdeSheet}
+            excluir={piezasMismaAccion}
+            placeholder="Guardafango delantero izquierdo"
           />
           <div className="hoja-movil-label" aria-hidden="true">
             ACCIÓN
@@ -471,12 +463,13 @@ export default function HojaValoracion({ orden, valoracion, onSaved, onCancel })
             <div className="hoja-pieza-campos">
               <div>
                 <label htmlFor="hoja-pieza-nombre">NOMBRE DE LA PIEZA</label>
-                <input
+                <PiezaAutocomplete
                   id="hoja-pieza-nombre"
                   value={piezaNombre}
-                  onChange={(e) => setPiezaNombre(e.target.value)}
-                  onKeyDown={onNombreKeyDown}
-                  placeholder="Guardabarros delantero izquierdo"
+                  onChange={setPiezaNombre}
+                  onEnter={agregarPieza}
+                  excluir={piezasMismaAccion}
+                  placeholder="Guardafango delantero izquierdo"
                 />
               </div>
               <div>
@@ -490,7 +483,7 @@ export default function HojaValoracion({ orden, valoracion, onSaved, onCancel })
                   step={1}
                   value={piezaCantidad}
                   onChange={(e) => setPiezaCantidad(e.target.value)}
-                  onKeyDown={onNombreKeyDown}
+                  onKeyDown={onCantidadKeyDown}
                   aria-invalid={cantidadValida(piezaCantidad) === null}
                 />
               </div>

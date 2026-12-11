@@ -1,9 +1,20 @@
 import http from './httpClient';
+import { aFormData } from './multipart';
 import { ordenDesdeBackend } from './ordenService';
 import { ACCION_PIEZA, FILTROS_VALORACION, accionLlevaGravedad } from '../utils/constants';
 
-const ACCION_A_BACK = { [ACCION_PIEZA.REPARAR]: 'REPARACION', [ACCION_PIEZA.SUSTITUIR]: 'SUSTITUCION', [ACCION_PIEZA.PINTAR]: 'PINTAR' };
-const ACCION_DESDE_BACK = { REPARACION: ACCION_PIEZA.REPARAR, SUSTITUCION: ACCION_PIEZA.SUSTITUIR, PINTAR: ACCION_PIEZA.PINTAR };
+const ACCION_A_BACK = {
+  [ACCION_PIEZA.REPARAR]: 'REPARACION',
+  [ACCION_PIEZA.SUSTITUIR]: 'SUSTITUCION',
+  [ACCION_PIEZA.PINTAR]: 'PINTAR',
+  [ACCION_PIEZA.DESMONTE_MONTE]: 'DESMONTE_MONTE',
+};
+const ACCION_DESDE_BACK = {
+  REPARACION: ACCION_PIEZA.REPARAR,
+  SUSTITUCION: ACCION_PIEZA.SUSTITUIR,
+  PINTAR: ACCION_PIEZA.PINTAR,
+  DESMONTE_MONTE: ACCION_PIEZA.DESMONTE_MONTE,
+};
 
 const GRAVEDAD_A_BACK = { LEVE: 'LEVE', MEDIA: 'MEDIO', GRAVE: 'FUERTE' };
 const GRAVEDAD_DESDE_BACK = { LEVE: 'LEVE', MEDIO: 'MEDIA', FUERTE: 'GRAVE' };
@@ -77,26 +88,20 @@ export async function getValoracion(idOrden) {
   }
 }
 
-// { descripcion, detalles:[{pieza,accion,gravedad}], imagenes } — esNueva decide POST (crear) o PUT (editar).
+// { descripcion, detalles:[{pieza,accion,gravedad,cantidad,observacion}] } — esNueva decide POST (crear) o PUT (editar).
 // El PUT reemplaza la hoja completa: hay que mandar todas las piezas, no solo las nuevas.
-export async function guardarValoracion(idOrden, data, esNueva) {
+// Hoja, fotos nuevas (archivos) y fotos a quitar (imagenesEliminar, solo al editar) van en una sola
+// petición multipart: si una foto falla el backend no guarda nada (409) y la hoja queda como estaba.
+export async function guardarValoracion(idOrden, data, esNueva, archivos = [], imagenesEliminar = []) {
   const url = `/orden/${idOrden}/valoracion`;
-  const guardada = esNueva ? await http.post(url, aBackend(data)) : await http.put(url, aBackend(data));
+  const datos = { ...aBackend(data), imagenesEliminar: esNueva ? [] : imagenesEliminar };
+  const form = aFormData(datos, archivos);
+  const guardada = esNueva ? await http.post(url, form) : await http.put(url, form);
   return desdeBackend(guardada);
 }
 
 export const marcarCargadaCesvi = (idOrden) =>
   http.patch(`/orden/${idOrden}/valoracion/cesvi`).then(desdeBackend);
-
-// Sube fotos nuevas (multipart) a una valoración ya creada y devuelve las imágenes guardadas.
-export async function subirImagenes(idValoracion, archivos) {
-  const form = new FormData();
-  archivos.forEach((archivo) => form.append('archivos', archivo));
-  const imagenes = await http.post(`/valoracion/${idValoracion}/imagenes`, form);
-  return imagenes.map((i) => ({ id: i.id, url: i.url, nombre: i.descripcion || '' }));
-}
-
-export const eliminarImagen = (idImagen) => http.delete(`/valoracion/imagenes/${idImagen}`);
 
 // La descarga exige token, por eso se pide como blob y se previsualiza con un object URL.
 export const getImagenBlob = (idImagen) =>

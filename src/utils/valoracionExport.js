@@ -16,7 +16,8 @@ const ESTADO_TAG = {
 
 export const estadoValoracionTag = (estado) => ESTADO_TAG[estado] || { label: estado || '—', color: 'var(--sub)' };
 
-// ── Orden de piezas: bloques SUSTITUIR, REPARAR y PINTAR; alfabético dentro de cada bloque ──
+// ── Orden de piezas: bloques SUSTITUIR, REPARAR, PINTAR y D/M (mismo orden que el backend);
+// alfabético dentro de cada bloque ──
 const piezasDe = (detalles, accion) =>
   detalles.filter((d) => d.accion === accion).sort((a, b) => a.pieza.localeCompare(b.pieza, 'es'));
 
@@ -25,13 +26,20 @@ export function agruparBloques(detalles = []) {
     { accion: ACCION_PIEZA.SUSTITUIR, titulo: 'SUSTITUIR', items: piezasDe(detalles, ACCION_PIEZA.SUSTITUIR), vacio: 'Ninguna pieza por sustituir' },
     { accion: ACCION_PIEZA.REPARAR, titulo: 'REPARAR', items: piezasDe(detalles, ACCION_PIEZA.REPARAR), vacio: 'Ninguna pieza por reparar' },
     { accion: ACCION_PIEZA.PINTAR, titulo: 'PINTAR', items: piezasDe(detalles, ACCION_PIEZA.PINTAR), vacio: 'Ninguna pieza por pintar' },
+    {
+      accion: ACCION_PIEZA.DESMONTE_MONTE,
+      titulo: 'DESMONTE Y MONTE',
+      items: piezasDe(detalles, ACCION_PIEZA.DESMONTE_MONTE),
+      vacio: 'Ninguna pieza por desmontar y montar',
+    },
   ];
 }
 
 export const ordenarDetalles = (detalles = []) => agruparBloques(detalles).flatMap((b) => b.items);
 
+// Sustituir y D/M no llevan gravedad: solo el nombre de la acción
 export const detalleTexto = (d) => {
-  if (d.accion === ACCION_PIEZA.SUSTITUIR) return 'SUSTITUIR';
+  if (d.accion === ACCION_PIEZA.SUSTITUIR || d.accion === ACCION_PIEZA.DESMONTE_MONTE) return d.accion;
   return d.gravedad ? `${d.accion} · ${d.gravedad}` : d.accion;
 };
 

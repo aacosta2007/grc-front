@@ -130,11 +130,12 @@ export const ACCION_PIEZA = {
   SUSTITUIR: 'SUSTITUIR',
   REPARAR: 'REPARAR',
   PINTAR: 'PINTAR',
+  DESMONTE_MONTE: 'D/M', // desmonte y monte
 };
 
 export const GRAVEDADES = ['LEVE', 'MEDIA', 'GRAVE'];
 
-// Reparar y pintar se valoran con gravedad; sustituir no.
+// Reparar y pintar se valoran con gravedad; sustituir y D/M no (el backend responde 409 si llega).
 export const accionLlevaGravedad = (accion) => accion === ACCION_PIEZA.REPARAR || accion === ACCION_PIEZA.PINTAR;
 
 // Cantidad de una pieza: mismo rango que valida el backend (ValoracionDetalleRequestDto: @Min(1) @Max(999))
