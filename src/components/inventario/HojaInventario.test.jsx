@@ -19,25 +19,16 @@ const acta = {
   imagenes: [{ id: 9 }, { id: 10 }],
 };
 
-const archivos = {
-  firmaTaller: 'blob:taller',
-  firmaCliente: 'blob:cliente',
-  fotos: [
-    { id: 9, nombre: '', url: 'blob:f9' },
-    { id: 10, nombre: '', url: 'blob:f10' },
-  ],
-  listo: true,
-  error: '',
-};
+// Forma de useArchivosInventario: solo las firmas (las fotos se ven en el visor de fotos)
+const archivos = { firmaTaller: 'blob:taller', firmaCliente: 'blob:cliente', listo: true, error: '' };
 
 describe('HojaInventario', () => {
-  it('es una sola hoja con las firmas y sin las fotos del acta', () => {
+  it('es una sola hoja carta con las firmas y sin las fotos del acta', () => {
     const { container } = render(<HojaInventario numero={4} acta={acta} archivos={archivos} />);
     expect(container.querySelectorAll('article.hoja')).toHaveLength(1);
     expect(screen.getByRole('img', { name: 'Firma del taller' })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Firma del cliente' })).toBeInTheDocument();
-    const fuentes = [...container.querySelectorAll('img')].map((i) => i.getAttribute('src'));
-    expect(fuentes).not.toContain('blob:f9');
-    expect(fuentes).not.toContain('blob:f10');
+    // Solo las dos firmas: ninguna de las fotos del acta
+    expect([...container.querySelectorAll('img')].map((i) => i.getAttribute('src'))).toEqual(['blob:taller', 'blob:cliente']);
   });
 });

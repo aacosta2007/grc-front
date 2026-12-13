@@ -1,0 +1,223 @@
+/* Hoja única (inventario y valoración): hoja escalada, visor de la hoja, visor de fotos y barra de
+   acciones. Prefijos: hoja-esc- (hoja escalada), visor- (pantalla completa), hoja-acciones / hoja-mas. */
+
+/* ── Hoja escalada al ancho del contenedor ── */
+.hoja-esc { width: 100%; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.hoja-esc.is-izquierda { align-items: flex-start; }
+.hoja-esc-marco {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #FFFFFF;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
+}
+.hoja-esc-lienzo { width: 816px; transform-origin: top left; }
+/* Dentro del marco la hoja no lleva su propia sombra ni redondeo */
+.hoja-esc-lienzo > .hoja,
+.hoja-esc-lienzo > .hvd-sheet { box-shadow: none; border-radius: 0; margin: 0; }
+.hoja-esc-ampliar {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+.hoja-esc-ampliar:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.hoja-esc-pista {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--sub);
+}
+
+/* Copia fuera de pantalla para el PDF (utils/pdfHoja.js) */
+.hoja-pdf-copia .hoja,
+.hoja-pdf-copia .hvd-sheet { box-shadow: none; border-radius: 0; margin: 0; }
+
+/* ── Panel que enmarca la hoja en escritorio ── */
+.hoja-panel {
+  background: #1A1A1A;
+  border: 1px solid var(--card);
+  border-radius: var(--radius-card, 10px);
+  padding: 18px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.hoja-panel-cab {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--sub);
+}
+
+/* ── Barra de acciones de la hoja (tarjeta) ── */
+.hoja-acciones { padding: 14px 18px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.hoja-acciones-info { flex: 1; min-width: 260px; }
+.hoja-acciones-label { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em; color: var(--sub); }
+.hoja-acciones-meta { margin-top: 4px; font-size: 14px; color: var(--text); }
+.hoja-acciones-botones { display: flex; gap: 8px; flex-wrap: wrap; }
+.hoja-acciones-fila { display: flex; gap: 8px; width: 100%; }
+.hoja-acciones-fila .grc-btn { flex: 1; min-height: var(--tap-btn, 48px); padding-left: 8px; padding-right: 8px; font-size: 14px; }
+
+.hoja-mas {
+  flex: none;
+  width: var(--tap-btn, 48px);
+  min-height: var(--tap-btn, 48px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.hoja-mas-lista { display: flex; flex-direction: column; gap: 8px; padding-bottom: 8px; }
+.hoja-mas-lista .grc-btn { min-height: var(--tap-btn, 48px); font-size: 14px; }
+
+/* ── Visores a pantalla completa ── */
+.visor-hoja,
+.visor-fotos {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+}
+.visor-barra {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--card);
+  flex-wrap: wrap;
+}
+.visor-titulos { flex: 1; min-width: 0; }
+.visor-sub { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; color: var(--sub); }
+.visor-titulo {
+  margin: 2px 0 0;
+  font-family: var(--font-condensed);
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.visor-controles { display: flex; align-items: center; gap: 8px; }
+.visor-zoom { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.visor-zoom button {
+  width: 40px;
+  height: 38px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  color: var(--text);
+  font-size: 20px;
+  line-height: 1;
+}
+.visor-zoom button:hover:not(:disabled) { background: var(--card); }
+.visor-zoom button:disabled { color: var(--muted); }
+.visor-zoom span { min-width: 54px; text-align: center; font-family: var(--font-mono); font-size: 13px; }
+.grc-btn.visor-cerrar { min-height: 40px; }
+
+.visor-area {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px;
+  background: #1A1A1A;
+  touch-action: pan-x pan-y pinch-zoom;
+}
+.visor-marco { margin: 0 auto; overflow: hidden; background: #FFFFFF; box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5); }
+.visor-marco .hoja,
+.visor-marco .hvd-sheet { box-shadow: none; border-radius: 0; margin: 0; }
+.visor-pie {
+  display: flex;
+  padding: 10px 12px calc(14px + var(--safe-bottom, 0px));
+  border-top: 1px solid var(--card);
+  background: #141414;
+}
+.visor-pie .visor-controles { width: 100%; }
+.visor-pie .visor-zoom button { width: var(--tap, 44px); height: var(--tap, 44px); }
+.visor-pie .grc-btn { min-height: var(--tap, 44px); }
+.visor-pie .visor-ajustar { flex: 1; }
+
+/* Fotos */
+.visor-fotos-principal {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 64px;
+  background: #1A1A1A;
+}
+.visor-fotos-principal img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 4px; }
+.visor-fotos-estado { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; color: var(--sub); }
+.visor-fotos-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--tap, 44px);
+  height: var(--tap, 44px);
+  border-radius: 50%;
+  background: rgba(13, 13, 13, 0.75);
+  border: 1px solid var(--line);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.visor-fotos-nav.is-anterior { left: 10px; }
+.visor-fotos-nav.is-siguiente { right: 10px; }
+.visor-fotos-miniaturas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 6px;
+  padding: 12px 16px calc(12px + var(--safe-bottom, 0px));
+  max-height: 34vh;
+  overflow-y: auto;
+  border-top: 1px solid var(--card);
+}
+.visor-fotos-mini {
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--sub);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.visor-fotos-mini.is-activa { border: 2px solid var(--accent); }
+.visor-fotos-mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+@media (max-width: 900px) {
+  .visor-barra { padding: 10px 12px 10px 16px; flex-wrap: nowrap; }
+  .grc-btn.visor-cerrar { min-height: var(--tap, 44px); }
+  .visor-fotos-principal { padding: 8px; }
+  .visor-fotos-miniaturas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .hoja-acciones { padding: 12px 14px; flex-direction: column; align-items: stretch; gap: 10px; }
+  .hoja-acciones-info { min-width: 0; }
+  .hoja-acciones-meta { font-size: 13px; }
+}

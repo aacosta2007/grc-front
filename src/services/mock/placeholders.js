@@ -12,3 +12,33 @@ export function placeholderFoto(etiqueta = 'FOTO', seed = 0) {
 </svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
+
+// Igual que placeholderFoto, pero en base64 (como las fotos y firmas guardadas por el mock: dataUrlABlob)
+const aBase64 = (svg, tipo = 'image/svg+xml') => `data:${tipo};base64,${btoa(svg)}`;
+export const placeholderFotoBase64 = (etiqueta = 'FOTO', seed = 0) =>
+  aBase64(decodeURIComponent(placeholderFoto(etiqueta, seed).split(',')[1]));
+
+// Firma de ejemplo (trazo sobre fondo transparente), para el inventario sembrado
+export function firmaEjemplo(variante = 0) {
+  const trazos = [
+    'M20 70 C 60 10, 90 110, 130 50 S 200 20, 230 70 S 300 90, 340 40',
+    'M25 60 Q 70 20 110 65 T 190 55 Q 230 30 260 75 L 330 45',
+  ];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="110" viewBox="0 0 360 110">
+<path d="${trazos[variante % trazos.length]}" fill="none" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;
+  return aBase64(svg);
+}
+
+// data URL (base64 o URL-encoded) → Blob, como las descargas reales del backend
+export function dataUrlABlob(dataUrl) {
+  const coma = dataUrl.indexOf(',');
+  const cabecera = dataUrl.slice(0, coma);
+  const contenido = dataUrl.slice(coma + 1);
+  const tipo = (cabecera.match(/data:([^;,]+)/) || [])[1] || 'application/octet-stream';
+  if (!/;base64/.test(cabecera)) return new Blob([decodeURIComponent(contenido)], { type: tipo });
+  const bin = atob(contenido);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type: tipo });
+}

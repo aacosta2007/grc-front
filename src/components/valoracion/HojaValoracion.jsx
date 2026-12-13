@@ -5,6 +5,7 @@ import { useEsMovil } from '../../hooks/useMediaQuery';
 import useFotosAdjuntas from '../../hooks/useFotosAdjuntas';
 import { colorTextoTag } from './colorTextoTag';
 import PiezaAutocomplete from './PiezaAutocomplete';
+import { normalizarTexto } from '../../utils/piezasCatalogo';
 import * as valoracionService from '../../services/valoracionService';
 import { ACCION_PIEZA, CANTIDAD_MAX, FILTROS_VALORACION, GRAVEDADES, accionLlevaGravedad, cantidadValida } from '../../utils/constants';
 import { fmtOrden, fmtPlaca } from '../../utils/format';
@@ -58,6 +59,8 @@ export default function HojaValoracion({ orden, valoracion, onSaved, onCancel })
   const [piezaCantidad, setPiezaCantidad] = useState('1');
   const [piezaAccion, setPiezaAccion] = useState(ACCION_PIEZA.REPARAR);
   const [piezaGravedad, setPiezaGravedad] = useState(GRAVEDADES[0]);
+  // "También pintar": con Reparación, agrega además la fila de Pintura (marcada por defecto)
+  const [tambienPintar, setTambienPintar] = useState(true);
   const [sheetPieza, setSheetPieza] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState('');
@@ -101,23 +104,31 @@ export default function HojaValoracion({ orden, valoracion, onSaved, onCancel })
   const estadoActual = !valoracion ? FILTROS_VALORACION.SIN_VALORAR : valoracion.cargadaCesvi ? FILTROS_VALORACION.CARGADAS : FILTROS_VALORACION.SIN_CARGAR;
   const tag = estadoValoracionTag(estadoActual);
 
+  const conPintura = piezaAccion === ACCION_PIEZA.REPARAR && tambienPintar;
+
   const agregarPieza = () => {
     const nombre = piezaNombre.trim();
     const cantidad = cantidadValida(piezaCantidad);
     if (!nombre || cantidad === null) return;
-    setPiezas((prev) => [
-      ...prev,
-      {
-        id: idLocal('p'),
-        pieza: nombre,
-        accion: piezaAccion,
-        gravedad: accionLlevaGravedad(piezaAccion) ? piezaGravedad : null,
-        cantidad,
-        observacion: null,
-      },
-    ]);
+    const fila = (accion) => ({
+      id: idLocal('p'),
+      pieza: nombre,
+      accion,
+      gravedad: accionLlevaGravedad(accion) ? piezaGravedad : null,
+      cantidad,
+      observacion: null,
+    });
+    setPiezas((prev) => {
+      const nuevas = [fila(piezaAccion)];
+      // La fila de Pintura no se duplica si esa pieza ya está en Pintura (sin distinguir mayúsculas,
+      // tildes ni espacios, como el autocompletar). Las dos filas quedan independientes.
+      const yaEnPintura = prev.some((p) => p.accion === ACCION_PIEZA.PINTAR && normalizarTexto(p.pieza) === normalizarTexto(nombre));
+      if (conPintura && !yaEnPintura) nuevas.push(fila(ACCION_PIEZA.PINTAR));
+      return [...prev, ...nuevas];
+    });
     setPiezaNombre('');
     setPiezaCantidad('1');
+    setTambienPintar(true);
   };
 
   // Mientras se escribe se guarda el texto tal cual; se valida al guardar (y deshabilita el botón)
@@ -226,6 +237,15 @@ export default function HojaValoracion({ orden, valoracion, onSaved, onCancel })
       />
     </>
   );
+
+  // Solo con Reparación: agrega además la fila de Pintura con la misma pieza, cantidad y gravedad
+  const casillaPintar = (id) =>
+    piezaAccion === ACCION_PIEZA.REPARAR && (
+      <label className="hoja-tambien-pintar" htmlFor={id}>
+        <input id={id} type="checkbox" checked={tambienPintar} onChange={(e) => setTambienPintar(e.target.checked)} />
+        <span>También pintar</span>
+      </label>
+    );
 
   const avisos = (
     <>
@@ -406,6 +426,7 @@ export default function HojaValoracion({ orden, valoracion, onSaved, onCancel })
               <Segmented opciones={OPCIONES_GRAVEDAD} valor={piezaGravedad} onChange={setPiezaGravedad} ariaLabel="Gravedad" />
             </>
           )}
+          {casillaPintar('hoja-sheet-pintar')}
           <div className="hoja-movil-sheet-cant">
             <Stepper
               id="hoja-sheet-cantidad"
@@ -513,6 +534,7 @@ export default function HojaValoracion({ orden, valoracion, onSaved, onCancel })
                 </select>
               </div>
             )}
+            {casillaPintar('hoja-pieza-pintar')}
             <Button block style={{ marginTop: 14 }} onClick={agregarPieza} disabled={!puedeAgregar}>
               AGREGAR A LA HOJA
             </Button>

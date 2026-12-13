@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Alert, Button, EmptyState, Spinner } from '../ui';
 import { SkeletonCard } from '../mobile';
 import { useEsMovil } from '../../hooks/useMediaQuery';
+import { esEditable } from '../../utils/ordenes';
 import * as ordenService from '../../services/ordenService';
 import * as valoracionService from '../../services/valoracionService';
 import HojaValoracion from './HojaValoracion';
@@ -53,7 +54,19 @@ export default function ValoracionPanel({ idOrden, onBack, tarea = false, editar
   if (error) return <Alert type="error">{error}</Alert>;
   if (!orden) return <Alert type="error">No se encontró la orden solicitada.</Alert>;
 
-  if (modo === 'hoja') {
+  // Orden cerrada o cancelada: la valoración solo se consulta (el backend responde 409 al guardar)
+  const editable = esEditable(orden);
+  if (!editable && !valoracion) {
+    return (
+      <EmptyState
+        icon="hoja"
+        titulo="Sin hoja de valoración"
+        texto="Esta orden no tiene piezas valoradas y ya no admite cambios porque está cerrada o cancelada."
+      />
+    );
+  }
+
+  if (modo === 'hoja' && editable) {
     if (enLinea && !valoracion) {
       return (
         <div className="val-sin-hoja">
@@ -94,7 +107,7 @@ export default function ValoracionPanel({ idOrden, onBack, tarea = false, editar
       orden={orden}
       valoracion={valoracion}
       onBack={onBack}
-      onEditar={enLinea ? () => abrirTarea(true) : () => setModo('hoja')}
+      onEditar={editable ? (enLinea ? () => abrirTarea(true) : () => setModo('hoja')) : undefined}
       onActualizado={setValoracion}
     />
   );

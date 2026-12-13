@@ -1,22 +1,32 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Button, Empty, EmptyState, Spinner } from '../ui';
 import { useToast } from '../mobile';
 import InventarioForm from './InventarioForm';
-import ActaInventario from './ActaInventario';
-import VistaImpresion from './VistaImpresion';
+import HojaInventario from './HojaInventario';
 import EliminarInventarioModal from './EliminarInventarioModal';
+import HojaEscalada from '../hoja/HojaEscalada';
+import VisorHoja from '../hoja/VisorHoja';
+import VisorFotos from '../hoja/VisorFotos';
+import MasAcciones from '../hoja/MasAcciones';
+import useDescargaPdf from '../hoja/useDescargaPdf';
 import useArchivosInventario from '../../hooks/useArchivosInventario';
 import { useEsMovil } from '../../hooks/useMediaQuery';
 import { useAuth } from '../../context/AuthContext';
 import * as inventarioService from '../../services/inventarioService';
 import { puedeCrearInventario, puedeEliminarInventario } from '../../utils/permissions';
 import { ordenAbierta, vistaPestana } from '../../utils/inventario';
+import { fmtFechaHora, fmtOrden } from '../../utils/format';
+import { nombrePdf } from '../../utils/pdfHoja';
 import '../../styles/Inventario.css';
+
+// Fotos del acta: se piden al abrir el visor de fotos (nunca al entrar a la pestaña)
+const cargarFotoInventario = (foto) => inventarioService.getImagenBlob(foto.id);
 
 // Pestaña "Inventario" de la ficha (entre Reparación y Valoración). Estados:
 //   sin ingreso al taller → aviso · con ingreso y sin acta (GET 404) → formulario
-//   con acta → solo lectura + imprimir (+ eliminar para ADMIN/GERENTE con la orden abierta)
-//   orden entregada o no ACTIVA → solo lectura, o "Esta orden no tiene inventario"
+//   con acta → la hoja (HojaInventario escalada, igual en escritorio y celular) + DESCARGAR PDF,
+//     PANTALLA COMPLETA, VER FOTOS (N) y ELIMINAR (ADMIN/GERENTE con la orden abierta)
+//   orden entregada o no ACTIVA → la hoja, o "Esta orden no tiene inventario"
 export default function TabInventario({ orden, recargar, irATab }) {
   const { rol } = useAuth();
   const esMovil = useEsMovil();
@@ -26,10 +36,13 @@ export default function TabInventario({ orden, recargar, irATab }) {
   const [catalogo, setCatalogo] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
-  const [imprimiendo, setImprimiendo] = useState(false);
+  const [visorAbierto, setVisorAbierto] = useState(false);
+  const [fotosAbiertas, setFotosAbiertas] = useState(false);
   const [eliminando, setEliminando] = useState(false);
   const [aviso, setAviso] = useState('');
   const archivos = useArchivosInventario(acta);
+  const hojaRef = useRef(null);
+  const { descargar, generando } = useDescargaPdf();
 
   const cargar = useCallback(async () => {
     setCargando(true);
@@ -50,7 +63,8 @@ export default function TabInventario({ orden, recargar, irATab }) {
     cargar();
   }, [cargar]);
 
-  const cerrarImpresion = useCallback(() => setImprimiendo(false), []);
+  const cerrarVisor = useCallback(() => setVisorAbierto(false), []);
+  const cerrarFotos = useCallback(() => setFotosAbiertas(false), []);
 
   // 409 al crear: si el acta ya existe (otra persona la guardó primero), se muestra esa
   const resolverConflicto = async () => {
@@ -140,7 +154,6 @@ export default function TabInventario({ orden, recargar, irATab }) {
           onConflicto={resolverConflicto}
           onCreada={(nueva) => {
             setActa(nueva);
-            setImprimiendo(true);
             toast.mostrar('Inventario guardado', { tipo: 'exito' });
           }}
         />
@@ -148,22 +161,97 @@ export default function TabInventario({ orden, recargar, irATab }) {
     );
   }
 
+  const puedeEliminar = puedeEliminarInventario(rol) && ordenAbierta(orden);
+  const nFotos = acta.imagenes.length;
+  const archivoPdf = nombrePdf('inventario', acta.vehiculo.placa || orden.placa, numero);
+  const textoPdf = !archivos.listo ? 'CARGANDO FIRMAS…' : generando ? 'GENERANDO PDF…' : 'DESCARGAR PDF';
+  const botonPdf = (
+    <Button onClick={() => descargar(hojaRef.current, archivoPdf)} disabled={!archivos.listo || generando}>
+      {textoPdf}
+    </Button>
+  );
+  const botonFotos = (
+    <Button variant="outline" onClick={() => setFotosAbiertas(true)} disabled={nFotos === 0}>
+      VER FOTOS ({nFotos})
+    </Button>
+  );
+  const hoja = <HojaInventario numero={numero} acta={acta} archivos={archivos} />;
+
   return (
-    <div className="inv-tab">
+    <div className="inv-tab inv-hoja-tab">
       {aviso && (
         <Alert type="info" style={{ marginBottom: 14 }}>
           {aviso}
         </Alert>
       )}
-      <ActaInventario
-        orden={orden}
-        acta={acta}
-        archivos={archivos}
-        puedeEliminar={puedeEliminarInventario(rol) && ordenAbierta(orden)}
-        onImprimir={() => setImprimiendo(true)}
-        onEliminar={() => setEliminando(true)}
-      />
-      {imprimiendo && <VistaImpresion numero={numero} acta={acta} archivos={archivos} onCerrar={cerrarImpresion} />}
+
+      <section className="hoja-acciones grc-card" aria-label="Acta de inventario">
+        <div className="hoja-acciones-info">
+          <div className="hoja-acciones-label">ACTA DE INVENTARIO · {fmtOrden(numero)}</div>
+          <div className="hoja-acciones-meta">
+            Registrada el {fmtFechaHora(acta.fecha)} por {acta.usuario.nombre || '—'}. El acta no se puede modificar.
+          </div>
+        </div>
+        {esMovil ? (
+          <div className="hoja-acciones-fila">
+            {botonPdf}
+            {botonFotos}
+            <MasAcciones
+              etiqueta="Más acciones del inventario"
+              acciones={[puedeEliminar && { label: 'ELIMINAR INVENTARIO', variant: 'danger', onClick: () => setEliminando(true) }]}
+            />
+          </div>
+        ) : (
+          <div className="hoja-acciones-botones">
+            {puedeEliminar && (
+              <Button variant="danger" onClick={() => setEliminando(true)}>
+                ELIMINAR
+              </Button>
+            )}
+            <Button variant="outline" onClick={() => setVisorAbierto(true)}>
+              PANTALLA COMPLETA
+            </Button>
+            {botonFotos}
+            {botonPdf}
+          </div>
+        )}
+      </section>
+
+      {archivos.error && <Alert type="error">{archivos.error}</Alert>}
+
+      {esMovil ? (
+        <HojaEscalada hojaRef={hojaRef} onAmpliar={() => setVisorAbierto(true)} etiquetaAmpliar={`Ampliar la hoja de inventario ${fmtOrden(numero)}`}>
+          {hoja}
+        </HojaEscalada>
+      ) : (
+        <section className="hoja-panel" aria-label="Hoja de inventario">
+          <div className="hoja-panel-cab">
+            <span>HOJA.PDF · CARTA · 1 PÁGINA</span>
+            <span>LO QUE SE VE ES LO QUE SE DESCARGA</span>
+          </div>
+          <HojaEscalada hojaRef={hojaRef}>{hoja}</HojaEscalada>
+        </section>
+      )}
+
+      {visorAbierto && (
+        <VisorHoja
+          titulo={`HOJA DE INVENTARIO · ${fmtOrden(numero)}`}
+          nombreArchivo={archivoPdf}
+          pdfListo={archivos.listo}
+          onCerrar={cerrarVisor}
+        >
+          {hoja}
+        </VisorHoja>
+      )}
+      {fotosAbiertas && (
+        <VisorFotos
+          titulo="FOTOS DEL INGRESO"
+          etiqueta={fmtOrden(numero)}
+          fotos={acta.imagenes}
+          cargarBlob={cargarFotoInventario}
+          onCerrar={cerrarFotos}
+        />
+      )}
       {eliminando && (
         <EliminarInventarioModal
           orden={orden}
