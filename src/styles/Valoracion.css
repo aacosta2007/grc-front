@@ -223,80 +223,10 @@
   .val-pdfview-grid { grid-template-columns: 1fr; }
 }
 
-.val-doc-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-.val-doc-cardhead {
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--line);
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.val-doc-wrap { padding: 16px; overflow-x: auto; }
-
-/* En móvil la hoja se reemplaza por tarjetas: se quita el marco del panel */
-@media (max-width: 639px) {
-  .val-doc-card { background: transparent; border: none; border-radius: 0; overflow: visible; }
-  .val-doc-cardhead { display: none; }
-  .val-doc-wrap { padding: 16px 0 0; overflow: visible; }
-  .val-visor-hoja { width: auto; }
-}
-
 .val-side { display: flex; flex-direction: column; gap: 14px; }
 .val-side-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 
 .val-hist-row { display: flex; gap: 12px; margin-top: 11px; }
-
-/* ───────── Visor a pantalla completa ───────── */
-
-.val-visor { position: fixed; inset: 0; background: var(--bg); z-index: 1000; display: flex; flex-direction: column; }
-.val-visor-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 14px 22px;
-  border-bottom: 1px solid var(--card);
-  flex-wrap: wrap;
-}
-.val-visor-titlewrap { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-.val-visor-title { font-family: var(--font-condensed); font-weight: 700; font-size: 19px; letter-spacing: 0.02em; }
-.val-visor-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
-.val-visor-zoom {
-  display: flex;
-  align-items: center;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  overflow: hidden;
-}
-.val-visor-zoom button {
-  background: transparent;
-  border: none;
-  border-radius: 0;
-  color: var(--sub);
-  padding: 8px 13px;
-  font-family: var(--font-mono);
-  font-size: 14px;
-  line-height: 1;
-}
-.val-visor-zoom button:hover { color: var(--text); background: var(--card); }
-.val-visor-zoom span {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--text);
-  padding: 0 8px;
-  min-width: 52px;
-  text-align: center;
-}
-
-.val-visor-body { flex: 1; overflow: auto; padding: 28px; }
-.val-visor-hoja { width: max-content; max-width: none; margin: 0 auto; }
-
-@media (max-width: 560px) {
-  .val-visor-bar { padding: 12px 14px; }
-}
 
 /* ═════════ Móvil (≤900 px) ═════════
    Markup propio (tarjetas, hoja de tarea, estado CESVI) que solo se pinta con useEsMovil();
@@ -510,44 +440,27 @@
 .grc-btn.hoja-movil-guardar-btn { min-height: var(--tap-primary); font-size: 16px; }
 .hoja-movil-sheet-cant { margin-top: 16px; }
 
-/* ───────── Vista PDF: estado CESVI + acciones + piezas ───────── */
+/* ───────── Vista guardada (celular): estado CESVI compacto + acciones + historial ───────── */
 
 .val-movil { display: flex; flex-direction: column; gap: 12px; }
-.val-estado { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 14px; }
-.val-estado-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; }
-.val-estado-titulo { font-family: var(--font-condensed); font-weight: 700; font-size: 20px; margin-top: 6px; }
-.val-estado-ayuda { font-size: 14px; color: var(--sub); line-height: 1.5; margin: 6px 0 0; }
-.grc-btn.val-estado-btn { margin-top: 14px; min-height: var(--tap-btn); }
-
-.val-movil-acciones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.val-movil-acciones .grc-btn { min-height: var(--tap-btn); padding-left: 8px; padding-right: 8px; font-size: 14px; }
-.grc-btn.val-movil-editar { min-height: var(--tap-btn); }
-
-.val-movil-piezas { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-card); overflow: hidden; }
-.val-movil-piezas-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
+.val-estado {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   padding: 12px 14px;
-  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
-.val-movil-piezas-titulo { font-family: var(--font-condensed); font-weight: 700; font-size: 16px; letter-spacing: 0.06em; text-transform: uppercase; }
-.val-movil-conteo { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; color: var(--sub); }
-.val-movil-bloque { padding: 8px 14px; background: var(--bg); font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; color: var(--accent); }
-.val-movil-pieza { display: flex; justify-content: space-between; gap: 10px; padding: 11px 14px; border-bottom: 1px solid var(--line-soft); font-size: 15px; }
-.val-movil-pieza-nombre { min-width: 0; overflow-wrap: anywhere; }
-.val-movil-pieza-cant { font-family: var(--font-mono); font-size: 12px; color: var(--sub); }
-.val-movil-pieza-det { font-family: var(--font-mono); font-size: 11px; color: var(--sub); white-space: nowrap; }
-.val-movil-vacio { padding: 10px 14px; font-size: 14px; color: var(--muted); }
+.val-estado-fila { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.val-estado-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; }
+.val-estado-conteo { font-family: var(--font-mono); font-size: 11px; color: var(--sub); white-space: nowrap; }
+.grc-btn.val-estado-btn { min-height: var(--tap-btn); }
 
+.val-movil-conteo { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; color: var(--sub); }
 .val-movil-hist { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 14px; }
 .val-movil-hist-fecha { width: 56px; flex: 0 0 56px; font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
 .val-movil-hist-texto { font-size: 14px; color: var(--sub); line-height: 1.4; }
-
-/* La hoja carta sigue en el DOM para imprimir, pero en pantalla móvil la sustituyen las tarjetas */
-@media screen and (max-width: 900px) {
-  .val-movil-impresion { display: none; }
-}
 
 /* ───────── Lista y resumen: ajustes táctiles (mismo markup que escritorio) ───────── */
 
@@ -562,4 +475,25 @@
   .val-resumen-acciones { width: 100%; }
   .val-resumen-acciones .grc-btn { width: 100%; }
   .val-sinresultado { padding: 24px 16px; }
+}
+
+/* ───────── Hoja de edición: "También pintar" (solo con Reparación) ───────── */
+
+.hoja-tambien-pintar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 13px;
+  margin-bottom: 0;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  color: var(--text);
+  cursor: pointer;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.hoja-tambien-pintar input { width: 18px; height: 18px; margin: 0; padding: 0; accent-color: var(--accent); flex: none; }
+@media (max-width: 900px) {
+  .hoja-tambien-pintar { min-height: var(--tap); margin-top: 8px; font-size: 15px; }
+  .hoja-tambien-pintar input { width: 22px; height: 22px; }
 }

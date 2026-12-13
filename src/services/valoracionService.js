@@ -1,4 +1,6 @@
-import http from './httpClient';
+import http, { USE_MOCK } from './httpClient';
+import * as mock from './mock/mockApi';
+import { getSessionUser } from './session';
 import { aFormData } from './multipart';
 import { ordenDesdeBackend } from './ordenService';
 import { ACCION_PIEZA, FILTROS_VALORACION, accionLlevaGravedad } from '../utils/constants';
@@ -62,7 +64,9 @@ const aBackend = (data) => ({
 });
 
 // filtro: valor de FILTROS_VALORACION → vistas de orden
+// Con REACT_APP_USE_MOCK el mock (mock/mockApi.js) responde ya en la forma del front.
 export async function getOrdenesPorFiltro(filtro) {
+  if (USE_MOCK) return mock.getOrdenesPorFiltroValoracion(filtro);
   const ordenes = await http.get('/valoracion/ordenes', { params: { filtro: FILTRO_A_BACK[filtro] } });
   // El backend no manda el estado de valoración, pero es justo el filtro pedido.
   return ordenes.map((o) => ({ ...ordenDesdeBackend(o), estadoValoracion: filtro }));
@@ -70,6 +74,7 @@ export async function getOrdenesPorFiltro(filtro) {
 
 // { 'Sin valorar': n, 'Sin cargar a CESVI': n, 'Cargadas a CESVI': n }
 export async function getConteo() {
+  if (USE_MOCK) return mock.getConteoValoracion();
   const c = await http.get('/valoracion/conteo');
   return {
     [FILTROS_VALORACION.SIN_VALORAR]: c.sinValorar,
@@ -80,6 +85,7 @@ export async function getConteo() {
 
 // Valoración de la orden, o null si todavía no tiene (el backend responde 404).
 export async function getValoracion(idOrden) {
+  if (USE_MOCK) return mock.getValoracion(idOrden);
   try {
     return desdeBackend(await http.get(`/orden/${idOrden}/valoracion`));
   } catch (e) {
@@ -93,6 +99,9 @@ export async function getValoracion(idOrden) {
 // Hoja, fotos nuevas (archivos) y fotos a quitar (imagenesEliminar, solo al editar) van en una sola
 // petición multipart: si una foto falla el backend no guarda nada (409) y la hoja queda como estaba.
 export async function guardarValoracion(idOrden, data, esNueva, archivos = [], imagenesEliminar = []) {
+  if (USE_MOCK) {
+    return mock.guardarValoracion(idOrden, { ...data, archivos, imagenesEliminar: esNueva ? [] : imagenesEliminar }, getSessionUser());
+  }
   const url = `/orden/${idOrden}/valoracion`;
   const datos = { ...aBackend(data), imagenesEliminar: esNueva ? [] : imagenesEliminar };
   const form = aFormData(datos, archivos);
@@ -101,8 +110,8 @@ export async function guardarValoracion(idOrden, data, esNueva, archivos = [], i
 }
 
 export const marcarCargadaCesvi = (idOrden) =>
-  http.patch(`/orden/${idOrden}/valoracion/cesvi`).then(desdeBackend);
+  USE_MOCK ? mock.marcarCargadaCesvi(idOrden) : http.patch(`/orden/${idOrden}/valoracion/cesvi`).then(desdeBackend);
 
 // La descarga exige token, por eso se pide como blob y se previsualiza con un object URL.
 export const getImagenBlob = (idImagen) =>
-  http.get(`/valoracion/imagenes/${idImagen}`, { responseType: 'blob' });
+  USE_MOCK ? mock.getImagenValoracionBlob(idImagen) : http.get(`/valoracion/imagenes/${idImagen}`, { responseType: 'blob' });

@@ -124,7 +124,7 @@ export default function InventarioForm({ orden, catalogo, onCreada, onConflicto 
 
   const botonFinalizar = (
     <Button variant="primary" block className="inv-finalizar" onClick={finalizar} disabled={!puedeFinalizar}>
-      {guardando ? 'GUARDANDO…' : adjuntos.procesando ? 'COMPRIMIENDO FOTOS…' : 'FINALIZAR E IMPRIMIR'}
+      {guardando ? 'GUARDANDO…' : adjuntos.procesando ? 'COMPRIMIENDO FOTOS…' : 'FINALIZAR INVENTARIO'}
     </Button>
   );
 
@@ -490,7 +490,7 @@ export default function InventarioForm({ orden, catalogo, onCreada, onConflicto 
         open={confirmar}
         title="Guardar el acta"
         message={`${MSG_INVENTARIO_INMUTABLE} Si tiene un error habrá que eliminarla y hacerla de nuevo.`}
-        confirmLabel="GUARDAR E IMPRIMIR"
+        confirmLabel="GUARDAR INVENTARIO"
         busy={guardando}
         onConfirm={guardar}
         onCancel={() => setConfirmar(false)}

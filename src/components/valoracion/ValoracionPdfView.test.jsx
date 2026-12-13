@@ -8,12 +8,17 @@ vi.mock('../../services/valoracionService', () => ({
 }));
 vi.mock('../../utils/valoracionExport', async (importOriginal) => ({
   ...(await importOriginal()),
-  generarPdfValoracion: vi.fn(),
   generarZipFotos: vi.fn(),
+}));
+// El PDF sale de la misma hoja del DOM
+vi.mock('../../utils/pdfHoja', async (importOriginal) => ({
+  ...(await importOriginal()),
+  descargarHojaPdf: vi.fn(),
 }));
 
 import * as valoracionService from '../../services/valoracionService';
-import { generarPdfValoracion } from '../../utils/valoracionExport';
+import { generarZipFotos } from '../../utils/valoracionExport';
+import { descargarHojaPdf } from '../../utils/pdfHoja';
 import ValoracionPdfView from './ValoracionPdfView';
 
 const orden = { id: 17, numero: 17, placa: 'XXX123', vehiculoTexto: 'Toyota Supra · 1986', cliente: { nombre: 'Adrian Acosta' } };
@@ -37,36 +42,54 @@ const simularPantalla = (movil) => {
   window.matchMedia = vi.fn((query) => ({ matches: movil, media: query, addEventListener: () => {}, removeEventListener: () => {} }));
 };
 
+const createOriginal = URL.createObjectURL;
+const revokeOriginal = URL.revokeObjectURL;
+
 afterEach(() => {
   window.matchMedia = matchMediaOriginal;
+  URL.createObjectURL = createOriginal;
+  URL.revokeObjectURL = revokeOriginal;
   vi.clearAllMocks();
 });
 
 describe('ValoracionPdfView · móvil', () => {
   beforeEach(() => simularPantalla(true));
 
-  it('muestra el estado CESVI arriba, acciones en cuadrícula y piezas agrupadas', () => {
-    render(<ValoracionPdfView orden={orden} valoracion={valoracion} onEditar={vi.fn()} onActualizado={vi.fn()} onBack={vi.fn()} />);
+  it('estado CESVI compacto, DESCARGAR PDF, VER FOTOS y la misma hoja escalada (sin lista de piezas)', async () => {
+    const { container } = render(<ValoracionPdfView orden={orden} valoracion={valoracion} onEditar={vi.fn()} onActualizado={vi.fn()} onBack={vi.fn()} />);
 
     const estado = screen.getByRole('region', { name: 'CESVI Colombia' });
     expect(within(estado).getByText('PENDIENTE DE CARGA A CESVI')).toBeInTheDocument();
+    expect(within(estado).getByText('3 PIEZAS')).toBeInTheDocument();
     expect(estado.style.borderColor).toBe('var(--accent)');
     // Sin título ni "volver" propios: los pinta el AppBar
     expect(screen.queryByRole('button', { name: /VOLVER ATRÁS/ })).not.toBeInTheDocument();
+    // Ni la lista "Piezas" ni las tarjetas: la hoja carta
+    expect(screen.queryByRole('region', { name: 'Piezas' })).not.toBeInTheDocument();
+    expect(container.querySelectorAll('article.hvd-sheet')).toHaveLength(1);
+    expect(container.querySelector('.hvd-movil')).toBeNull();
+    expect(screen.getByText('TOCA LA HOJA PARA AMPLIAR')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /IMPRIMIR/ })).not.toBeInTheDocument();
 
-    const acciones = screen.getByRole('group', { name: 'Descargas e impresión' });
-    expect(within(acciones).getAllByRole('button')).toHaveLength(4);
-    fireEvent.click(within(acciones).getByRole('button', { name: 'DESCARGAR PDF' }));
-    expect(generarPdfValoracion).toHaveBeenCalledWith(orden, valoracion);
-    expect(within(acciones).getByRole('button', { name: 'ZIP FOTOS (1)' })).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: 'DESCARGAR PDF' }));
+    await waitFor(() => expect(descargarHojaPdf).toHaveBeenCalledWith(expect.any(HTMLElement), 'valoracion-XXX123-N17.pdf'));
+    expect(descargarHojaPdf.mock.calls[0][0].querySelector('article.hvd-sheet')).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'VER FOTOS (1)' })).toBeEnabled();
+  });
 
-    const piezas = screen.getByRole('region', { name: 'Piezas' });
-    expect(within(piezas).getByText('SUSTITUIR', { selector: '.val-movil-bloque' })).toBeInTheDocument();
-    expect(within(piezas).getByText('REPARAR · MEDIA')).toBeInTheDocument();
-    expect(within(piezas).getByText('Ninguna pieza por pintar')).toBeInTheDocument();
-    // D/M: bloque propio al final y sin gravedad
-    expect(within(piezas).getByText('DESMONTE Y MONTE', { selector: '.val-movil-bloque' })).toBeInTheDocument();
-    expect(within(piezas).getByText('D/M')).toBeInTheDocument();
+  it('⋯ tiene EDITAR HOJA y el ZIP de fotos; tocar la hoja abre el visor', () => {
+    const onEditar = vi.fn();
+    render(<ValoracionPdfView orden={orden} valoracion={valoracion} onEditar={onEditar} onActualizado={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Más acciones de la valoración' }));
+    fireEvent.click(screen.getByRole('button', { name: 'DESCARGAR ZIP DE FOTOS (1)' }));
+    expect(generarZipFotos).toHaveBeenCalledWith(orden, valoracion);
+    fireEvent.click(screen.getByRole('button', { name: 'Más acciones de la valoración' }));
+    fireEvent.click(screen.getByRole('button', { name: 'EDITAR HOJA' }));
+    expect(onEditar).toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ampliar la hoja de valoración XXX-123' }));
+    const visor = screen.getByRole('dialog', { name: 'HOJA DE VALORACIÓN · XXX-123' });
+    expect(within(visor).getByRole('button', { name: 'PDF' })).toBeInTheDocument();
   });
 
   it('marca la hoja como cargada a CESVI tras confirmar', async () => {
@@ -90,11 +113,26 @@ describe('ValoracionPdfView · móvil', () => {
 });
 
 describe('ValoracionPdfView · escritorio', () => {
-  it('mantiene la previsualización y el panel de descargas', () => {
-    render(<ValoracionPdfView orden={orden} valoracion={valoracion} onEditar={vi.fn()} onActualizado={vi.fn()} onBack={vi.fn()} />);
-    expect(screen.getByText('Previsualización · hoja.pdf')).toBeInTheDocument();
+  it('la hoja (hasta 100 %, se ajusta al ancho) con el panel: PDF, fotos, ZIP, pantalla completa, editar, CESVI e historial', () => {
+    const { container } = render(<ValoracionPdfView orden={orden} valoracion={valoracion} onEditar={vi.fn()} onActualizado={vi.fn()} onBack={vi.fn()} />);
     expect(screen.getByRole('button', { name: '← VOLVER ATRÁS' })).toBeInTheDocument();
-    expect(screen.queryByRole('group', { name: 'Descargas e impresión' })).not.toBeInTheDocument();
+    expect(Number(container.querySelector('.hoja-esc-marco').dataset.escala)).toBeLessThanOrEqual(1);
+    ['DESCARGAR PDF', 'VER FOTOS (1)', 'DESCARGAR ZIP DE FOTOS (1)', 'PANTALLA COMPLETA', 'EDITAR HOJA', 'MARCAR COMO CARGADA A CESVI'].forEach((nombre) =>
+      expect(screen.getByRole('button', { name: nombre })).toBeInTheDocument()
+    );
+    expect(screen.queryByRole('button', { name: /IMPRIMIR/ })).not.toBeInTheDocument();
+    expect(screen.getByText('HISTORIAL')).toBeInTheDocument();
+  });
+
+  it('VER FOTOS pide las fotos solo al abrir el visor', async () => {
+    valoracionService.getImagenBlob.mockResolvedValue(new Blob(['x'], { type: 'image/jpeg' }));
+    URL.createObjectURL = vi.fn(() => 'blob:v');
+    URL.revokeObjectURL = vi.fn();
+    render(<ValoracionPdfView orden={orden} valoracion={valoracion} onEditar={vi.fn()} onActualizado={vi.fn()} />);
+    expect(valoracionService.getImagenBlob).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'VER FOTOS (1)' }));
+    expect(screen.getByRole('dialog', { name: 'FOTOS DE LA VALORACIÓN' })).toBeInTheDocument();
+    await waitFor(() => expect(valoracionService.getImagenBlob).toHaveBeenCalledWith(9));
   });
 
   it('la hoja en papel trae el bloque IV · Desmonte y monte con la operación D/M', () => {

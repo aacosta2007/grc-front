@@ -4,7 +4,7 @@
 import { ETAPAS, UBICACION, ESTADO_ORDEN, ACCION_PIEZA } from '../../utils/constants';
 import { placeholderFoto } from './placeholders';
 
-const STORAGE_KEY = 'grc_mock_db_v5';
+const STORAGE_KEY = 'grc_mock_db_v6';
 const MS_DIA = 24 * 60 * 60 * 1000;
 const MS_HORA = 60 * 60 * 1000;
 
@@ -201,9 +201,10 @@ function construirValoraciones() {
     id,
     idOrden,
     descripcion,
-    detalles: piezas.map(([pieza, accion, gravedad], i) => ({ id: i + 1, pieza, accion, gravedad: gravedad || null })),
+    detalles: piezas.map(([pieza, accion, gravedad], i) => ({ id: i + 1, pieza, accion, gravedad: gravedad || null, cantidad: 1, observacion: null })),
+    // Ids únicos entre valoraciones, como en el backend (GET /valoracion/imagenes/{id})
     imagenes: Array.from({ length: nFotos }, (_, i) => ({
-      id: i + 1,
+      id: id * 100 + i + 1,
       url: placeholderFoto(`VAL ${String(i + 1).padStart(2, '0')}`, i),
       nombre: `valoracion_${idOrden}_${String(i + 1).padStart(2, '0')}.jpg`,
     })),

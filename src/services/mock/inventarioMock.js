@@ -2,6 +2,7 @@
 // y aplica sus reglas: 404 sin acta, 409 de negocio, 400 de validación y 403 para el ASESOR al eliminar.
 // Las fotos y las firmas se guardan como data-URL y se devuelven como Blob, como las descargas reales.
 import { db, persist, nextId, delay } from './db';
+import { dataUrlABlob, firmaEjemplo, placeholderFotoBase64 } from './placeholders';
 import {
   CATEGORIA_INVENTARIO,
   ESTADO_ORDEN,
@@ -67,8 +68,44 @@ export const CATALOGO_INVENTARIO_MOCK = DEF_CATALOGO.map(([categoria, items]) =>
 const ITEMS = CATALOGO_INVENTARIO_MOCK.flatMap((g) => g.items);
 const itemPorId = (id) => ITEMS.find((i) => i.idItemInventario === Number(id));
 
+// Acta de ejemplo en la orden 2478 (activa, con ingreso al taller): daños, testigos, firmas y 3 fotos.
+// La 2481 queda sin acta para probar el formulario.
+const ID_ORDEN_SEMILLA = 2478;
+function inventariosSemilla() {
+  const orden = db.ordenes.find((o) => o.id === ID_ORDEN_SEMILLA);
+  if (!orden || !orden.fechaIngresoReparacion) return [];
+  const fecha = orden.fechaIngresoReparacion;
+  const cliente = db.clientes.find((c) => c.id === orden.idCliente) || {};
+  const porCodigo = (codigo) => ITEMS.find((i) => i.codigo === codigo).idItemInventario;
+  const marcados = new Set(['CHECK_ENGINE', 'FRENO', 'PARABRISAS', 'LLAVE_PRINCIPAL', 'MANUAL_PROPIETARIO', 'GATO', 'LLAVE_TUERCAS', 'RUEDA_REPUESTO', 'TAPETES', 'ANTENA', 'RADIO']);
+  const danos = [
+    ['BUMPER_DEL', 'RAYON'], ['BUMPER_DEL', 'GOLPE'], ['CAPO', 'ABOLLADURA'], ['GUARDAFANGO_DEL_IZQ', 'GOLPE'],
+    ['FAROLAS', 'ROTO_FALTANTE'], ['PUERTA_DEL_IZQ', 'RAYON'],
+  ];
+  const fotos = ['FRENTE', 'LATERAL IZQ', 'TABLERO'];
+  return [
+    {
+      idInventario: 1,
+      idOrden: orden.id,
+      createAt: fecha,
+      idUsuario: 2,
+      kilometraje: 48210,
+      nivelCombustible: 'UN_CUARTO',
+      observaciones: 'Vehículo ingresa sin tapa de gasolina. Rayones previos en puerta delantera izquierda.',
+      nombreFirmaCliente: cliente.nombre || 'Cliente de prueba',
+      documentoFirmaCliente: cliente.documento || '1032456789',
+      detalles: ITEMS.filter((i) => i.categoria !== CARROCERIA).map((i) => ({ idItemInventario: i.idItemInventario, marcado: marcados.has(i.codigo) })),
+      danos: danos.map(([codigo, tipoDano]) => ({ idItemInventario: porCodigo(codigo), tipoDano })),
+      imagenes: fotos.map((f, i) => ({ id: i + 1, url: placeholderFotoBase64(`INV ${f}`, i), nombre: `inventario_${orden.id}_${i + 1}.svg`, fecha })),
+      firmaTaller: firmaEjemplo(0),
+      firmaCliente: firmaEjemplo(1),
+    },
+  ];
+}
+
 const inventarios = () => {
-  if (!db.inventarios) db.inventarios = []; // bases guardadas antes de este módulo
+  // Bases guardadas antes de este módulo o recién sembradas: se siembra el acta de ejemplo
+  if (!db.inventarios) db.inventarios = inventariosSemilla();
   return db.inventarios;
 };
 
@@ -86,15 +123,6 @@ const leerComoDataUrl = (blob) =>
     r.onerror = () => reject(r.error);
     r.readAsDataURL(blob);
   });
-
-const dataUrlABlob = (dataUrl) => {
-  const [cabecera, base64] = dataUrl.split(',');
-  const tipo = (cabecera.match(/data:([^;]+)/) || [])[1] || 'application/octet-stream';
-  const bin = atob(base64);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
-  return new Blob([bytes], { type: tipo });
-};
 
 // Respuesta del GET (misma forma que InventarioResponseDto)
 function aRespuesta(inv) {

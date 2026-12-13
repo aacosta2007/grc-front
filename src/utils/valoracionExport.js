@@ -1,10 +1,8 @@
-// Generación de archivos para la hoja de valoración: PDF (jspdf) y ZIP de fotos (jszip),
-// más helpers de orden/agrupación de piezas y de estado visual compartidos por los
-// componentes de src/components/valoracion.
-import { jsPDF } from 'jspdf';
+// ZIP de fotos de la hoja de valoración (jszip), más helpers de orden/agrupación de piezas y de
+// estado visual compartidos por los componentes de src/components/valoracion.
+// El PDF de la hoja sale de la misma hoja de la pantalla: utils/pdfHoja.js.
 import JSZip from 'jszip';
 import { ACCION_PIEZA, FILTROS_VALORACION } from './constants';
-import { fmtFecha, fmtOrden, fmtPlaca } from './format';
 import { getImagenBlob } from '../services/valoracionService';
 
 // ── Estado visual del módulo de valoración (lista, resumen, hoja, vista PDF) ──
@@ -35,14 +33,6 @@ export function agruparBloques(detalles = []) {
   ];
 }
 
-export const ordenarDetalles = (detalles = []) => agruparBloques(detalles).flatMap((b) => b.items);
-
-// Sustituir y D/M no llevan gravedad: solo el nombre de la acción
-export const detalleTexto = (d) => {
-  if (d.accion === ACCION_PIEZA.SUSTITUIR || d.accion === ACCION_PIEZA.DESMONTE_MONTE) return d.accion;
-  return d.gravedad ? `${d.accion} · ${d.gravedad}` : d.accion;
-};
-
 // ── Descarga de un blob generado en memoria ──
 function descargarBlob(blob, nombre) {
   const url = URL.createObjectURL(blob);
@@ -53,130 +43,6 @@ function descargarBlob(blob, nombre) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-// ── PDF de la hoja de valoración: texto simple bien maquetado, sin dependencias de imágenes ──
-export function generarPdfValoracion(orden, valoracion) {
-  const doc = new jsPDF({ unit: 'pt', format: 'letter' });
-  const left = 48;
-  const right = 564;
-  const colCantidad = 400; // borde derecho de la columna CANT. (la pieza ocupa hasta left + 280)
-  let y = 54;
-
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(20);
-  doc.setTextColor(13, 13, 13);
-  doc.text('SERVIMACROMOTOR', left, y);
-
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(9);
-  doc.setTextColor(89, 89, 89);
-  doc.text(fmtOrden(orden.numero), right, y - 10, { align: 'right' });
-  doc.text(fmtFecha(valoracion.actualizadaAt || valoracion.creadaAt || new Date()), right, y + 4, { align: 'right' });
-
-  y += 12;
-  doc.setFontSize(9.5);
-  doc.text('HOJA DE VALORACIÓN DE DAÑOS', left, y);
-
-  y += 12;
-  doc.setDrawColor(13, 13, 13);
-  doc.setLineWidth(2);
-  doc.line(left, y, right, y);
-
-  y += 26;
-  const cols = [left, left + 176, left + 352];
-  const cabecera = [
-    ['PLACA', fmtPlaca(orden.placa)],
-    ['VEHÍCULO', orden.vehiculoTexto || '—'],
-    ['CLIENTE', (orden.cliente && orden.cliente.nombre) || '—'],
-  ];
-  cabecera.forEach(([k, v], i) => {
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8.5);
-    doc.setTextColor(140, 140, 140);
-    doc.text(k, cols[i], y);
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(12);
-    doc.setTextColor(20, 20, 20);
-    doc.text(String(v), cols[i], y + 15, { maxWidth: 168 });
-  });
-
-  y += 40;
-  doc.setDrawColor(191, 191, 191);
-  doc.setLineWidth(1);
-  doc.line(left, y, right, y);
-
-  y += 18;
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(8.5);
-  doc.setTextColor(140, 140, 140);
-  doc.text('DESCRIPCIÓN GENERAL DEL DAÑO', left, y);
-
-  y += 14;
-  doc.setFontSize(10.5);
-  doc.setTextColor(38, 38, 38);
-  const descLineas = doc.splitTextToSize(valoracion.descripcion || 'Sin descripción registrada.', right - left);
-  doc.text(descLineas, left, y);
-  y += descLineas.length * 13 + 14;
-
-  const filas = ordenarDetalles(valoracion.detalles || []);
-
-  const asegurarEspacio = (alturaNecesaria) => {
-    if (y + alturaNecesaria > 730) {
-      doc.addPage();
-      y = 54;
-    }
-  };
-
-  asegurarEspacio(30);
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(8.5);
-  doc.setTextColor(89, 89, 89);
-  doc.text('PIEZA', left, y);
-  doc.text('CANT.', colCantidad, y, { align: 'right' });
-  doc.text('ACCIÓN · GRAVEDAD', right, y, { align: 'right' });
-  y += 6;
-  doc.setDrawColor(13, 13, 13);
-  doc.setLineWidth(1.4);
-  doc.line(left, y, right, y);
-  y += 18;
-
-  if (!filas.length) {
-    doc.setFontSize(10.5);
-    doc.setTextColor(89, 89, 89);
-    doc.text('Sin piezas registradas.', left, y);
-    y += 18;
-  }
-
-  filas.forEach((f) => {
-    asegurarEspacio(24);
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(11);
-    doc.setTextColor(20, 20, 20);
-    doc.text(f.pieza, left, y, { maxWidth: 280 });
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(9.5);
-    doc.setTextColor(89, 89, 89);
-    doc.text(String(f.cantidad ?? 1), colCantidad, y, { align: 'right' });
-    doc.text(detalleTexto(f), right, y, { align: 'right' });
-    y += 8;
-    doc.setDrawColor(217, 217, 217);
-    doc.setLineWidth(0.6);
-    doc.line(left, y, right, y);
-    y += 18;
-  });
-
-  const totalPaginas = doc.internal.getNumberOfPages();
-  for (let p = 1; p <= totalPaginas; p += 1) {
-    doc.setPage(p);
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8);
-    doc.setTextColor(89, 89, 89);
-    doc.text(`VALORÓ: ${(valoracion.usuario || '—').toUpperCase()}`, left, 780);
-    doc.text(`PÁGINA ${p} DE ${totalPaginas}`, right, 780, { align: 'right' });
-  }
-
-  doc.save(`valoracion_${orden.placa}.pdf`);
 }
 
 // ── Decodifica una data URL (base64 o URL-encoded, p.ej. un SVG de prueba) a bytes ──

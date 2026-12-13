@@ -123,7 +123,8 @@ describe('HojaValoracion · autocompletar la pieza', () => {
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
 
     fireEvent.keyDown(nombre, { key: 'Enter' });
-    expect(screen.getByLabelText('Cantidad de Paragolpes delantero')).toBeInTheDocument();
+    // Reparar con "También pintar" (marcada por defecto): fila de Reparar y fila de Pintar
+    expect(screen.getAllByLabelText('Cantidad de Paragolpes delantero')).toHaveLength(2);
     expect(nombre).toHaveValue('');
   });
 
@@ -172,7 +173,7 @@ describe('HojaValoracion · guardado en una sola petición', () => {
     expect(await screen.findByText('No se pudo guardar la foto golpe.jpg')).toBeInTheDocument();
     expect(onSaved).not.toHaveBeenCalled();
     expect(screen.getByLabelText('Cantidad de Farola')).toBeInTheDocument();
-    expect(screen.getByLabelText('Cantidad de Capó')).toBeInTheDocument();
+    expect(screen.getAllByLabelText('Cantidad de Capó')).toHaveLength(2); // Reparar + También pintar
     expect(botonGuardar()).toBeEnabled();
   });
 });
@@ -283,5 +284,85 @@ describe('HojaValoracion · móvil', () => {
     fireEvent.change(screen.getByTestId('hoja-input-galeria'), { target: { files: [new File(['x'], 'a.png', { type: 'image/png' })] } });
     fireEvent.click(await screen.findByRole('button', { name: 'Quitar foto a.png' }));
     expect(screen.getByText('0 FOTOS')).toBeInTheDocument();
+  });
+});
+
+// ───────── "También pintar": Reparar agrega además la fila de Pintura ─────────
+describe('HojaValoracion · También pintar', () => {
+  const agregar = (pieza, { cantidad, gravedad } = {}) => {
+    fireEvent.change(screen.getByLabelText('NOMBRE DE LA PIEZA'), { target: { value: pieza } });
+    if (cantidad) fireEvent.change(screen.getByLabelText('CANTIDAD'), { target: { value: String(cantidad) } });
+    if (gravedad) fireEvent.change(screen.getByLabelText('GRAVEDAD'), { target: { value: gravedad } });
+    fireEvent.click(screen.getByRole('button', { name: 'AGREGAR A LA HOJA' }));
+  };
+  const guardarYLeer = async () => {
+    valoracionService.guardarValoracion.mockResolvedValue({ id: 5 });
+    fireEvent.click(botonGuardar());
+    await waitFor(() => expect(valoracionService.guardarValoracion).toHaveBeenCalled());
+    return valoracionService.guardarValoracion.mock.calls[0][1].detalles;
+  };
+
+  it('con Reparar viene marcada y crea dos filas independientes con la misma cantidad y gravedad', async () => {
+    render(<HojaValoracion orden={orden} valoracion={valoracion} onSaved={vi.fn()} />);
+    const casilla = screen.getByRole('checkbox', { name: 'También pintar' });
+    expect(casilla).toBeChecked();
+
+    agregar('Capó', { cantidad: 2, gravedad: 'GRAVE' });
+    const cantidades = screen.getAllByLabelText('Cantidad de Capó');
+    expect(cantidades).toHaveLength(2);
+    // Independientes: cambiar una no toca la otra
+    fireEvent.change(cantidades[1], { target: { value: '5' } });
+    expect(cantidades[0]).toHaveValue(2);
+
+    const detalles = await guardarYLeer();
+    expect(detalles.filter((d) => d.pieza === 'Capó')).toEqual([
+      { pieza: 'Capó', accion: 'REPARAR', gravedad: 'GRAVE', cantidad: 2, observacion: null },
+      { pieza: 'Capó', accion: 'PINTAR', gravedad: 'GRAVE', cantidad: 5, observacion: null },
+    ]);
+  });
+
+  it('no duplica la pieza si ya está en Pintura (sin distinguir mayúsculas ni espacios)', async () => {
+    const conPintura = { ...valoracion, detalles: [{ id: 1, pieza: 'Capó', accion: 'PINTAR', gravedad: 'LEVE', cantidad: 1 }] };
+    render(<HojaValoracion orden={orden} valoracion={conPintura} onSaved={vi.fn()} />);
+    agregar('  capó ');
+    const detalles = await guardarYLeer();
+    expect(detalles.map((d) => d.accion)).toEqual(['PINTAR', 'REPARAR']);
+  });
+
+  it('desmarcada agrega solo la fila de Reparar', async () => {
+    render(<HojaValoracion orden={orden} valoracion={valoracion} onSaved={vi.fn()} />);
+    fireEvent.click(screen.getByRole('checkbox', { name: 'También pintar' }));
+    agregar('Capó');
+    expect(screen.getAllByLabelText('Cantidad de Capó')).toHaveLength(1);
+    // Para la siguiente pieza vuelve a quedar marcada
+    expect(screen.getByRole('checkbox', { name: 'También pintar' })).toBeChecked();
+    const detalles = await guardarYLeer();
+    expect(detalles.filter((d) => d.pieza === 'Capó').map((d) => d.accion)).toEqual(['REPARAR']);
+  });
+
+  it('no aparece con Sustituir, Pintar ni D/M', () => {
+    render(<HojaValoracion orden={orden} valoracion={valoracion} onSaved={vi.fn()} />);
+    ['SUSTITUIR', 'PINTAR', 'D/M'].forEach((accion) => {
+      fireEvent.click(screen.getByRole('button', { name: accion }));
+      expect(screen.queryByRole('checkbox', { name: 'También pintar' })).not.toBeInTheDocument();
+    });
+    agregar('Rin');
+    expect(screen.getAllByLabelText('Cantidad de Rin')).toHaveLength(1);
+  });
+
+  it('en el celular la casilla está en la hoja inferior de agregar pieza', () => {
+    const matchMediaOriginal = window.matchMedia;
+    window.matchMedia = vi.fn((query) => ({ matches: true, media: query, addEventListener: () => {}, removeEventListener: () => {} }));
+    try {
+      render(<HojaValoracion orden={orden} valoracion={valoracion} onSaved={vi.fn()} />);
+      fireEvent.click(screen.getByRole('button', { name: 'AGREGAR PIEZA' }));
+      const sheet = screen.getByRole('dialog', { name: 'Agregar pieza' });
+      expect(within(sheet).getByRole('checkbox', { name: 'También pintar' })).toBeChecked();
+      fireEvent.change(within(sheet).getByLabelText('NOMBRE DE LA PIEZA'), { target: { value: 'Techo' } });
+      fireEvent.click(within(sheet).getByRole('button', { name: 'AGREGAR A LA HOJA' }));
+      expect(screen.getAllByRole('group', { name: 'Cantidad de Techo' })).toHaveLength(2);
+    } finally {
+      window.matchMedia = matchMediaOriginal;
+    }
   });
 });

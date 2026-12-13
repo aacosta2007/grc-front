@@ -8,6 +8,7 @@ import {
 } from '../../utils/constants';
 import { diffDias, addDias } from '../../utils/format';
 import { fotosInventarioDeOrden } from './inventarioMock';
+import { dataUrlABlob } from './placeholders';
 import { cancelarCitasProgramadasDeOrden, completarCitaDeOrden } from './agendaMock';
 
 // Inventario de ingreso (implementado aparte para no crecer este archivo)
@@ -932,7 +933,8 @@ export async function guardarValoracion(idOrden, data, usuario) {
   const eliminar = new Set(v ? (data.imagenesEliminar || []).map(Number) : []);
   const conservadas = v ? v.imagenes.filter((img) => !eliminar.has(Number(img.id))) : [];
   const nuevas = await imagenesDesdeArchivos(archivos, `valoracion_${orden.id}`);
-  const idBase = Math.max(0, ...(v ? v.imagenes.map((img) => Number(img.id)) : []));
+  // Ids únicos entre todas las valoraciones, como en el backend
+  const idBase = Math.max(0, ...db.valoraciones.flatMap((x) => x.imagenes.map((img) => Number(img.id))));
   const imagenes = [...conservadas, ...nuevas.map((img, i) => ({ ...img, id: idBase + i + 1 }))];
   const ts = now();
   if (v) {
@@ -953,6 +955,14 @@ export async function guardarValoracion(idOrden, data, usuario) {
   }
   persist();
   return { ...clone(v), usuario: nombreUsuario(v.idUsuario) };
+}
+
+// GET /valoracion/imagenes/{id}: la foto como Blob (en el backend exige token)
+export async function getImagenValoracionBlob(idImagen) {
+  await delay(60);
+  const img = db.valoraciones.flatMap((v) => v.imagenes).find((x) => Number(x.id) === Number(idImagen));
+  if (!img) throw new ApiError('La imagen no existe', 404);
+  return dataUrlABlob(img.url);
 }
 
 export async function marcarCargadaCesvi(idOrden) {
